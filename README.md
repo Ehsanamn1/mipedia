@@ -1,77 +1,70 @@
 # MIPedia
 
 **Share · Store · Edit · Create**  
-از ایده تا انتشار، همراه تیم رسانه  
-**Your Creative Hub**
+*Your Creative Hub.*
 
-MIPedia is a self-hosted media workspace for student media teams. It helps photographers and videographers deliver original photos and videos to editors through dedicated upload spaces, TUS resumable transfers, scoped sharing links, QR codes, handoff reports, and streaming ZIP downloads.
+MIPedia is a media workspace for the Scientific Association of Industrial Management, Faculty of Management, University of Tehran. It is designed to manage the complete media workflow:
 
-> **Release:** 0.2.0-alpha · Early self-hosted MVP
+**Capture → Upload → Review → Edit → Publish → Archive**
 
-## Product direction
+The immediate product goal is reliable delivery of original photos and videos from mobile contributors to the editorial team, including over unstable connections.
 
-Capture → Upload → Review → Edit → Publish → Archive
+## Product identity
 
-The current release focuses on reliable media intake and handoff. It is not yet a multi-tenant SaaS, a complete RBAC platform, or a full video editor.
+- **Brand:** MIPedia
+- **Tagline:** Share · Store · Edit · Create
+- **Persian slogan:** از ایده تا انتشار، همراه تیم رسانه
+- **Visual identity:** the supplied blue 3D filmstrip “M” incorporating Milad Tower. Do not replace it with a generic geometric mark.
+- **Visual language:** cinematic navy, University-inspired blues, electric-blue accents, restrained glass surfaces, Persian RTL and responsive layouts.
 
-## Download the complete source snapshot
+The project has an independent identity. Use of official University of Tehran insignia or endorsement requires appropriate permission.
 
-The repository includes the complete source bundle (application, tests, Docker files, documentation, and brand assets):
+## Product modules
 
-- [MIPedia 0.2.0-alpha source archive](dist/mipedia-0.2.0-alpha.tar.gz)
+| Module | Responsibility |
+|---|---|
+| Spaces | Event and production workspaces |
+| Cloud | Private media storage and folders |
+| Upload | Resumable mobile and desktop uploads |
+| Review | Media inspection, selection and comments |
+| Archive | Searchable media history |
+| Team | Roles, contributors and collaboration |
+| Studio | Future desktop editing environment |
 
-Extract it, enter the `mipedia/` directory, then follow its README.
+## Current repository status
 
-## Main capabilities in this alpha
+This repository is being initialized. The **MIPedia 0.2.0-alpha** source bundle has been prepared separately for this conversation, but the complete source archive has **not yet been committed to this GitHub repository**. Do not treat this documentation commit as a complete software release.
 
-- TUS resumable uploads to local persistent storage
-- Original media preserved without compression or transcoding
-- Upload links separated from read-only review links
-- Space creation, editing, expiration extension, archive and restore
-- Hashed and revocable share tokens; upload sessions bound to the active link
-- Per-file, per-space, server-wide and file-count quotas
-- Handoff reports, QR codes, gallery, individual download and streaming ZIP
-- CSV export, soft-delete, restore and permanent purge
-- Activity logging, abandoned-upload cleanup and PWA shell
-- Persian RTL interface with dark/light themes
+See [PROJECT_STATUS.md](PROJECT_STATUS.md), [QAAB-REVIEW.md](docs/QAAB-REVIEW.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [ROADMAP.md](docs/ROADMAP.md), [SECURITY.md](SECURITY.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Quick start
+## Architecture direction
 
-Requirements: Node.js 20.19+ (Node 22 LTS recommended), persistent writable storage, and HTTPS for shared deployments.
+The first deployment target is self-hosted for reliable access from the team's Iranian mobile networks:
 
-```bash
-tar -xzf mipedia-0.2.0-alpha.tar.gz
-cd mipedia
-cp .env.example .env
-# Set strong unique ADMIN_PASSWORD and SESSION_SECRET values.
-npm ci
-npm run check
-npm test
-npm start
-```
+- Node.js and Express application
+- TUS resumable upload protocol
+- SQLite for the single-node alpha
+- Private persistent disk storage
+- PWA uploader for mobile contributors
+- Desktop-first editorial workspace
 
-Open `http://localhost:3000`. For production, terminate TLS at a trusted reverse proxy and disable request buffering for TUS traffic. See the bundled Docker Compose and deployment documentation.
+Storage and database adapters should remain replaceable so PostgreSQL and S3-compatible object storage can be introduced later. The initial local-disk deployment is single-node and must not be scaled across replicas without shared storage and coordinated session state.
 
-## Current limitations
+## Important limitations
 
-- Single-server local FileStore; not horizontally scalable
-- Single administrator sign-in; full member accounts and RBAC are future work
-- No PostgreSQL or remote S3/R2 adapter in this runtime
-- No server-side thumbnail/proxy pipeline yet
-- No full Review Studio or production-ready timeline editor
+- The alpha is not yet a production-hardened multi-tenant service.
+- A full member account and fine-grained RBAC system remains future work.
+- Full thumbnail/proxy processing and a real nonlinear video editor are not included as completed features.
+- End-to-end upload tests must be run in an environment where dependencies can be installed and real network interruptions can be simulated.
+- Do not store production credentials or private association media in this repository.
 
-See the source archive's `docs/ROADMAP.md`, `docs/BUILD-REPORT.md` and `docs/QAAB-DIFF-REVIEW.md`.
+## Development
 
-## Brand
+The exact setup commands and environment variables are documented in the alpha source bundle's README and `.env.example`. Before deploying, review the security checklist and run the complete test suite.
 
-The MIPedia identity follows the user-provided reference: a blue filmstrip letter **M** with Milad Tower and the MIPedia wordmark. The repository includes vector logo assets. The identity is independent and does not imply University of Tehran endorsement; official university marks require permission.
+## License and upstream notices
 
-## License and provenance
+The source bundle was derived from the Qaab 0.1.0 project, whose package declares AGPL-3.0-only. The upstream notice and dependency/asset license audit must be reviewed before a public source release is considered legally complete. See [UPSTREAM-NOTICES.md](UPSTREAM-NOTICES.md).
 
-The supplied Qaab 0.1.0 starter declares `AGPL-3.0-only`. This repository includes the complete AGPL-3.0 license text and upstream notices. See [LICENSE](LICENSE) and [UPSTREAM-NOTICES.md](UPSTREAM-NOTICES.md).
-
-Third-party dependencies remain subject to their own licenses. Review notices before redistribution.
-
-## Status
-
-This is an alpha release for controlled testing with the media team. Run the tests and verify uploads, resume behavior, reverse-proxy streaming, backups and recovery in the actual deployment environment before relying on it for irreplaceable event footage.
+---
+MIPedia · Media Workspace · Industrial Management Faculty · University of Tehran
