@@ -162,6 +162,97 @@
     }
     @media(max-width:380px){.media-grid{grid-template-columns:1fr}.media-preview{height:185px}.search-wrap{width:42vw}.heading-actions{gap:7px}.btn{padding:0 12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+    /* MIPedia visual identity — inspired by the supplied university media-hub reference */
+    :root{color-scheme:dark;--page:#061a35;--surface:#0b2445;--surface-soft:#102d53;--surface-blue:#103968;--ink:#edf6ff;--muted:#a9c2df;--muted-2:#7898bc;--line:rgba(105,174,238,.18);--blue:#26a8ff;--blue-dark:#1686df;--blue-soft:rgba(30,151,241,.15);--green:#23d6bd;--amber:#f5bd4b;--red:#f07883;--shadow:0 12px 35px rgba(0,0,0,.2);--shadow-hover:0 18px 42px rgba(0,0,0,.32);--radius:18px}
+    html,body{background:radial-gradient(ellipse at 75% -10%,#123d70 0,transparent 42%),linear-gradient(145deg,#06172f,#071f3e 55%,#08264a);color:var(--ink)}
+    .app-shell{grid-template-columns:270px minmax(0,1fr);background:transparent}
+    .sidebar{background:linear-gradient(180deg,rgba(8,29,57,.98),rgba(6,23,46,.99));border-left:1px solid rgba(89,166,235,.2);box-shadow:8px 0 35px rgba(0,0,0,.12)}
+    .brand{border-bottom-color:var(--line)}
+    .brand img{width:62px;height:62px;filter:drop-shadow(0 0 18px rgba(42,164,255,.28))}
+    .brand-name{color:#f5faff;font-size:25px}
+    .brand-name:after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#20b9ff;margin-right:5px;vertical-align:middle}
+    .brand-tag{color:#9bb9d9}
+    .side-title{color:#7899bd}
+    .side-link{color:#afc5df}
+    .side-link:hover,.space-link:hover{background:rgba(53,151,237,.11);color:#fff}
+    .side-link.active,.space-link.active{background:linear-gradient(100deg,rgba(25,145,244,.28),rgba(25,145,244,.08));color:#72c7ff;border:1px solid rgba(64,171,255,.16)}
+    .side-count{background:#17385d;color:#b9d5f0}
+    .space-link{color:#9db9d8}
+    .space-dot{background:#36b9ff;box-shadow:0 0 10px rgba(54,185,255,.45)}
+    .add-space{color:#55bdff}
+    .brand-card{border:1px solid rgba(68,160,238,.22);background:linear-gradient(145deg,rgba(15,57,99,.9),rgba(8,35,69,.9))}
+    .brand-card .tagline{color:#83cfff}.brand-card p{color:#9bb6d4}
+    .main-panel{min-width:0}
+    .topbar{background:rgba(5,22,44,.86);border-bottom:1px solid var(--line);backdrop-filter:blur(20px)}
+    .crumb{color:#8eaccd}.crumb strong{color:#eaf5ff}
+    .search-input{background:#102b4d;border-color:#24476e;color:#eff8ff}
+    .search-input::placeholder{color:#83a1c2}
+    .search-input:focus{background:#14365d;border-color:#42b4ff;box-shadow:0 0 0 3px rgba(42,166,255,.12)}
+    .search-wrap svg{stroke:#8fb6dc}
+    .device-status{background:rgba(21,70,111,.42);border-color:rgba(85,170,235,.2);color:#b3cde8}
+    .device-status .pulse{background:#20d3b6;box-shadow:0 0 0 3px rgba(32,211,182,.13)}
+    .identity-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:26px;margin:24px 36px 0;padding:20px 25px;min-height:132px;border:1px solid rgba(78,171,245,.3);border-radius:22px;background:linear-gradient(105deg,rgba(7,32,65,.96),rgba(10,55,103,.91) 54%,rgba(9,36,72,.96));box-shadow:0 15px 40px rgba(0,0,0,.19)}
+    .identity-banner:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 88% 20%,rgba(43,165,255,.25),transparent 38%),linear-gradient(130deg,transparent 50%,rgba(33,142,226,.1));}
+    .identity-banner:after{content:"";position:absolute;left:8%;bottom:-90px;width:330px;height:180px;border:1px solid rgba(65,174,255,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(65,174,255,.035),0 0 0 48px rgba(65,174,255,.025)}
+    .identity-brand,.identity-copy,.identity-motto,.identity-divider{position:relative;z-index:1}
+    .identity-brand{display:flex;align-items:center;gap:13px;min-width:245px}
+    .identity-brand img{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 0 17px rgba(36,164,255,.36))}
+    .identity-wordmark{font-family:Arial,sans-serif;font-size:35px;font-weight:800;letter-spacing:-1.6px;direction:ltr;text-align:left;color:#eaf5ff}
+    .identity-wordmark span{color:#29aaff}
+    .identity-tag{font-family:Arial,sans-serif;direction:ltr;text-align:left;color:#b7d5f4;font-size:11px;letter-spacing:.35px;margin-top:3px}
+    .identity-divider{height:65px;width:1px;background:rgba(139,198,245,.36)}
+    .identity-copy{display:grid;gap:6px;max-width:440px}
+    .identity-copy strong{font-size:15px;color:#f1f8ff}
+    .identity-copy span{font-size:11px;color:#9ebfe0}
+    .identity-motto{margin-right:auto;color:#c5e5ff;font-size:13px;font-weight:650;max-width:210px}
+    .content{padding-top:27px}
+    .eyebrow{color:#58bdff}
+    h1{color:#f0f7ff}
+    .heading-subtitle{color:#9bb7d5}
+    .btn{border-radius:12px}
+    .btn-primary{background:linear-gradient(115deg,#25aaff,#1479dc);box-shadow:0 7px 22px rgba(18,139,230,.24)}
+    .btn-primary:hover{background:linear-gradient(115deg,#52bdff,#208eea)}
+    .btn-outline{background:#102d50;border-color:#2b527b;color:#c2d9f1}
+    .btn-outline:hover{background:#163b66;border-color:#4b9de0;color:#fff}
+    .notice{background:rgba(13,54,93,.7);border-color:rgba(74,157,225,.24);color:#b0c9e3}
+    .notice strong{color:#e1f3ff}.notice svg{stroke:#58baff}
+    .section-toolbar{margin-top:5px}
+    .toolbar-title h2{color:#eaf5ff}
+    .toolbar-count{background:#15375e;color:#b1cce8}
+    .filter-chip{color:#a6c0dc}
+    .filter-chip:hover{background:#12375e;color:#fff}
+    .filter-chip.active{background:rgba(33,157,248,.18);border-color:rgba(67,173,255,.3);color:#72caff}
+    .sort-select{background:#0d294b;border-color:#2a4b70;color:#c1d9f0}
+    .media-card{background:linear-gradient(155deg,#102d50,#0a2342);border-color:rgba(101,167,224,.2);box-shadow:0 7px 24px rgba(0,0,0,.16)}
+    .media-card:hover{border-color:rgba(75,177,255,.55);box-shadow:0 16px 38px rgba(0,0,0,.28)}
+    .media-preview{background:#0a1e39}
+    .media-preview.video-preview{background:linear-gradient(135deg,#102f52,#091c36)}
+    .type-pill,.favorite-mark{background:rgba(5,25,48,.84);color:#c6e5ff}
+    .media-name{color:#e8f4ff}
+    .media-meta{color:#8daaca}
+    .media-state{background:#153555;color:#b5d1ed}
+    .media-state.review{background:rgba(245,189,75,.12);color:#f3c76e}
+    .media-state.selected{background:rgba(35,214,189,.12);color:#65e4cf}
+    .media-state.ready{background:rgba(38,160,255,.14);color:#79c9ff}
+    .empty-state{background:rgba(9,35,66,.68);border-color:rgba(92,166,228,.32)}
+    .empty-art{background:linear-gradient(145deg,#123c68,#0c2b50);color:#52baff}
+    .empty-state h3{color:#eaf5ff}.empty-state p{color:#9ab7d7}
+    .content-foot{color:#8ba9c9}
+    .content-foot svg{stroke:#65baff}
+    .drop-layer{background:rgba(12,89,155,.25);border-color:#45b9ff}
+    .drop-message{background:#0d2b4e;border-color:#317bb6;color:#cce8ff}
+    dialog{background:#0b2545;color:#eaf5ff;border:1px solid rgba(93,169,231,.3)}
+    .dialog-head{border-color:var(--line)}
+    .icon-button{background:#153657;color:#b8d5f0}
+    .detail-preview{background:#071d38}
+    .field label{color:#a6c1df}
+    .field input,.field textarea,.field select{background:#0a1f3b;border-color:#2a4d73;color:#eaf5ff}
+    .field input::placeholder,.field textarea::placeholder{color:#7898b9}
+    .btn-danger{background:rgba(208,79,91,.12);border-color:rgba(208,79,91,.28);color:#ff9da5}
+    .toast{background:#0e3c66;border:1px solid rgba(102,189,255,.25)}
+    @media(max-width:930px){.identity-banner{margin-right:19px;margin-left:19px;gap:16px}.identity-brand{min-width:200px}.identity-brand img{width:70px;height:70px}.identity-wordmark{font-size:29px}}
+    @media(max-width:650px){.sidebar{background:#071c36}.identity-banner{margin:12px 14px 0;padding:14px;min-height:0;gap:10px;flex-wrap:wrap;border-radius:16px}.identity-brand{min-width:0;gap:8px}.identity-brand img{width:54px;height:54px}.identity-wordmark{font-size:25px}.identity-tag{font-size:9px}.identity-divider{height:40px}.identity-copy{flex:1;min-width:145px}.identity-copy strong{font-size:11px}.identity-copy span{font-size:9px}.identity-motto{display:none}.content{padding-top:22px}}
   </style>
 </head>
 <body>
@@ -230,6 +321,16 @@
           <div class="device-status"><span class="pulse"></span><span>محیط کار بدون ثبت‌نام</span></div>
         </div>
       </header>
+
+      <section class="identity-banner" aria-label="هویت MIPedia">
+        <div class="identity-brand">
+          <img src="./assets/mipedia-mark.svg" alt="نشان MIPedia">
+          <div><div class="identity-wordmark">MI<span>Ped</span>ia</div><div class="identity-tag">Share · Store · Edit · Create</div></div>
+        </div>
+        <div class="identity-divider"></div>
+        <div class="identity-copy"><strong>پلتفرم جامع انجمن علمی دانشکده مدیریت صنعتی</strong><span>دانشگاه تهران · از ایده تا انتشار، همراه تیم رسانه</span></div>
+        <div class="identity-motto">خانه‌ی فایل‌ها و پروژه‌های رسانه‌ای شما</div>
+      </section>
 
       <section class="content">
         <div class="page-heading">
