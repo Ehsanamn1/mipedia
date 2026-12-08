@@ -1,7 +1,7 @@
-# معماری MIPedia
+# معماری Frameban
 
 ## محصول
-MIPedia یک فضای کاری رسانه‌ای برای انجمن علمی مدیریت صنعتی است: Capture → Upload → Review → Edit → Publish → Archive.
+Frameban یک فضای کاری رسانه‌ای برای انجمن علمی مدیریت صنعتی است: Capture → Upload → Review → Edit → Publish → Archive.
 
 ## رابط کاربری
 - HTML/CSS/JavaScript سبک و فارسی RTL
