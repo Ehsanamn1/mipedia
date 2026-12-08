@@ -32,6 +32,14 @@ for(const table of ["spaces","upload_links","uploads","assets"]) assert.ok(schem
 assert.ok(worker.includes("createMultipartUpload"));
 assert.ok(worker.includes("content-range"));
 assert.ok(worker.includes("assetShareMatch"));
+assert.ok(worker.includes("RETENTION_MS = 72 * 60 * 60 * 1000"));
+assert.ok(worker.includes("async scheduled(controller,env,ctx)"));
+assert.ok(worker.includes("DELETE FROM assets WHERE id=? AND expires_at<=?"));
+assert.ok(worker.includes("assetExtendMatch"));
+assert.ok(readFileSync("cloudflare/wrangler.toml","utf8").includes('crons = ["0 * * * *"]'));
+assert.ok(readFileSync("cloudflare/migrations/0002_temporary_retention.sql","utf8").includes("259200000"));
+assert.ok(readFileSync("site/view.html","utf8").includes("d.expiresAt"));
+assert.ok(readFileSync("site/cloud.html","utf8").includes("تمدید ۷۲ ساعت"));
 assert.ok(readFileSync("site/upload.html","utf8").includes("/api/upload/init"));
 assert.ok(readFileSync("site/view.html","utf8").includes("/api/share/"));
 console.log("MIPedia validation passed: Persian RTL pages, inline JavaScript, Worker syntax, D1 schema, and cloud upload/share routes.");
