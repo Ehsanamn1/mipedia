@@ -20,8 +20,9 @@ for (const page of ["site/index.html","site/upload.html","site/view.html","site/
   const source=readFileSync(page,"utf8");
   assert.ok(source.includes('<html lang="fa" dir="rtl">'),page+" must be Persian RTL");
   assert.ok(source.includes("Vazirmatn"),page+" must load Vazirmatn");
-  for (const [index,match] of [...source.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].entries()) {
-    new Script(match[1],{filename:page+"#script-"+(index+1)});
+  const inlineScripts=source.split("<script>").slice(1).map(block=>block.split("</script>")[0]);
+  for (const [index,script] of inlineScripts.entries()) {
+    new Script(script,{filename:page+"#script-"+(index+1)});
   }
 }
 const worker=readFileSync("cloudflare/src/index.js","utf8");
