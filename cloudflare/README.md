@@ -35,3 +35,8 @@ Upload links expire after 7 days by default (maximum 30), are stored only as SHA
 - Configure a custom API domain only after DNS and account ownership are confirmed.
 - This is a single-operator MVP, not full multi-user RBAC. Add identity/authentication, per-user permissions, malware scanning, rate limiting, deletion/revocation for individual asset links, audit logs, backups, and monitoring before public production release.
 - Do not use a public upload link for sensitive or confidential media.
+
+
+## Temporary media retention (72 hours)
+
+The `0002_temporary_retention.sql` migration adds `assets.expires_at`. New assets expire 72 hours after multipart completion; existing assets are backfilled from their upload completion timestamp. The Worker rejects expired share metadata and stream requests immediately. An authenticated admin can extend an active asset by 72 more hours using `POST /api/admin/assets/:id/extend`. The hourly Cron Trigger configured in `wrangler.toml` deletes expired objects from R2, then deletes their D1 asset/upload metadata. Run the normal D1 migrations before deploying the Worker; the GitHub Actions deployment workflow applies pending migrations automatically.
