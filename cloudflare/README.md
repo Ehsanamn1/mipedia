@@ -1,13 +1,13 @@
-# MIPedia Cloud API (Cloudflare)
+# Frameban Cloud API (Cloudflare)
 
 This Worker adds private R2 object storage, D1 metadata, expiring upload links, resumable multipart uploads, and public read-only share links.
 
 ## Provision
 
 1. Install Wrangler locally: `npm install --save-dev wrangler`.
-2. Create the bucket: `npx wrangler r2 bucket create mipedia-media`.
-3. Create D1: `npx wrangler d1 create mipedia-db`; copy its database_id into wrangler.toml.
-4. Apply schema: `npx wrangler d1 migrations apply mipedia-db --remote`.
+2. Create the bucket: `npx wrangler r2 bucket create frameban-media`.
+3. Create D1: `npx wrangler d1 create frameban-db`; copy its database_id into wrangler.toml.
+4. Apply schema: `npx wrangler d1 migrations apply frameban-db --remote`.
 5. Set a long random admin secret: `npx wrangler secret put ADMIN_TOKEN`.
 6. Deploy: `npx wrangler deploy`.
 7. Set the Worker URL in `site/config.js` and deploy GitHub Pages again.
