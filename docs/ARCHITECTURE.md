@@ -1,7 +1,7 @@
-# معماری Frameban
+# معماری PLAN
 
 ## محصول
-Frameban یک فضای کاری رسانه‌ای برای انجمن علمی مدیریت صنعتی است: Capture → Upload → Review → Edit → Publish → Archive.
+PLAN یک فضای کاری رسانه‌ای برای انجمن علمی مدیریت صنعتی است: Capture → Upload → Review → Edit → Publish → Archive.
 
 ## رابط کاربری
 - HTML/CSS/JavaScript سبک و فارسی RTL
