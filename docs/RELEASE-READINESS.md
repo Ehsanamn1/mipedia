@@ -3,8 +3,8 @@
 Cloud MVP source and user-facing pages have been added to the repository. The live cloud service is not yet active because account-specific Cloudflare provisioning and deployment have not been performed.
 
 ## Required account setup
-1. Create R2 bucket `frameban-media`.
-2. Create D1 database `frameban-db`; replace `database_id` in `cloudflare/wrangler.toml`.
+1. Create R2 bucket `plan-media`.
+2. Create D1 database `plan-db`; replace `database_id` in `cloudflare/wrangler.toml`.
 3. Configure Worker secret `ADMIN_TOKEN`.
 4. Deploy the Worker with Wrangler.
 5. Set the Worker origin in `site/config.js`.
