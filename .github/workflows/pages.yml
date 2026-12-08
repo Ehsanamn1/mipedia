@@ -1,4 +1,4 @@
-name: Deploy Frameban project page
+name: Deploy PLAN project page
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate Frameban application
+      - name: Validate PLAN application
         run: node scripts/validate-static.mjs
 
       - name: Configure GitHub Pages
