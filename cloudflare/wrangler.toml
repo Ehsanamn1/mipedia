@@ -1,4 +1,4 @@
-name = "mipedia-api"
+name = "frameban-api"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
@@ -8,11 +8,11 @@ crons = ["0 * * * *"]
 
 [[r2_buckets]]
 binding = "MEDIA"
-bucket_name = "mipedia-media"
+bucket_name = "frameban-media"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "mipedia-db"
+database_name = "frameban-db"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
