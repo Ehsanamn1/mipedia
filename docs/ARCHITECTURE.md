@@ -1,51 +1,54 @@
-# MIPedia architecture
+# معماری MIPedia
 
-## Product flow
+## جریان محصول
 
 Capture → Upload → Review → Edit → Publish → Archive
 
-## Alpha deployment
+## نسخه فعلی: local-first browser workspace
 
-- Web application: Node.js + Express
-- Resumable transfer: TUS
-- Metadata store: SQLite
-- Binary storage: private persistent filesystem
-- Contributor experience: responsive PWA
-- Editorial experience: desktop-first browser workspace
+- رابط: HTML، CSS و JavaScript بدون وابستگی runtime خارجی
+- میزبانی رابط: GitHub Pages
+- فونت: Vazirmatn از CDN
+- نگهداری فایل و metadata: IndexedDB در مرورگر جاری
+- فضاها: رکوردهای محلی در IndexedDB
+- دسترسی: بدون ثبت‌نام و بدون حساب کاربری
 
-## Upload lifecycle
+### مرز ذخیره‌سازی محلی
 
-1. A manager creates a Space and an upload link.
-2. The server stores only a hash of the public token.
-3. The contributor opens the upload page and selects original files.
-4. The server validates the link, expiry, Space state and quota.
-5. The TUS endpoint accepts resumable transfer requests.
-6. Completion is checked against the upload session before an asset is registered.
-7. The asset becomes visible to authorized editors.
-8. Revocation or rotation of the link blocks further uploads and invalidates related unfinished sessions.
+فایل‌های اصلی در همان مرورگر و همان دستگاه باقی می‌مانند. این نسخه همگام‌سازی، فضای ابری مرکزی یا همکاری هم‌زمان چندکاربره ندارد. حذف داده‌های سایت از تنظیمات مرورگر می‌تواند رسانه‌های ذخیره‌شده را حذف کند. برای نگهداری فایل‌های مهم باید نسخه پشتیبان مستقل تهیه شود.
 
-## Security boundaries
+## جهت معماری نسخه تیمی
 
-- Never expose the storage directory as a public static directory.
-- Resolve file access through server-side authorization.
-- Treat public upload URLs as bearer credentials.
-- Validate path, MIME type, size and Space ownership on the server.
-- Keep secrets out of Git and logs.
-- Use explicit CORS origins; prefer same-origin deployment.
-- Keep audit events for consequential operations.
+نسخه سروری هدف:
 
-## Scaling boundary
+- وب‌اپلیکیشن: Node.js + Express
+- انتقال ادامه‌پذیر: TUS
+- پایگاه داده alpha تک‌گره‌ای: SQLite
+- فایل‌ها: فایل‌سیستم خصوصی و پایدار
+- تجربه مشارکت‌کننده: PWA واکنش‌گرا
+- تجربه تحریریه: workspace دسکتاپ‌محور
 
-The alpha uses local disk and SQLite and is therefore a single-node design. Do not run multiple application replicas with independent disks. A future scalable deployment needs shared object storage, a production database, coordinated session state, background jobs and a backup/restore strategy.
+## چرخه بارگذاری سروری
 
-## Future storage adapter
+1. مدیر یک Space و لینک بارگذاری ایجاد می‌کند.
+2. سرور فقط hash توکن عمومی را ذخیره می‌کند.
+3. مشارکت‌کننده صفحه بارگذاری را باز می‌کند و فایل اصلی را انتخاب می‌کند.
+4. سرور اعتبار لینک، انقضا، وضعیت فضا و سهمیه را بررسی می‌کند.
+5. endpoint پروتکل TUS انتقال قطعه‌ای و ادامه‌پذیر را می‌پذیرد.
+6. پایان انتقال با نشست آپلود تطبیق داده می‌شود و سپس Asset ثبت می‌شود.
+7. فایل برای ویرایشگران مجاز قابل مشاهده می‌شود.
+8. لغو یا چرخش لینک، نشست‌های ناتمام مرتبط را نیز نامعتبر می‌کند.
 
-Define an adapter boundary for:
-- create upload
-- accept / resume upload
-- finalize upload
-- retrieve metadata
-- stream download
-- soft delete / restore / purge
+## مرزهای امنیت
 
-A future PostgreSQL and S3-compatible backend must preserve the same authorization and upload lifecycle semantics.
+- مسیر فایل‌ها هرگز به‌صورت دایرکتوری عمومی static منتشر نشود.
+- دریافت فایل از مسیر کنترل‌شده سمت سرور و پس از مجوزدهی انجام شود.
+- لینک عمومی بارگذاری مانند یک credential حامل (bearer token) تلقی شود.
+- مسیر، MIME، حجم و مالکیت Space در سرور اعتبارسنجی شود.
+- Secretها در Git یا log قرار نگیرند.
+- CORS فقط برای مبدأهای مشخص مجاز باشد.
+- رویدادهای حساس در audit log ثبت شوند.
+
+## محدودیت مقیاس
+
+دیسک محلی و SQLite برای alpha سروری، طراحی تک‌گره‌ای هستند. اجرای چند replica با دیسک مستقل ممنوع است. نسخه مقیاس‌پذیر به object storage مشترک، پایگاه داده production، هماهنگی وضعیت نشست‌ها، background jobs و راهبرد بکاپ/بازیابی نیاز دارد.

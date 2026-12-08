@@ -1,39 +1,55 @@
-# MIPedia project status
+# وضعیت MIPedia
 
-**Status:** repository bootstrap / alpha integration in progress  
-**Target version:** 0.2.0-alpha
+**نسخه جاری رابط:** 0.3.0-alpha-local  
+**وضعیت:** محیط کاری محلی بدون ثبت‌نام روی GitHub Pages منتشر شده است.
 
-## Work completed in the local alpha bundle
+## آنچه اکنون واقعاً کار می‌کند
 
-The prepared local bundle integrates useful Qaab ideas into the MIPedia product direction:
+- [x] ورود مستقیم به کتابخانه رسانه؛ بدون صفحه معرفی و بدون ثبت‌نام
+- [x] رابط فارسی، راست‌چین و تایپوگرافی Vazirmatn
+- [x] هویت بصری آبی MIPedia و نشان برداری فیلم‌استریپ M با اشاره به برج میلاد
+- [x] ایجاد فضاهای کاری محلی
+- [x] انتخاب و بارگذاری چندگانه تصویر و ویدئو
+- [x] دریافت فایل با Drag & Drop
+- [x] ذخیره فایل‌های اصلی در IndexedDB همین مرورگر
+- [x] نمایش پیش‌نمایش تصاویر و پخش ویدئو
+- [x] جست‌وجو، مرتب‌سازی و فیلتر تصویر/ویدئو
+- [x] نشان‌کردن، برچسب، یادداشت تحریریه و وضعیت بازبینی
+- [x] آرشیو و دریافت فایل اصلی
+- [x] رابط واکنش‌گرا برای موبایل و دسکتاپ
 
-- TUS resumable upload workflow
-- original-file preservation
-- upload and review links as separate access paths
-- QR access to project links
-- streaming ZIP download
-- photographer handoff report
-- mobile PWA direction
-- local fonts and locally bundled UI assets
-- viewfinder-style media framing and restrained shutter feedback
+## محدودیت‌های صریح
 
-Additional hardening decisions made for the MIPedia bundle:
+نسخه فعلی یک محیط کاری محلی (local-first) است، نه سرویس ابری تیمی. اطلاعات و فایل‌ها فقط در پروفایل همان مرورگر و همان دستگاه ذخیره می‌شوند. پاک‌شدن داده‌های سایت یا تغییر دستگاه می‌تواند دسترسی به فایل‌ها را از بین ببرد؛ برای رسانه‌های مهم نسخه پشتیبان مستقل لازم است.
 
-- upload sessions are tied to the currently valid upload-link token hash
-- revoking or rotating an upload link must invalidate in-flight sessions
-- soft-deleted files continue to count against quota until physical purge
-- quotas apply to spaces and storage usage
-- public share tokens are hashed, revocable and expiry-aware
-- cross-origin access is restricted to an explicit allowlist
+موارد زیر هنوز پیاده‌سازی و متصل نشده‌اند:
 
-## Known alpha limitations
+- حساب‌های اعضا، دعوت تیم و RBAC
+- سرور مرکزی، ذخیره‌سازی خصوصی و همگام‌سازی چنددستگاهی
+- لینک عمومی یا اختصاصی بارگذاری با انقضا و لغو
+- TUS resumable upload سمت سرور و بازیابی آپلودهای قطع‌شده
+- سهمیه‌گذاری و گزارش مصرف فضای مرکزی
+- نظرات چندکاربره، QR و لینک‌های اشتراک امن
+- تولید thumbnail/proxy/transcode و پردازش پس‌زمینه
+- بکاپ و بازیابی مرکزی
+- MIPedia Studio و ویرایشگر غیرخطی ویدئو
 
-- single-node deployment; local disk and SQLite are not a horizontally scalable storage/database layer
-- complete member accounts and granular RBAC are not yet finished
-- dedicated media processing (thumbnails/proxies/transcodes) remains future work
-- MIPedia Studio is a future roadmap item, not a finished nonlinear editor
-- end-to-end testing could not be completed in the preparation environment because npm registry access was unavailable
+هیچ‌یک از این موارد نباید به‌عنوان قابلیت آماده معرفی شود.
 
-## Publication status
+## انتشار
 
-The repository currently contains product documentation and bootstrap metadata only. The full source archive must be committed as a GitHub source release before this repository can be described as containing the complete alpha implementation.
+- GitHub repository: https://github.com/Ehsanamn1/mipedia
+- GitHub Pages: https://ehsanamn1.github.io/mipedia/
+- انتشار از طریق GitHub Actions انجام می‌شود.
+
+## اولویت‌های بعدی
+
+1. بازیابی و افزودن سورس کامل alpha سروری مبتنی بر Qaab؛ آرشیو اصلی آن در محیط فعلی در دسترس نبود.
+2. بازبینی دقیق license و dependencyها پیش از انتشار سورس ترکیبی.
+3. طراحی و پیاده‌سازی backend مرکزی برای فضاها، اعضا، توکن‌های آپلود، TUS و فایل‌های خصوصی.
+4. مهاجرت ایمن از ذخیره‌سازی محلی به فضای ذخیره‌سازی سرور، همراه با ابزار export/import.
+5. تست واقعی شبکه ناپایدار، فایل‌های بزرگ، امنیت دسترسی و بازیابی.
+
+## تعریف Done برای نسخه تیمی
+
+نسخه تیمی زمانی آماده است که دو دستگاه با نقش‌های مجاز بتوانند یک فایل اصلی را از مسیر امن بارگذاری کنند، همان فایل را از سرور دریافت کنند، وضعیت و یادداشت بازبینی مشترک داشته باشند، دسترسی لغوشده واقعاً مسدود شود، و بکاپ/بازیابی در محیط آزمایشی تأیید شده باشد.

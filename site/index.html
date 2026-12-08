@@ -2,179 +2,692 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071327">
-  <meta name="description" content="MIPedia — فضای کاری تیم رسانه برای ثبت، بارگذاری، بازبینی، انتشار و آرشیو رسانه‌ها.">
-  <title>MIPedia — فضای کاری تیم رسانه</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="MIPedia؛ فضای کاری رسانه برای نگهداری، بازبینی و آماده‌سازی عکس‌ها و ویدئوها.">
+  <link rel="icon" type="image/svg+xml" href="./assets/mipedia-mark.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+  <title>MIPedia | کتابخانه رسانه</title>
   <style>
-    :root{color-scheme:dark;--bg:#061121;--panel:#0b1b31;--panel2:#0e2440;--line:rgba(156,190,228,.16);--text:#edf5ff;--muted:#9bb0ca;--blue:#55a5ff;--cyan:#62d5ed;--max:1160px}
+    :root{
+      color-scheme:light;
+      --page:#f4f6fa;--surface:#fff;--surface-soft:#f8faff;--surface-blue:#eef5ff;
+      --ink:#192b43;--muted:#75849a;--muted-2:#9aa7b8;--line:#e7ecf3;
+      --blue:#287bd8;--blue-dark:#1d65b7;--blue-soft:#eaf3ff;
+      --green:#259a70;--amber:#c18b35;--red:#cf5a62;
+      --shadow:0 10px 32px rgba(27,57,91,.055);--shadow-hover:0 16px 38px rgba(31,83,142,.12);
+      --radius:18px;--font:"Vazirmatn",Tahoma,sans-serif;
+    }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:radial-gradient(ellipse at 82% 5%,rgba(28,108,194,.22),transparent 34%),radial-gradient(ellipse at 7% 36%,rgba(35,101,166,.14),transparent 35%),var(--bg);color:var(--text);font-family:Vazirmatn,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.85}
-    a{color:inherit;text-decoration:none}
-    .wrap{width:min(calc(100% - 40px),var(--max));margin:auto}
-    .topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-    .brand{direction:ltr;display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.03em;font-size:23px}
-    .brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.18em;margin-top:-5px}
-    .brand-mark{width:38px;height:38px;border:1px solid rgba(91,172,255,.55);border-radius:12px;display:grid;place-items:center;color:#8dccff;background:linear-gradient(145deg,rgba(71,153,255,.22),rgba(17,58,100,.12));box-shadow:0 0 32px rgba(48,142,255,.12);font-size:18px}
-    nav{display:flex;gap:28px;color:var(--muted);font-size:13px}
-    nav a:hover{color:#fff}
-    .repo-link{border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:12px;color:#d9eaff;transition:.2s}
-    .repo-link:hover{border-color:rgba(85,165,255,.7);background:rgba(85,165,255,.1)}
-    .hero{padding:94px 0 74px;display:grid;grid-template-columns:1.1fr .9fr;gap:58px;align-items:center}
-    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:#8dc6ff;border:1px solid rgba(85,165,255,.25);background:rgba(45,126,207,.1);border-radius:999px;padding:6px 13px;font-size:11px;letter-spacing:.04em}
-    .dot{width:7px;height:7px;background:#55b6ff;border-radius:50%;box-shadow:0 0 12px #55b6ff}
-    h1{font-size:clamp(38px,5.3vw,67px);line-height:1.25;margin:22px 0 18px;letter-spacing:-.04em}
-    h1 span{display:block;color:#78baff}
-    .lead{font-size:17px;color:#b1c4dc;max-width:640px;line-height:2.1;margin:0}
-    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:12px 19px;font-size:13px;font-weight:700;border:1px solid transparent;transition:.2s}
-    .btn-primary{background:linear-gradient(105deg,#287ed5,#4ba8ff);color:white;box-shadow:0 12px 35px rgba(28,119,215,.22)}
-    .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
-    .btn-quiet{border-color:var(--line);color:#c6d8ed;background:rgba(255,255,255,.025)}
-    .btn-quiet:hover{border-color:rgba(85,165,255,.55)}
-    .visual{position:relative;min-height:390px;border:1px solid rgba(126,180,236,.18);border-radius:28px;background:linear-gradient(145deg,rgba(21,57,96,.72),rgba(8,23,42,.86));overflow:hidden;padding:28px;box-shadow:0 30px 90px rgba(0,0,0,.2)}
-    .visual:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(141,185,230,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(141,185,230,.055) 1px,transparent 1px);background-size:35px 35px;mask-image:linear-gradient(130deg,#000,transparent 90%)}
-    .visual:after{content:"";position:absolute;width:270px;height:270px;border-radius:50%;background:#1675cd;filter:blur(95px);opacity:.2;left:-80px;bottom:-130px}
-    .visual-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;color:#bdd8f5;font-size:12px}
-    .live-chip{direction:ltr;border:1px solid rgba(85,165,255,.25);color:#8dc6ff;background:rgba(52,137,219,.1);border-radius:999px;padding:5px 10px;font-size:10px}
-    .pipeline{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
-    .step{padding:15px 14px;border:1px solid rgba(151,190,231,.15);border-radius:15px;background:rgba(3,14,28,.58);min-height:83px}
-    .step b{display:block;font-size:13px;color:#e5f2ff}
-    .step small{color:#8faac7;font-size:10px}
-    .step .num{float:left;direction:ltr;color:#65b5ff;font:700 11px/1.5 ui-monospace,monospace}
-    .visual-foot{position:relative;z-index:1;margin-top:20px;padding:15px;border-radius:14px;background:rgba(58,145,226,.1);border:1px solid rgba(89,169,244,.2);color:#a9c8e9;font-size:11px}
-    .section{padding:68px 0;border-top:1px solid var(--line)}
-    .section-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:28px}
-    .section h2{font-size:clamp(25px,3vw,35px);margin:7px 0 0;letter-spacing:-.025em}
-    .kicker{color:#69b5ff;font-size:11px;font-weight:700;letter-spacing:.16em}
-    .section-desc{color:var(--muted);max-width:460px;font-size:13px;margin:0}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .card{padding:23px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(15,38,65,.72),rgba(9,24,43,.62));min-height:155px}
-    .card .icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(66,151,237,.12);color:#89c5ff;font-size:18px;margin-bottom:14px}
-    .card h3{margin:0 0 5px;font-size:15px}
-    .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
-    .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .status-main{padding:28px;border:1px solid rgba(255,181,99,.25);border-radius:20px;background:linear-gradient(145deg,rgba(84,58,24,.25),rgba(20,30,45,.75))}
-    .status-main .label{display:inline-block;color:#ffc47d;border:1px solid rgba(255,181,99,.3);border-radius:999px;padding:4px 10px;font-size:10px}
-    .status-main h3{font-size:21px;margin:14px 0 8px}
-    .status-main p,.status-side p{color:#b4c3d6;font-size:13px;margin:0}
-    .status-side{padding:28px;border:1px solid var(--line);border-radius:20px;background:rgba(12,31,53,.7)}
-    .status-side strong{display:block;font-size:13px;margin-bottom:9px;color:#dcecff}
-    .roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-    .road{padding:18px;border-top:2px solid rgba(85,165,255,.5);background:rgba(10,29,51,.7);border-radius:0 0 14px 14px}
-    .road small{color:#65b5ff;font:700 10px ui-monospace,monospace;direction:ltr;display:block}
-    .road b{display:block;margin:9px 0 3px;font-size:13px}
-    .road span{color:var(--muted);font-size:11px}
-    footer{border-top:1px solid var(--line);padding:27px 0 34px;color:#8198b4;font-size:11px}
-    .foot{display:flex;justify-content:space-between;gap:20px;align-items:center}
-    @media(max-width:850px){.hero{grid-template-columns:1fr;gap:35px;padding-top:68px}.visual{min-height:340px}.grid{grid-template-columns:repeat(2,1fr)}.roadmap{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:560px){.wrap{width:min(calc(100% - 28px),var(--max))}.topbar{height:70px}nav{display:none}.brand{font-size:20px}.hero{padding:56px 0 50px}h1{font-size:42px}.lead{font-size:15px}.visual{padding:18px;min-height:340px}.grid,.status-grid{grid-template-columns:1fr}.section{padding:50px 0}.section-head{display:block}.section-desc{margin-top:10px}.roadmap{grid-template-columns:1fr 1fr}.foot{display:block}.foot span{display:block;margin-top:7px}}
+    html,body{margin:0;min-height:100%;font-family:var(--font);background:var(--page);color:var(--ink)}
+    body{font-size:14px;line-height:1.75}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(40,123,216,.22);outline-offset:2px}
+    .app-shell{min-height:100vh;display:grid;grid-template-columns:258px minmax(0,1fr)}
+    .sidebar{background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:100vh;padding:25px 17px 18px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:12px;padding:0 7px 25px;border-bottom:1px solid var(--line)}
+    .brand img{width:53px;height:53px;object-fit:contain;filter:drop-shadow(0 7px 9px rgba(40,123,216,.15))}
+    .brand-name{font-family:var(--font);font-size:23px;font-weight:850;letter-spacing:-.7px;line-height:1.2;direction:ltr;text-align:right}
+    .brand-tag{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.3px;margin-top:3px}
+    .side-block{padding:21px 0 0}
+    .side-title{display:flex;align-items:center;justify-content:space-between;padding:0 10px 9px;color:#8996a9;font-size:11px;font-weight:700}
+    .side-link{width:100%;border:0;background:transparent;color:#607087;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-align:right;margin:2px 0;transition:.18s}
+    .side-link:hover{background:#f5f8fc;color:var(--ink)}
+    .side-link.active{background:var(--blue-soft);color:var(--blue-dark);font-weight:700}
+    .side-link .side-icon{width:21px;height:21px;display:grid;place-items:center;flex:none}
+    .side-link svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .side-count{margin-right:auto;min-width:22px;text-align:center;padding:1px 6px;border-radius:20px;background:#f0f3f7;color:#8693a5;font-size:10px}
+    .space-list{display:grid;gap:3px}
+    .space-link{display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;border-radius:11px;background:transparent;color:#64738a;width:100%;text-align:right}
+    .space-link:hover{background:#f6f8fb}
+    .space-link.active{background:#edf5ff;color:var(--blue-dark);font-weight:700}
+    .space-dot{height:9px;width:9px;border-radius:4px;background:#73a8e7;flex:none}
+    .space-link .space-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .add-space{border:0;background:transparent;color:var(--blue);font-size:12px;font-weight:700;padding:4px 7px;border-radius:8px}
+    .add-space:hover{background:var(--blue-soft)}
+    .sidebar-bottom{margin-top:auto;padding-top:16px}
+    .brand-card{border:1px solid #e6edf7;background:linear-gradient(145deg,#f7faff,#f0f6ff);border-radius:16px;padding:15px 14px}
+    .brand-card .tagline{font-size:12px;font-weight:750;color:#315d91;direction:ltr;text-align:right}
+    .brand-card p{color:#7a8ba1;font-size:10px;margin:6px 0 0;line-height:1.8}
+    .main-panel{min-width:0}
+    .topbar{height:76px;background:rgba(255,255,255,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 36px;position:sticky;top:0;z-index:20}
+    .top-left{display:flex;align-items:center;gap:13px;min-width:0}
+    .mobile-brand{display:none;align-items:center;gap:8px;font-weight:800;direction:ltr}
+    .mobile-brand img{width:34px;height:34px}
+    .crumb{color:#8b98aa;font-size:12px;white-space:nowrap}
+    .crumb strong{color:#344761;font-weight:700}
+    .top-actions{display:flex;align-items:center;gap:13px}
+    .search-wrap{position:relative;width:min(330px,32vw)}
+    .search-wrap svg{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#96a3b5;fill:none;stroke-width:1.8}
+    .search-input{width:100%;height:42px;border:1px solid #e9edf3;background:#f8f9fc;border-radius:12px;padding:0 41px 0 14px;color:var(--ink);font-size:12px;transition:.2s}
+    .search-input:focus{border-color:#a9c9ed;background:#fff;outline:0;box-shadow:0 0 0 3px rgba(40,123,216,.08)}
+    .device-status{display:flex;align-items:center;gap:8px;color:#6e829c;background:#f3f7fc;border:1px solid #e9eff7;padding:7px 11px;border-radius:999px;font-size:10px;white-space:nowrap}
+    .device-status .pulse{width:7px;height:7px;border-radius:50%;background:#34a67d;box-shadow:0 0 0 3px rgba(52,166,125,.12)}
+    .content{max-width:1540px;margin:0 auto;padding:34px 36px 44px}
+    .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:24px}
+    .eyebrow{font-size:11px;color:var(--blue);font-weight:750;margin:0 0 4px}
+    h1{font-size:27px;line-height:1.45;margin:0;color:#1c304a;font-weight:800;letter-spacing:-.4px}
+    .heading-subtitle{margin:5px 0 0;color:#8290a4;font-size:12px}
+    .heading-actions{display:flex;align-items:center;gap:9px;flex:none}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;height:43px;padding:0 16px;font-size:12px;font-weight:750;transition:.2s;white-space:nowrap}
+    .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .btn-primary{background:var(--blue);color:white;box-shadow:0 5px 13px rgba(40,123,216,.18)}
+    .btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+    .btn-outline{background:#fff;border-color:#e4eaf2;color:#566980}
+    .btn-outline:hover{border-color:#bdd5ef;color:var(--blue-dark);background:#fbfdff}
+    .notice{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;border:1px solid #dfeaf8;border-radius:14px;background:#f3f8ff;color:#617b9b;margin-bottom:23px;font-size:11px;line-height:1.85}
+    .notice svg{width:18px;height:18px;stroke:#5791cf;fill:none;stroke-width:1.8;flex:none;margin-top:1px}
+    .notice strong{color:#3f638d;font-weight:800}
+    .notice .notice-close{margin-right:auto;border:0;background:transparent;color:#91a5bd;padding:0 4px;font-size:18px;line-height:1}
+    .section-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}
+    .toolbar-title{display:flex;align-items:center;gap:12px;min-width:0}
+    .toolbar-title h2{font-size:16px;margin:0;font-weight:800;color:#263b57}
+    .toolbar-count{background:#eef2f7;color:#7a8aa0;border-radius:20px;padding:2px 9px;font-size:10px}
+    .filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .filter-chip{border:1px solid transparent;background:transparent;color:#7b899d;border-radius:9px;padding:6px 11px;font-size:11px}
+    .filter-chip:hover{background:#edf3fa;color:#425a78}
+    .filter-chip.active{background:#eaf3ff;color:#236bbd;border-color:#dbeafd;font-weight:750}
+    .sort-select{height:35px;border:1px solid #e8edf3;background:#fff;border-radius:9px;padding:0 10px;color:#687b94;font-size:10px}
+    .media-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    .media-card{border:1px solid #e8edf3;background:#fff;border-radius:15px;overflow:hidden;min-width:0;box-shadow:0 4px 15px rgba(25,55,90,.025);transition:transform .2s,box-shadow .2s,border-color .2s}
+    .media-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:#d8e6f5}
+    .media-open{width:100%;border:0;background:transparent;padding:0;text-align:right;color:inherit;display:block}
+    .media-preview{height:174px;background:#edf2f8;position:relative;overflow:hidden;display:grid;place-items:center}
+    .media-preview img,.media-preview video{height:100%;width:100%;object-fit:cover;display:block}
+    .media-preview.video-preview{background:linear-gradient(135deg,#dce8f6,#eef3f8)}
+    .play-indicator{position:absolute;left:11px;bottom:11px;width:34px;height:34px;border-radius:50%;background:rgba(21,46,74,.68);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px)}
+    .play-indicator svg{width:13px;height:13px;fill:currentColor;margin-left:-1px}
+    .type-pill{position:absolute;right:10px;top:10px;border-radius:7px;background:rgba(255,255,255,.92);color:#60748e;padding:3px 8px;font-size:9px;font-weight:750}
+    .favorite-mark{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);height:29px;width:29px;border-radius:50%;display:grid;place-items:center;color:#e3a73f}
+    .favorite-mark svg{width:15px;height:15px;fill:currentColor;stroke:currentColor}
+    .preview-fallback{display:grid;place-items:center;color:#85a1c0}
+    .preview-fallback svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:1.3}
+    .media-info{padding:12px 13px 13px}
+    .media-name{display:block;color:#31465f;font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+    .media-meta{color:#9aa6b5;font-size:10px;display:flex;align-items:center;justify-content:space-between;gap:7px}
+    .media-state{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:9px;color:#6d849e;background:#f3f6fa;border-radius:7px;padding:3px 7px}
+    .media-state:before{content:"";width:6px;height:6px;background:#8fa4bf;border-radius:50%}
+    .media-state.review{color:#ad7a2c;background:#fff8e9}.media-state.review:before{background:#d9a64a}
+    .media-state.selected{color:#21835f;background:#eaf8f1}.media-state.selected:before{background:#36a77b}
+    .media-state.ready{color:#276cb2;background:#edf5ff}.media-state.ready:before{background:#4b98e2}
+    .empty-state{min-height:360px;background:#fff;border:1px dashed #d7e1ed;border-radius:20px;display:flex;align-items:center;justify-content:center;text-align:center;padding:36px 18px}
+    .empty-inner{max-width:370px}
+    .empty-art{width:78px;height:78px;border-radius:26px;margin:0 auto 17px;background:linear-gradient(145deg,#edf5ff,#f7faff);display:grid;place-items:center;color:#5a9be0}
+    .empty-art svg{width:35px;height:35px;stroke:currentColor;fill:none;stroke-width:1.5}
+    .empty-state h3{margin:0 0 6px;color:#2d425e;font-size:16px}
+    .empty-state p{margin:0 0 19px;color:#8c9aab;font-size:11px;line-height:2}
+    .content-foot{display:flex;align-items:center;justify-content:space-between;margin-top:23px;color:#9aa6b5;font-size:10px;gap:16px}
+    .content-foot span{display:flex;align-items:center;gap:7px}
+    .content-foot svg{width:15px;height:15px;stroke:#91a9c4;fill:none;stroke-width:1.7}
+    .drop-layer{display:none;position:fixed;inset:15px;z-index:50;background:rgba(33,103,179,.12);border:2px dashed #5e9fdf;border-radius:24px;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+    .drop-layer.visible{display:flex}
+    .drop-message{background:#fff;border:1px solid #d8e8f8;border-radius:18px;padding:25px 38px;text-align:center;color:#41668f;box-shadow:var(--shadow)}
+    .drop-message strong{display:block;font-size:16px;margin-top:8px}
+    .drop-message svg{width:36px;height:36px;stroke:#438bd1;fill:none;stroke-width:1.5}
+    dialog{border:0;border-radius:20px;padding:0;max-width:min(760px,calc(100vw - 24px));width:100%;box-shadow:0 26px 90px rgba(17,37,62,.24);color:var(--ink)}
+    dialog::backdrop{background:rgba(18,34,53,.42);backdrop-filter:blur(3px)}
+    .dialog-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid var(--line)}
+    .dialog-head h3{margin:0;font-size:15px}
+    .icon-button{width:34px;height:34px;border-radius:10px;border:0;background:#f3f6fa;color:#7a8a9e;display:grid;place-items:center;font-size:19px}
+    .dialog-body{padding:20px}
+    .detail-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+    .detail-preview{border-radius:14px;background:#eff3f8;min-height:300px;display:grid;place-items:center;overflow:hidden}
+    .detail-preview img,.detail-preview video{width:100%;height:100%;max-height:430px;object-fit:contain}
+    .detail-fields{display:grid;gap:12px;align-content:start}
+    .field{display:grid;gap:5px}
+    .field label{font-size:10px;color:#7889a0;font-weight:700}
+    .field input,.field textarea,.field select{width:100%;border:1px solid #e3eaf2;border-radius:10px;padding:10px 11px;background:#fbfcfe;color:#354b66;font-size:11px}
+    .field textarea{min-height:100px;resize:vertical;line-height:1.8}
+    .dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+    .action-group{display:flex;gap:7px;flex-wrap:wrap}
+    .btn-small{height:36px;padding:0 12px;font-size:10px;border-radius:9px}
+    .btn-danger{border:1px solid #f1dfe0;background:#fff8f8;color:#bd5a60}
+    .space-dialog{max-width:420px}
+    .space-dialog .dialog-body{padding:22px}
+    .toast{position:fixed;bottom:22px;left:22px;z-index:90;max-width:min(400px,calc(100vw - 44px));padding:12px 16px;border-radius:12px;background:#213b59;color:#fff;box-shadow:0 10px 35px rgba(13,33,56,.2);font-size:11px;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:1250px){.media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.content{padding-right:26px;padding-left:26px}.topbar{padding:0 26px}}
+    @media(max-width:930px){.app-shell{grid-template-columns:225px minmax(0,1fr)}.sidebar{padding-right:13px;padding-left:13px}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:0 19px}.content{padding:28px 19px 36px}.device-status{display:none}}
+    @media(max-width:650px){
+      .app-shell{display:block}.sidebar{position:fixed;z-index:40;right:0;top:0;width:268px;transform:translateX(105%);transition:transform .24s;box-shadow:-12px 0 35px rgba(20,40,65,.1)}.sidebar.open{transform:translateX(0)}
+      .topbar{height:64px;padding:0 14px}.mobile-brand{display:flex}.crumb{display:none}.search-wrap{width:min(190px,42vw)}.search-input{height:38px;font-size:10px}
+      .content{padding:25px 14px 30px}.page-heading{display:block}.heading-actions{margin-top:16px}.heading-actions .btn{flex:1}
+      h1{font-size:23px}.heading-subtitle{font-size:11px}.notice{font-size:10px}.section-toolbar{align-items:flex-start;flex-direction:column}.filters{width:100%}.filter-chip{padding:6px 9px}.sort-select{margin-right:auto}
+      .media-grid{gap:10px}.media-preview{height:132px}.media-info{padding:10px}.media-name{font-size:10px}.media-meta{font-size:9px}
+      .content-foot{display:block;line-height:2.1}.detail-layout{grid-template-columns:1fr}.detail-preview{min-height:210px}
+    }
+    @media(max-width:380px){.media-grid{grid-template-columns:1fr}.media-preview{height:185px}.search-wrap{width:42vw}.heading-actions{gap:7px}.btn{padding:0 12px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <header class="wrap topbar">
-    <a class="brand" href="#" aria-label="MIPedia">
-      <span class="brand-mark" aria-hidden="true">M</span>
-      <span>MIPedia<small>YOUR CREATIVE HUB</small></span>
-    </a>
-    <nav aria-label="ناوبری اصلی">
-      <a href="#workflow">جریان کار</a>
-      <a href="#modules">بخش‌ها</a>
-      <a href="#status">وضعیت پروژه</a>
-    </nav>
-    <a class="repo-link" href="https://github.com/Ehsanamn1/mipedia" target="_blank" rel="noopener">مخزن گیت‌هاب ↗</a>
-  </header>
-
-  <main>
-    <section class="wrap hero">
-      <div>
-        <div class="eyebrow"><span class="dot"></span> فضای کاری تیم رسانه · نسخه هدف 0.2.0-alpha</div>
-        <h1>از ایده تا انتشار، <span>همراه تیم رسانه.</span></h1>
-        <p class="lead">MIPedia برای منظم‌کردن مسیر تولید محتوای رسانه‌ای ساخته می‌شود؛ از ثبت عکس و ویدئو با موبایل تا دریافت فایل اصلی، بازبینی، تحویل به تیم تدوین و آرشیو قابل جست‌وجو.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#workflow">آشنایی با مسیر کار <span aria-hidden="true">←</span></a>
-          <a class="btn btn-quiet" href="https://github.com/Ehsanamn1/mipedia" target="_blank" rel="noopener">مشاهده کد و مستندات ↗</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="./assets/mipedia-mark.svg" alt="نشان MIPedia">
+        <div>
+          <div class="brand-name">MIPedia</div>
+          <div class="brand-tag">از ایده تا انتشار، همراه تیم رسانه</div>
         </div>
       </div>
-      <div class="visual" aria-label="نمای مفهومی جریان کار رسانه">
-        <div class="visual-head"><span>MEDIA WORKFLOW</span><span class="live-chip">PROJECT OVERVIEW</span></div>
-        <div class="pipeline">
-          <div class="step"><span class="num">01</span><b>ثبت رسانه</b><small>Capture · عکس و ویدئو</small></div>
-          <div class="step"><span class="num">02</span><b>بارگذاری</b><small>Upload · ارسال پایدار</small></div>
-          <div class="step"><span class="num">03</span><b>بازبینی</b><small>Review · انتخاب و نظر</small></div>
-          <div class="step"><span class="num">04</span><b>تدوین و انتشار</b><small>Edit · Publish</small></div>
-          <div class="step"><span class="num">05</span><b>آرشیو</b><small>Archive · نگهداری رسانه</small></div>
-          <div class="step"><span class="num">06</span><b>همکاری تیمی</b><small>Team · تحویل و هماهنگی</small></div>
-        </div>
-        <div class="visual-foot">یک مسیر روشن برای فایل‌های اصلی؛ حتی زمانی که اینترنت موبایل پایدار نیست.</div>
-      </div>
-    </section>
 
-    <section class="section" id="workflow">
-      <div class="wrap">
-        <div class="section-head">
-          <div><div class="kicker">THE WORKFLOW</div><h2>یک مسیر؛ از ثبت تا آرشیو</h2></div>
-          <p class="section-desc">هدف محصول این است که فایل‌ها بین اعضای تیم گم نشوند و هر مرحله، مسئول و محل مشخصی داشته باشد.</p>
-        </div>
-        <div class="grid">
-          <article class="card"><div class="icon">◉</div><h3>ثبت و دریافت</h3><p>گردآوری عکس‌ها و ویدئوهای اصلی از مشارکت‌کنندگان در رویدادها و پروژه‌ها.</p></article>
-          <article class="card"><div class="icon">⇧</div><h3>بارگذاری قابل‌اعتماد</h3><p>طراحی‌شده با تمرکز بر ادامه‌پذیری انتقال فایل در اتصال‌های ناپایدار.</p></article>
-          <article class="card"><div class="icon">✓</div><h3>بازبینی و انتخاب</h3><p>فضایی برای بررسی رسانه‌ها و هماهنگی بین عکاس، تدوین‌گر و سردبیر.</p></article>
-        </div>
+      <div class="side-block">
+        <div class="side-title">کتابخانه رسانه</div>
+        <button class="side-link active" data-filter="all">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
+          <span>همه رسانه‌ها</span><span class="side-count" id="allCount">۰</span>
+        </button>
+        <button class="side-link" data-filter="image">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></span>
+          <span>تصاویر</span>
+        </button>
+        <button class="side-link" data-filter="video">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></span>
+          <span>ویدئوها</span>
+        </button>
+        <button class="side-link" data-filter="favorite">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>
+          <span>نشان‌شده‌ها</span>
+        </button>
+        <button class="side-link" data-filter="archive">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4z"/><path d="M6 8v12h12V8M10 12h4"/></svg></span>
+          <span>آرشیو</span>
+        </button>
       </div>
-    </section>
 
-    <section class="section" id="modules">
-      <div class="wrap">
-        <div class="section-head">
-          <div><div class="kicker">PRODUCT MODULES</div><h2>بخش‌های در نظر گرفته‌شده</h2></div>
-          <p class="section-desc">این‌ها حوزه‌های محصول و نقشه‌راه هستند؛ نمایش آن‌ها به معنی آماده‌بودن قابلیت‌ها در نسخه آنلاین فعلی نیست.</p>
+      <div class="side-block">
+        <div class="side-title">
+          <span>فضاهای کاری</span>
+          <button class="add-space" id="addSpaceBtn" type="button" aria-label="ساخت فضای جدید">+ فضای جدید</button>
         </div>
-        <div class="grid">
-          <article class="card"><div class="icon">▦</div><h3>Spaces</h3><p>فضاهای مجزا برای رویدادها و پروژه‌های تولید محتوا.</p></article>
-          <article class="card"><div class="icon">▤</div><h3>Cloud</h3><p>ذخیره‌سازی خصوصی رسانه‌ها و ساختار پوشه‌ها.</p></article>
-          <article class="card"><div class="icon">⇧</div><h3>Upload</h3><p>فرآیند ارسال فایل از موبایل و دسکتاپ.</p></article>
-          <article class="card"><div class="icon">◎</div><h3>Review</h3><p>مشاهده، انتخاب و ثبت بازخورد روی رسانه‌ها.</p></article>
-          <article class="card"><div class="icon">⌕</div><h3>Archive</h3><p>آرشیو رسانه‌ای با امکان جست‌وجو و بازیابی.</p></article>
-          <article class="card"><div class="icon">✳</div><h3>Team & Studio</h3><p>همکاری اعضا؛ محیط تدوین اختصاصی در نقشه‌راه آینده.</p></article>
+        <div class="space-list" id="spaceList"></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="brand-card">
+          <div class="tagline">Share · Store · Edit · Create</div>
+          <p>یک خانه برای فایل‌های اصلی، انتخاب‌های تحریریه و مسیر انتشار محتوای رسانه‌ای.</p>
         </div>
       </div>
-    </section>
+    </aside>
 
-    <section class="section" id="status">
-      <div class="wrap">
-        <div class="section-head">
-          <div><div class="kicker">TRANSPARENT STATUS</div><h2>وضعیت واقعی انتشار</h2></div>
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="top-left">
+          <div class="mobile-brand"><img src="./assets/mipedia-mark.svg" alt=""><span>MIPedia</span></div>
+          <div class="crumb">فضای کاری <span aria-hidden="true">/</span> <strong id="breadcrumb">همه رسانه‌ها</strong></div>
         </div>
-        <div class="status-grid">
-          <div class="status-main">
-            <span class="label">نکته مهم</span>
-            <h3>این صفحه آنلاین است؛ اپلیکیشن هنوز منتشر نشده است.</h3>
-            <p>در حال حاضر مخزن عمومی شامل مستندات و صفحه معرفی پروژه است. سورس اجرایی MIPedia هنوز در مخزن قرار نگرفته؛ بنابراین این آدرس را نباید نسخه عملیاتی برنامه یا محل ورود کاربران تلقی کرد.</p>
+        <div class="top-actions">
+          <label class="search-wrap">
+            <span class="sr-only">جست‌وجو در رسانه‌ها</span>
+            <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="جست‌وجو در نام فایل‌ها..." autocomplete="off">
+          </label>
+          <div class="device-status"><span class="pulse"></span><span>محیط کار بدون ثبت‌نام</span></div>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">MIPEDIA · فضای رسانه‌ای</p>
+            <h1 id="pageTitle">کتابخانه رسانه</h1>
+            <p class="heading-subtitle" id="pageSubtitle">عکس‌ها و ویدئوهای اصلی را یکجا نگه دار، بازبینی کن و برای انتشار آماده کن.</p>
           </div>
-          <div class="status-side">
-            <strong>قدم بعدی برای انتشار نسخه نرم‌افزار</strong>
-            <p>ابتدا باید سورس کامل و فایل‌های موردنیاز اجرا به مخزن اضافه شوند؛ سپس وابستگی‌ها، پیکربندی محیط، امنیت بارگذاری و تست‌های واقعی بررسی شوند. پس از آن، خود اپلیکیشن روی میزبان مناسب مستقر می‌شود. GitHub Pages فقط میزبان صفحات استاتیک است.</p>
-            <div class="actions"><a class="btn btn-quiet" href="https://github.com/Ehsanamn1/mipedia/blob/main/PROJECT_STATUS.md" target="_blank" rel="noopener">گزارش وضعیت در GitHub ↗</a></div>
+          <div class="heading-actions">
+            <button type="button" class="btn btn-outline" id="newSpaceMain">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              فضای کاری جدید
+            </button>
+            <button type="button" class="btn btn-primary" id="uploadBtn">
+              <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              بارگذاری رسانه
+            </button>
+            <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden>
           </div>
         </div>
-        <div class="roadmap" style="margin-top:18px">
-          <div class="road"><small>PHASE 01</small><b>تکمیل سورس</b><span>قرارگیری کد برنامه در مخزن</span></div>
-          <div class="road"><small>PHASE 02</small><b>تست و ایمن‌سازی</b><span>بررسی آپلود، دسترسی‌ها و ذخیره‌سازی</span></div>
-          <div class="road"><small>PHASE 03</small><b>استقرار اپلیکیشن</b><span>راه‌اندازی بک‌اند و فضای ذخیره‌سازی</span></div>
-          <div class="road"><small>PHASE 04</small><b>انتشار نسخه آلفا</b><span>تست محدود با اعضای تیم</span></div>
-        </div>
-      </div>
-    </section>
-  </main>
 
-  <footer>
-    <div class="wrap foot">
-      <strong style="direction:ltr;display:inline-block;color:#c5dafa">MIPedia · Share · Store · Edit · Create</strong>
-      <span>یک پروژه مستقل برای جریان کاری تیم رسانه؛ عدم ادعای تأیید یا وابستگی رسمی دانشگاه.</span>
-      <span>© 2026 MIPedia</span>
+        <div class="notice" id="storageNotice">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+          <div><strong>شروع بدون حساب کاربری:</strong> فایل‌ها فعلاً داخل حافظه همین مرورگر و روی همین دستگاه نگهداری می‌شوند؛ هنوز به فضای ابری یا اعضای تیم همگام نیستند. برای رسانه‌های مهم، نسخه پشتیبان جداگانه نگه دار.</div>
+          <button class="notice-close" id="closeNotice" type="button" aria-label="بستن پیام">×</button>
+        </div>
+
+        <div class="section-toolbar">
+          <div class="toolbar-title">
+            <h2 id="viewTitle">همه رسانه‌ها</h2>
+            <span class="toolbar-count" id="visibleCount">۰ فایل</span>
+          </div>
+          <div class="filters">
+            <button class="filter-chip active" data-kind="all">همه</button>
+            <button class="filter-chip" data-kind="image">تصویر</button>
+            <button class="filter-chip" data-kind="video">ویدئو</button>
+            <select class="sort-select" id="sortSelect" aria-label="مرتب‌سازی">
+              <option value="newest">تازه‌ترین</option>
+              <option value="oldest">قدیمی‌ترین</option>
+              <option value="name">نام فایل</option>
+              <option value="largest">حجم بیشتر</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="mediaGrid" class="media-grid" aria-live="polite"></div>
+
+        <div class="content-foot">
+          <span><svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> فایل‌های اصلی از دستگاه تو خارج نمی‌شوند.</span>
+          <span id="storageSummary">ذخیره‌سازی محلی مرورگر</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drop-layer" id="dropLayer" aria-hidden="true">
+    <div class="drop-message">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong>رسانه‌ها را اینجا رها کن</strong>
+      <span>تصاویر و ویدئوها به فضای انتخاب‌شده اضافه می‌شوند.</span>
     </div>
-  </footer>
+  </div>
+
+  <dialog id="assetDialog">
+    <div class="dialog-head">
+      <h3>جزئیات رسانه</h3>
+      <button class="icon-button" id="closeAssetDialog" type="button" aria-label="بستن">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="detail-layout">
+        <div class="detail-preview" id="detailPreview"></div>
+        <div class="detail-fields">
+          <div class="field"><label for="assetName">نام فایل</label><input id="assetName" type="text" maxlength="180"></div>
+          <div class="field"><label for="assetSpace">فضای کاری</label><select id="assetSpace"></select></div>
+          <div class="field"><label for="assetStatus">وضعیت بازبینی</label>
+            <select id="assetStatus">
+              <option value="new">تازه‌رسیده</option>
+              <option value="review">در حال بررسی</option>
+              <option value="selected">منتخب</option>
+              <option value="ready">آماده انتشار</option>
+              <option value="archived">آرشیو شده</option>
+            </select>
+          </div>
+          <div class="field"><label for="assetTags">برچسب‌ها (با ویرگول جدا کن)</label><input id="assetTags" type="text" placeholder="مثلاً همایش، پشت‌صحنه، مصاحبه"></div>
+          <div class="field"><label for="assetNote">یادداشت تحریریه</label><textarea id="assetNote" placeholder="نکته‌ها، توضیحات یا دستور تدوین..."></textarea></div>
+          <div class="media-meta" id="assetMeta"></div>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <div class="action-group">
+          <button class="btn btn-outline btn-small" id="favoriteAsset" type="button">☆ نشان‌کردن</button>
+          <button class="btn btn-outline btn-small" id="downloadAsset" type="button">دریافت فایل اصلی</button>
+        </div>
+        <div class="action-group">
+          <button class="btn btn-danger btn-small" id="deleteAsset" type="button">حذف از این دستگاه</button>
+          <button class="btn btn-primary btn-small" id="saveAsset" type="button">ذخیره تغییرات</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="spaceDialog" class="space-dialog">
+    <div class="dialog-head">
+      <h3>ساخت فضای کاری</h3>
+      <button class="icon-button" id="closeSpaceDialog" type="button" aria-label="بستن">×</button>
+    </div>
+    <form class="dialog-body" id="spaceForm">
+      <div class="field"><label for="spaceName">نام فضا</label><input id="spaceName" required maxlength="70" placeholder="مثلاً پوشش رویدادها"></div>
+      <div class="field" style="margin-top:12px"><label for="spaceDescription">توضیح کوتاه (اختیاری)</label><textarea id="spaceDescription" maxlength="180" placeholder="این فضا برای چه پروژه‌ای است؟" style="min-height:72px"></textarea></div>
+      <div class="dialog-actions" style="justify-content:flex-end">
+        <button class="btn btn-outline btn-small" id="cancelSpace" type="button">انصراف</button>
+        <button class="btn btn-primary btn-small" type="submit">ساخت فضا</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function(){
+    "use strict";
+    const DB_NAME = "mipedia-local-workspace";
+    const DB_VERSION = 1;
+    const state = {filter:"all",kind:"all",spaceId:"all",search:"",sort:"newest",assets:[],spaces:[]};
+    let db = null;
+    let selectedAssetId = null;
+    let currentDetailUrl = null;
+    let toastTimer = null;
+    let dragDepth = 0;
+    const $ = (id) => document.getElementById(id);
+    const statusLabels = {
+      new:"تازه‌رسیده",review:"در حال بررسی",selected:"منتخب",ready:"آماده انتشار",archived:"آرشیو شده"
+    };
+
+    function id(){return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("mip-"+Date.now()+"-"+Math.random().toString(16).slice(2));}
+    function esc(value){
+      return String(value == null ? "" : value).replace(/[&<>"']/g,function(ch){
+        return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+      });
+    }
+    function faNum(value){return new Intl.NumberFormat("fa-IR").format(value);}
+    function prettySize(bytes){
+      if(!Number.isFinite(bytes) || bytes<=0) return "۰ بایت";
+      const units=["بایت","کیلوبایت","مگابایت","گیگابایت"];
+      let n=bytes, i=0;
+      while(n>=1024 && i<units.length-1){n/=1024;i++;}
+      return faNum(n<10 && i>0 ? n.toFixed(1) : Math.round(n))+" "+units[i];
+    }
+    function formatDate(ts){
+      try{return new Intl.DateTimeFormat("fa-IR",{year:"numeric",month:"short",day:"numeric"}).format(new Date(ts));}
+      catch(e){return "";}
+    }
+    function showToast(message){
+      $("toast").textContent=message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3000);
+    }
+    function requestPromise(request){
+      return new Promise((resolve,reject)=>{
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error || new Error("خطا در خواندن داده"));
+      });
+    }
+    function openDatabase(){
+      return new Promise((resolve,reject)=>{
+        if(!("indexedDB" in window)){reject(new Error("مرورگر از ذخیره‌سازی محلی پشتیبانی نمی‌کند."));return;}
+        const req=indexedDB.open(DB_NAME,DB_VERSION);
+        req.onupgradeneeded=()=>{
+          const d=req.result;
+          if(!d.objectStoreNames.contains("assets")) d.createObjectStore("assets",{keyPath:"id"});
+          if(!d.objectStoreNames.contains("spaces")) d.createObjectStore("spaces",{keyPath:"id"});
+        };
+        req.onsuccess=()=>resolve(req.result);
+        req.onerror=()=>reject(req.error || new Error("بازکردن فضای ذخیره‌سازی ممکن نشد."));
+      });
+    }
+    function storePromise(storeName,mode,operation){
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction(storeName,mode);
+        const store=tx.objectStore(storeName);
+        let result;
+        try{result=operation(store);}catch(error){reject(error);return;}
+        tx.oncomplete=()=>resolve(result && result.result !== undefined ? result.result : result);
+        tx.onerror=()=>reject(tx.error || new Error("ذخیره‌سازی انجام نشد."));
+        tx.onabort=()=>reject(tx.error || new Error("ذخیره‌سازی لغو شد."));
+      });
+    }
+    async function getAll(storeName){return await requestPromise(db.transaction(storeName,"readonly").objectStore(storeName).getAll());}
+    async function putRecord(storeName,record){await storePromise(storeName,"readwrite",s=>s.put(record));}
+    async function removeRecord(storeName,key){await storePromise(storeName,"readwrite",s=>s.delete(key));}
+
+    function spaceName(spaceId){
+      const space=state.spaces.find(s=>s.id===spaceId);
+      return space ? space.name : "فضای رسانه";
+    }
+    function activeTitle(){
+      if(state.filter==="favorite") return "نشان‌شده‌ها";
+      if(state.filter==="archive") return "آرشیو";
+      if(state.filter==="image") return "تصاویر";
+      if(state.filter==="video") return "ویدئوها";
+      if(state.spaceId!=="all") return spaceName(state.spaceId);
+      return "همه رسانه‌ها";
+    }
+    function visibleAssets(){
+      let list=state.assets.slice();
+      if(state.spaceId!=="all") list=list.filter(a=>a.spaceId===state.spaceId);
+      if(state.filter==="favorite") list=list.filter(a=>a.favorite && a.status!=="archived");
+      else if(state.filter==="archive") list=list.filter(a=>a.status==="archived");
+      else if(state.filter==="image") list=list.filter(a=>a.type==="image" && a.status!=="archived");
+      else if(state.filter==="video") list=list.filter(a=>a.type==="video" && a.status!=="archived");
+      else list=list.filter(a=>a.status!=="archived");
+      if(state.kind==="image") list=list.filter(a=>a.type==="image");
+      if(state.kind==="video") list=list.filter(a=>a.type==="video");
+      const q=state.search.trim().toLocaleLowerCase("fa");
+      if(q) list=list.filter(a=>(a.name+" "+(a.tags||[]).join(" ")+" "+(a.note||"")).toLocaleLowerCase("fa").includes(q));
+      if(state.sort==="oldest") list.sort((a,b)=>a.addedAt-b.addedAt);
+      else if(state.sort==="name") list.sort((a,b)=>a.name.localeCompare(b.name,"fa"));
+      else if(state.sort==="largest") list.sort((a,b)=>b.size-a.size);
+      else list.sort((a,b)=>b.addedAt-a.addedAt);
+      return list;
+    }
+    function clearPreviewUrls(){
+      document.querySelectorAll(".media-preview img,.media-preview video").forEach(el=>{
+        const src=el.getAttribute("src");
+        if(src && src.startsWith("blob:")) URL.revokeObjectURL(src);
+      });
+    }
+    function renderSpaces(){
+      const host=$("spaceList");
+      host.innerHTML=state.spaces.map(space=>
+        '<button type="button" class="space-link '+(state.spaceId===space.id ? "active":"")+'" data-space="'+esc(space.id)+'"><span class="space-dot"></span><span class="space-name">'+esc(space.name)+'</span></button>'
+      ).join("");
+      host.querySelectorAll("[data-space]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          state.spaceId=button.dataset.space;
+          state.filter="all";state.kind="all";
+          setFilterChips();render();closeMobileSidebar();
+        });
+      });
+    }
+    function setFilterChips(){
+      document.querySelectorAll("[data-filter]").forEach(button=>button.classList.toggle("active",button.dataset.filter===state.filter));
+      document.querySelectorAll("[data-kind]").forEach(button=>button.classList.toggle("active",button.dataset.kind===state.kind));
+    }
+    function renderCounts(){
+      $("allCount").textContent=faNum(state.assets.filter(a=>a.status!=="archived").length);
+      $("visibleCount").textContent=faNum(visibleAssets().length)+" فایل";
+      const total=state.assets.reduce((sum,a)=>sum+(a.size||0),0);
+      $("storageSummary").textContent="رسانه‌های ذخیره‌شده در این مرورگر: "+prettySize(total);
+    }
+    function makeCard(asset){
+      const url=URL.createObjectURL(asset.blob);
+      const media=asset.type==="image"
+        ? '<img src="'+url+'" alt="'+esc(asset.name)+'" loading="lazy">'
+        : '<video src="'+url+'" muted playsinline preload="metadata"></video><span class="play-indicator"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+      const favorite=asset.favorite ? '<span class="favorite-mark" aria-label="نشان‌شده"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>' : "";
+      const stateClass=asset.status==="review"?"review":asset.status==="selected"?"selected":asset.status==="ready"?"ready":"";
+      return '<article class="media-card"><button class="media-open" type="button" data-asset="'+esc(asset.id)+'" aria-label="بازکردن '+esc(asset.name)+'"><div class="media-preview '+(asset.type==="video"?"video-preview":"")+'">'+media+'<span class="type-pill">'+(asset.type==="image"?"تصویر":"ویدئو")+'</span>'+favorite+'</div><div class="media-info"><span class="media-name">'+esc(asset.name)+'</span><div class="media-meta"><span>'+prettySize(asset.size)+'</span><span>'+formatDate(asset.addedAt)+'</span></div><span class="media-state '+stateClass+'">'+esc(statusLabels[asset.status]||statusLabels.new)+'</span></div></button></article>';
+    }
+    function renderGrid(){
+      clearPreviewUrls();
+      const host=$("mediaGrid");
+      const list=visibleAssets();
+      if(!list.length){
+        const searching=!!state.search.trim();
+        host.className="";
+        host.innerHTML='<div class="empty-state"><div class="empty-inner"><div class="empty-art"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div><h3>'+ (searching?"چیزی با این مشخصات پیدا نشد":(state.filter==="archive"?"آرشیو هنوز خالی است":"هنوز رسانه‌ای اضافه نشده")) +'</h3><p>'+ (searching?"نام فایل یا برچسب دیگری را امتحان کن.":"اولین عکس یا ویدئوی پروژه را وارد کن تا کتابخانه رسانه‌ات شکل بگیرد. فایل اصلی در همین مرورگر نگهداری می‌شود.") +'</p>'+(!searching && state.filter!=="archive" ? '<button class="btn btn-primary" type="button" id="emptyUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>افزودن نخستین رسانه</button>' : "")+'</div></div>';
+        const emptyUpload=$("emptyUpload");
+        if(emptyUpload) emptyUpload.addEventListener("click",()=> $("fileInput").click());
+      }else{
+        host.className="media-grid";
+        host.innerHTML=list.map(makeCard).join("");
+        host.querySelectorAll("[data-asset]").forEach(button=>button.addEventListener("click",()=>openAsset(button.dataset.asset)));
+      }
+    }
+    function render(){
+      $("breadcrumb").textContent=activeTitle();
+      $("viewTitle").textContent=activeTitle();
+      if(state.spaceId!=="all" && state.filter==="all") $("pageSubtitle").textContent=(state.spaces.find(s=>s.id===state.spaceId)?.description)||"رسانه‌های این فضای کاری را مدیریت و بازبینی کن.";
+      else $("pageSubtitle").textContent="عکس‌ها و ویدئوهای اصلی را یکجا نگه دار، بازبینی کن و برای انتشار آماده کن.";
+      $("pageTitle").textContent=state.filter==="all" ? "کتابخانه رسانه" : activeTitle();
+      renderSpaces();setFilterChips();renderCounts();renderGrid();
+    }
+    function closeMobileSidebar(){$("sidebar").classList.remove("open");}
+    function openSpaceDialog(){
+      $("spaceForm").reset();
+      $("spaceDialog").showModal();
+      setTimeout(()=>$("spaceName").focus(),50);
+    }
+    async function createSpace(name,description){
+      const space={id:id(),name:name.trim(),description:description.trim(),createdAt:Date.now()};
+      await putRecord("spaces",space);
+      state.spaces.push(space);
+      state.spaceId=space.id;state.filter="all";state.kind="all";state.search="";
+      $("searchInput").value="";
+      $("spaceDialog").close();
+      render();showToast("فضای کاری ساخته شد.");
+    }
+    async function addFiles(fileList){
+      const files=Array.from(fileList||[]);
+      const supported=files.filter(file=>file.type.startsWith("image/") || file.type.startsWith("video/"));
+      if(!supported.length){showToast("فقط فایل‌های تصویری و ویدئویی قابل افزودن هستند.");return;}
+      const targetSpace=state.spaceId==="all" ? (state.spaces[0] && state.spaces[0].id) : state.spaceId;
+      if(!targetSpace){showToast("ابتدا یک فضای کاری بساز.");return;}
+      let added=0;
+      for(const file of supported){
+        const asset={
+          id:id(),name:file.name,type:file.type.startsWith("video/")?"video":"image",
+          mimeType:file.type,size:file.size,addedAt:Date.now(),spaceId:targetSpace,
+          status:"new",favorite:false,tags:[],note:"",blob:file
+        };
+        try{await putRecord("assets",asset);added++;}
+        catch(error){
+          console.error(error);
+          showToast("ذخیره فایل انجام نشد؛ ممکن است فضای مرورگر کافی نباشد.");
+          break;
+        }
+      }
+      state.filter="all";state.kind="all";state.spaceId=targetSpace;state.search="";
+      $("searchInput").value="";
+      $("fileInput").value="";
+      render();
+      if(added) showToast(faNum(added)+" رسانه به فضای کاری اضافه شد.");
+    }
+    function openAsset(assetId){
+      const asset=state.assets.find(a=>a.id===assetId);
+      if(!asset)return;
+      selectedAssetId=assetId;
+      if(currentDetailUrl) URL.revokeObjectURL(currentDetailUrl);
+      currentDetailUrl=URL.createObjectURL(asset.blob);
+      $("detailPreview").innerHTML=asset.type==="image"
+        ? '<img src="'+currentDetailUrl+'" alt="'+esc(asset.name)+'">'
+        : '<video src="'+currentDetailUrl+'" controls playsinline></video>';
+      $("assetName").value=asset.name;
+      $("assetTags").value=(asset.tags||[]).join("، ");
+      $("assetNote").value=asset.note||"";
+      $("assetStatus").value=asset.status||"new";
+      $("assetSpace").innerHTML=state.spaces.map(space=>'<option value="'+esc(space.id)+'">'+esc(space.name)+'</option>').join("");
+      $("assetSpace").value=asset.spaceId;
+      $("assetMeta").textContent=prettySize(asset.size)+" · "+formatDate(asset.addedAt);
+      $("favoriteAsset").textContent=asset.favorite?"★ نشان‌شده":"☆ نشان‌کردن";
+      $("assetDialog").showModal();
+    }
+    function closeAssetDialog(){
+      if($("assetDialog").open) $("assetDialog").close();
+      if(currentDetailUrl){URL.revokeObjectURL(currentDetailUrl);currentDetailUrl=null;}
+      selectedAssetId=null;
+    }
+    async function saveAssetChanges(){
+      const asset=state.assets.find(a=>a.id===selectedAssetId);
+      if(!asset)return;
+      const name=$("assetName").value.trim();
+      if(!name){showToast("نام فایل نمی‌تواند خالی باشد.");return;}
+      asset.name=name;
+      asset.spaceId=$("assetSpace").value;
+      asset.status=$("assetStatus").value;
+      asset.tags=$("assetTags").value.split(/[،,]/).map(s=>s.trim()).filter(Boolean).slice(0,20);
+      asset.note=$("assetNote").value.trim();
+      await putRecord("assets",asset);
+      closeAssetDialog();await refreshData();showToast("تغییرات ذخیره شد.");
+    }
+    async function toggleFavorite(){
+      const asset=state.assets.find(a=>a.id===selectedAssetId);
+      if(!asset)return;
+      asset.favorite=!asset.favorite;
+      await putRecord("assets",asset);
+      $("favoriteAsset").textContent=asset.favorite?"★ نشان‌شده":"☆ نشان‌کردن";
+      await refreshData();
+      openAsset(asset.id);
+    }
+    async function downloadAsset(){
+      const asset=state.assets.find(a=>a.id===selectedAssetId);
+      if(!asset)return;
+      const url=URL.createObjectURL(asset.blob);
+      const link=document.createElement("a");
+      link.href=url;link.download=asset.name;document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1200);
+    }
+    async function deleteAsset(){
+      const asset=state.assets.find(a=>a.id===selectedAssetId);
+      if(!asset)return;
+      if(!window.confirm("این فایل از حافظه همین مرورگر حذف می‌شود. ادامه می‌دهی؟"))return;
+      await removeRecord("assets",asset.id);
+      closeAssetDialog();await refreshData();showToast("فایل از این دستگاه حذف شد.");
+    }
+    async function refreshData(){
+      state.assets=await getAll("assets");
+      state.spaces=await getAll("spaces");
+      if(!state.spaces.length){
+        const defaultSpace={id:"main-space",name:"فضای رسانه من",description:"فضای اصلی رسانه‌های من",createdAt:Date.now()};
+        await putRecord("spaces",defaultSpace);
+        state.spaces=[defaultSpace];
+      }
+      if(state.spaceId!=="all" && !state.spaces.some(s=>s.id===state.spaceId)) state.spaceId="all";
+      render();
+      updateStorageEstimate();
+    }
+    async function updateStorageEstimate(){
+      if(navigator.storage && navigator.storage.estimate){
+        try{
+          const estimate=await navigator.storage.estimate();
+          if(estimate.usage) $("storageSummary").textContent="حافظه استفاده‌شده مرورگر: "+prettySize(estimate.usage);
+        }catch(e){}
+      }
+    }
+    function bindEvents(){
+      $("uploadBtn").addEventListener("click",()=>$("fileInput").click());
+      $("fileInput").addEventListener("change",e=>addFiles(e.target.files));
+      $("addSpaceBtn").addEventListener("click",openSpaceDialog);
+      $("newSpaceMain").addEventListener("click",openSpaceDialog);
+      $("closeSpaceDialog").addEventListener("click",()=>$("spaceDialog").close());
+      $("cancelSpace").addEventListener("click",()=>$("spaceDialog").close());
+      $("closeAssetDialog").addEventListener("click",closeAssetDialog);
+      $("saveAsset").addEventListener("click",saveAssetChanges);
+      $("favoriteAsset").addEventListener("click",toggleFavorite);
+      $("downloadAsset").addEventListener("click",downloadAsset);
+      $("deleteAsset").addEventListener("click",deleteAsset);
+      $("spaceForm").addEventListener("submit",async e=>{
+        e.preventDefault();
+        const name=$("spaceName").value.trim();
+        if(!name)return;
+        try{await createSpace(name,$("spaceDescription").value||"");}
+        catch(error){showToast("ساخت فضای کاری انجام نشد.");console.error(error);}
+      });
+      document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
+        state.filter=button.dataset.filter;state.kind="all";state.spaceId="all";render();closeMobileSidebar();
+      }));
+      document.querySelectorAll("[data-kind]").forEach(button=>button.addEventListener("click",()=>{
+        state.kind=button.dataset.kind;render();
+      }));
+      $("searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCounts();renderGrid();});
+      $("sortSelect").addEventListener("change",e=>{state.sort=e.target.value;renderGrid();});
+      $("closeNotice").addEventListener("click",()=>$("storageNotice").remove());
+      document.querySelector(".mobile-brand").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+      window.addEventListener("dragenter",e=>{if(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes("Files")){dragDepth++;$("dropLayer").classList.add("visible");}});
+      window.addEventListener("dragleave",e=>{if(e.relatedTarget===null){dragDepth=0;$("dropLayer").classList.remove("visible");}else{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$("dropLayer").classList.remove("visible");}});
+      window.addEventListener("dragover",e=>{if(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes("Files"))e.preventDefault();});
+      window.addEventListener("drop",e=>{
+        if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){e.preventDefault();dragDepth=0;$("dropLayer").classList.remove("visible");addFiles(e.dataTransfer.files);}
+      });
+      $("assetDialog").addEventListener("click",e=>{if(e.target===$("assetDialog"))closeAssetDialog();});
+      $("spaceDialog").addEventListener("click",e=>{if(e.target===$("spaceDialog"))$("spaceDialog").close();});
+    }
+    async function init(){
+      try{
+        db=await openDatabase();
+        bindEvents();
+        await refreshData();
+      }catch(error){
+        console.error(error);
+        $("mediaGrid").innerHTML='<div class="empty-state"><div class="empty-inner"><h3>فضای ذخیره‌سازی در دسترس نیست</h3><p>برای استفاده از کتابخانه رسانه، ذخیره‌سازی محلی مرورگر را فعال کن یا از یک مرورگر به‌روز استفاده کن.</p></div></div>';
+        $("uploadBtn").disabled=true;
+        showToast("مرورگر نتوانست فضای ذخیره‌سازی MIPedia را باز کند.");
+      }
+    }
+    init();
+  })();
+  </script>
 </body>
 </html>

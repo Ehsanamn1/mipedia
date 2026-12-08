@@ -1,0 +1,19 @@
+{
+  "name": "MIPedia",
+  "short_name": "MIPedia",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#f5f7fb",
+  "icons": [
+    {
+      "src": "./assets/mipedia-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

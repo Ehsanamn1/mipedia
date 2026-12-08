@@ -1,20 +1,26 @@
-# Upstream and third-party notices
+# اعلان‌های بالادستی و مجوزها
 
 ## Qaab 0.1.0
 
-The MIPedia alpha preparation used the user-supplied Qaab 0.1.0 source archive as an upstream implementation reference. The upstream package declares AGPL-3.0-only.
+در آماده‌سازی جهت معماری اولیه MIPedia از پروژه Qaab 0.1.0 و ایده‌های مرتبط با جریان بارگذاری رسانه استفاده شده است. بسته بالادستی مجوز AGPL-3.0-only را اعلام می‌کند.
 
-Before redistributing the complete combined source, verify:
-- the complete upstream license text is included
-- upstream notices and attribution are preserved
-- all third-party dependencies and bundled assets have compatible licenses
-- fonts, icons, photographs and brand assets have documented usage rights
-- the upstream source archive and commit/version are recorded in the release notes
+قبل از انتشار سورس ترکیبی باید موارد زیر بازبینی شوند:
+- متن کامل مجوز AGPL و اعلان‌های بالادستی حفظ شوند.
+- نسخه و commit دقیق سورس بالادستی ثبت شود.
+- وابستگی‌ها، آیکون‌ها، فونت‌ها، تصاویر و فایل‌های همراه مجوز قابل‌استفاده داشته باشند.
+- تغییرات و فایل‌های مشتق‌شده از Qaab به‌شکل روشن مستندسازی شوند.
 
-## MIPedia identity
+## فونت Vazirmatn
 
-MIPedia's logo and visual reference were supplied by the product owner. The visual reference includes University of Tehran context and the Milad Tower. This project does not claim endorsement by the University of Tehran. Official university marks must only be used with appropriate authorization.
+رابط فارسی از فونت Vazirmatn، اثر Saber Rastikerdar، استفاده می‌کند. منبع رسمی: https://github.com/rastikerdar/vazirmatn  
+مجوز فونت: SIL Open Font License 1.1 (OFL-1.1). فایل فونت از CDN رسمی/عمومی jsDelivr بارگیری می‌شود و در این مخزن کپی نشده است.
 
-## No warranty
+## هویت MIPedia
 
-The alpha is provided for evaluation and development. Do not use it as the sole copy of original media. Keep independent backups until the backup and restore process is tested.
+جهت هویت بصری MIPedia توسط مالک محصول تعیین شده است: حرف M آبی با الهام از نوار فیلم و برج میلاد. فایل نشان SVG موجود در این مخزن، بازطراحی برداری بر اساس همین توصیف است؛ تصویر منبع اولیه در زمان تهیه این نسخه در دسترس نبود.
+
+MIPedia پروژه‌ای مستقل است و ادعای تأیید دانشگاه تهران را ندارد. استفاده از نشان رسمی دانشگاه تهران منوط به مجوز مناسب است.
+
+## هشدار نگهداری داده
+
+نسخه محلی برای ارزیابی و شروع کار است. IndexedDB مرورگر تنها محل نگهداری نسخه فعلی است و جایگزین بکاپ مستقل نیست. تا زمان تأیید بکاپ و بازیابی، فایل‌های اصلی مهم را در محل امن دیگری نیز نگهداری کنید.
