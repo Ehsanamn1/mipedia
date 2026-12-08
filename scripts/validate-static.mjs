@@ -42,4 +42,4 @@ assert.ok(readFileSync("site/view.html","utf8").includes("d.expiresAt"));
 assert.ok(readFileSync("site/cloud.html","utf8").includes("تمدید ۷۲ ساعت"));
 assert.ok(readFileSync("site/upload.html","utf8").includes("/api/upload/init"));
 assert.ok(readFileSync("site/view.html","utf8").includes("/api/share/"));
-console.log("MIPedia validation passed: Persian RTL pages, inline JavaScript, Worker syntax, D1 schema, and cloud upload/share routes.");
+console.log("Frameban validation passed: Persian RTL pages, inline JavaScript, Worker syntax, D1 schema, and cloud upload/share routes.");
