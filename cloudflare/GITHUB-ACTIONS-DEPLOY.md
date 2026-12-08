@@ -21,3 +21,8 @@ After deployment:
 5. Test upload and share view from a second device before sharing links widely.
 
 Never put the admin token in source code, a public issue, or the public Pages config.
+
+
+## Temporary retention
+
+Every completed upload receives a 72-hour expiry measured from completion. The hourly Cron Trigger (`0 * * * *`) deletes expired objects from R2 first and only then removes their asset/upload metadata from D1. Share metadata and streaming endpoints reject expired files immediately, even before the next cleanup run. An authenticated operator may extend an active asset by 72 additional hours; extensions are cumulative and cannot revive expired assets.
