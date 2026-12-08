@@ -35,7 +35,7 @@ async function getUploadLink(token,env){
 async function handle(request,env){
   const url=new URL(request.url),path=url.pathname;
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers:cors(request,env)});
-  if(path==="/health" && request.method==="GET") return json({ok:true,service:"mipedia-api",version:"1.0.0"});
+  if(path==="/health" && request.method==="GET") return json({ok:true,service:"frameban-api",version:"1.0.0"});
   if(path==="/api/admin/spaces" && request.method==="POST"){
     if(!await admin(request,env)) return fail("دسترسی مدیر معتبر نیست.",401);
     const body=await request.json().catch(()=>null);
@@ -185,7 +185,7 @@ async function purgeExpiredAssets(env,now=Date.now()){
   const removed=[];
   for(const asset of results||[]){
     try{await env.MEDIA.delete(asset.object_key);removed.push(asset);}
-    catch(error){console.error("MIPedia expired object deletion failed",asset.id,error);}
+    catch(error){console.error("Frameban expired object deletion failed",asset.id,error);}
   }
   for(let i=0;i<removed.length;i+=50){
     const batch=removed.slice(i,i+50);
@@ -196,4 +196,4 @@ async function purgeExpiredAssets(env,now=Date.now()){
   }
   return {checked:(results||[]).length,deleted:removed.length};
 }
-export default { async fetch(request,env){try{const response=await handle(request,env);const headers=cors(request,env);for(const [k,v] of Object.entries(headers)) response.headers.set(k,v);return response;}catch(error){console.error("MIPedia API error",error);return fail("خطای داخلی سرویس.",500);}}, async scheduled(controller,env,ctx){ctx.waitUntil(purgeExpiredAssets(env));} };
+export default { async fetch(request,env){try{const response=await handle(request,env);const headers=cors(request,env);for(const [k,v] of Object.entries(headers)) response.headers.set(k,v);return response;}catch(error){console.error("Frameban API error",error);return fail("خطای داخلی سرویس.",500);}}, async scheduled(controller,env,ctx){ctx.waitUntil(purgeExpiredAssets(env));} };
