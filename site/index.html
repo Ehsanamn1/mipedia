@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071327">
+  <meta name="description" content="MIPedia — فضای کاری تیم رسانه برای ثبت، بارگذاری، بازبینی، انتشار و آرشیو رسانه‌ها.">
+  <title>MIPedia — فضای کاری تیم رسانه</title>
+  <style>
+    :root{color-scheme:dark;--bg:#061121;--panel:#0b1b31;--panel2:#0e2440;--line:rgba(156,190,228,.16);--text:#edf5ff;--muted:#9bb0ca;--blue:#55a5ff;--cyan:#62d5ed;--max:1160px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 82% 5%,rgba(28,108,194,.22),transparent 34%),radial-gradient(ellipse at 7% 36%,rgba(35,101,166,.14),transparent 35%),var(--bg);color:var(--text);font-family:Vazirmatn,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.85}
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(calc(100% - 40px),var(--max));margin:auto}
+    .topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .brand{direction:ltr;display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.03em;font-size:23px}
+    .brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.18em;margin-top:-5px}
+    .brand-mark{width:38px;height:38px;border:1px solid rgba(91,172,255,.55);border-radius:12px;display:grid;place-items:center;color:#8dccff;background:linear-gradient(145deg,rgba(71,153,255,.22),rgba(17,58,100,.12));box-shadow:0 0 32px rgba(48,142,255,.12);font-size:18px}
+    nav{display:flex;gap:28px;color:var(--muted);font-size:13px}
+    nav a:hover{color:#fff}
+    .repo-link{border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:12px;color:#d9eaff;transition:.2s}
+    .repo-link:hover{border-color:rgba(85,165,255,.7);background:rgba(85,165,255,.1)}
+    .hero{padding:94px 0 74px;display:grid;grid-template-columns:1.1fr .9fr;gap:58px;align-items:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:#8dc6ff;border:1px solid rgba(85,165,255,.25);background:rgba(45,126,207,.1);border-radius:999px;padding:6px 13px;font-size:11px;letter-spacing:.04em}
+    .dot{width:7px;height:7px;background:#55b6ff;border-radius:50%;box-shadow:0 0 12px #55b6ff}
+    h1{font-size:clamp(38px,5.3vw,67px);line-height:1.25;margin:22px 0 18px;letter-spacing:-.04em}
+    h1 span{display:block;color:#78baff}
+    .lead{font-size:17px;color:#b1c4dc;max-width:640px;line-height:2.1;margin:0}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:12px 19px;font-size:13px;font-weight:700;border:1px solid transparent;transition:.2s}
+    .btn-primary{background:linear-gradient(105deg,#287ed5,#4ba8ff);color:white;box-shadow:0 12px 35px rgba(28,119,215,.22)}
+    .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .btn-quiet{border-color:var(--line);color:#c6d8ed;background:rgba(255,255,255,.025)}
+    .btn-quiet:hover{border-color:rgba(85,165,255,.55)}
+    .visual{position:relative;min-height:390px;border:1px solid rgba(126,180,236,.18);border-radius:28px;background:linear-gradient(145deg,rgba(21,57,96,.72),rgba(8,23,42,.86));overflow:hidden;padding:28px;box-shadow:0 30px 90px rgba(0,0,0,.2)}
+    .visual:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(141,185,230,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(141,185,230,.055) 1px,transparent 1px);background-size:35px 35px;mask-image:linear-gradient(130deg,#000,transparent 90%)}
+    .visual:after{content:"";position:absolute;width:270px;height:270px;border-radius:50%;background:#1675cd;filter:blur(95px);opacity:.2;left:-80px;bottom:-130px}
+    .visual-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;color:#bdd8f5;font-size:12px}
+    .live-chip{direction:ltr;border:1px solid rgba(85,165,255,.25);color:#8dc6ff;background:rgba(52,137,219,.1);border-radius:999px;padding:5px 10px;font-size:10px}
+    .pipeline{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+    .step{padding:15px 14px;border:1px solid rgba(151,190,231,.15);border-radius:15px;background:rgba(3,14,28,.58);min-height:83px}
+    .step b{display:block;font-size:13px;color:#e5f2ff}
+    .step small{color:#8faac7;font-size:10px}
+    .step .num{float:left;direction:ltr;color:#65b5ff;font:700 11px/1.5 ui-monospace,monospace}
+    .visual-foot{position:relative;z-index:1;margin-top:20px;padding:15px;border-radius:14px;background:rgba(58,145,226,.1);border:1px solid rgba(89,169,244,.2);color:#a9c8e9;font-size:11px}
+    .section{padding:68px 0;border-top:1px solid var(--line)}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:28px}
+    .section h2{font-size:clamp(25px,3vw,35px);margin:7px 0 0;letter-spacing:-.025em}
+    .kicker{color:#69b5ff;font-size:11px;font-weight:700;letter-spacing:.16em}
+    .section-desc{color:var(--muted);max-width:460px;font-size:13px;margin:0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{padding:23px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(15,38,65,.72),rgba(9,24,43,.62));min-height:155px}
+    .card .icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(66,151,237,.12);color:#89c5ff;font-size:18px;margin-bottom:14px}
+    .card h3{margin:0 0 5px;font-size:15px}
+    .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
+    .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .status-main{padding:28px;border:1px solid rgba(255,181,99,.25);border-radius:20px;background:linear-gradient(145deg,rgba(84,58,24,.25),rgba(20,30,45,.75))}
+    .status-main .label{display:inline-block;color:#ffc47d;border:1px solid rgba(255,181,99,.3);border-radius:999px;padding:4px 10px;font-size:10px}
+    .status-main h3{font-size:21px;margin:14px 0 8px}
+    .status-main p,.status-side p{color:#b4c3d6;font-size:13px;margin:0}
+    .status-side{padding:28px;border:1px solid var(--line);border-radius:20px;background:rgba(12,31,53,.7)}
+    .status-side strong{display:block;font-size:13px;margin-bottom:9px;color:#dcecff}
+    .roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .road{padding:18px;border-top:2px solid rgba(85,165,255,.5);background:rgba(10,29,51,.7);border-radius:0 0 14px 14px}
+    .road small{color:#65b5ff;font:700 10px ui-monospace,monospace;direction:ltr;display:block}
+    .road b{display:block;margin:9px 0 3px;font-size:13px}
+    .road span{color:var(--muted);font-size:11px}
+    footer{border-top:1px solid var(--line);padding:27px 0 34px;color:#8198b4;font-size:11px}
+    .foot{display:flex;justify-content:space-between;gap:20px;align-items:center}
+    @media(max-width:850px){.hero{grid-template-columns:1fr;gap:35px;padding-top:68px}.visual{min-height:340px}.grid{grid-template-columns:repeat(2,1fr)}.roadmap{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.wrap{width:min(calc(100% - 28px),var(--max))}.topbar{height:70px}nav{display:none}.brand{font-size:20px}.hero{padding:56px 0 50px}h1{font-size:42px}.lead{font-size:15px}.visual{padding:18px;min-height:340px}.grid,.status-grid{grid-template-columns:1fr}.section{padding:50px 0}.section-head{display:block}.section-desc{margin-top:10px}.roadmap{grid-template-columns:1fr 1fr}.foot{display:block}.foot span{display:block;margin-top:7px}}
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#" aria-label="MIPedia">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>MIPedia<small>YOUR CREATIVE HUB</small></span>
+    </a>
+    <nav aria-label="ناوبری اصلی">
+      <a href="#workflow">جریان کار</a>
+      <a href="#modules">بخش‌ها</a>
+      <a href="#status">وضعیت پروژه</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/Ehsanamn1/mipedia" target="_blank" rel="noopener">مخزن گیت‌هاب ↗</a>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> فضای کاری تیم رسانه · نسخه هدف 0.2.0-alpha</div>
+        <h1>از ایده تا انتشار، <span>همراه تیم رسانه.</span></h1>
+        <p class="lead">MIPedia برای منظم‌کردن مسیر تولید محتوای رسانه‌ای ساخته می‌شود؛ از ثبت عکس و ویدئو با موبایل تا دریافت فایل اصلی، بازبینی، تحویل به تیم تدوین و آرشیو قابل جست‌وجو.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#workflow">آشنایی با مسیر کار <span aria-hidden="true">←</span></a>
+          <a class="btn btn-quiet" href="https://github.com/Ehsanamn1/mipedia" target="_blank" rel="noopener">مشاهده کد و مستندات ↗</a>
+        </div>
+      </div>
+      <div class="visual" aria-label="نمای مفهومی جریان کار رسانه">
+        <div class="visual-head"><span>MEDIA WORKFLOW</span><span class="live-chip">PROJECT OVERVIEW</span></div>
+        <div class="pipeline">
+          <div class="step"><span class="num">01</span><b>ثبت رسانه</b><small>Capture · عکس و ویدئو</small></div>
+          <div class="step"><span class="num">02</span><b>بارگذاری</b><small>Upload · ارسال پایدار</small></div>
+          <div class="step"><span class="num">03</span><b>بازبینی</b><small>Review · انتخاب و نظر</small></div>
+          <div class="step"><span class="num">04</span><b>تدوین و انتشار</b><small>Edit · Publish</small></div>
+          <div class="step"><span class="num">05</span><b>آرشیو</b><small>Archive · نگهداری رسانه</small></div>
+          <div class="step"><span class="num">06</span><b>همکاری تیمی</b><small>Team · تحویل و هماهنگی</small></div>
+        </div>
+        <div class="visual-foot">یک مسیر روشن برای فایل‌های اصلی؛ حتی زمانی که اینترنت موبایل پایدار نیست.</div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">THE WORKFLOW</div><h2>یک مسیر؛ از ثبت تا آرشیو</h2></div>
+          <p class="section-desc">هدف محصول این است که فایل‌ها بین اعضای تیم گم نشوند و هر مرحله، مسئول و محل مشخصی داشته باشد.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="icon">◉</div><h3>ثبت و دریافت</h3><p>گردآوری عکس‌ها و ویدئوهای اصلی از مشارکت‌کنندگان در رویدادها و پروژه‌ها.</p></article>
+          <article class="card"><div class="icon">⇧</div><h3>بارگذاری قابل‌اعتماد</h3><p>طراحی‌شده با تمرکز بر ادامه‌پذیری انتقال فایل در اتصال‌های ناپایدار.</p></article>
+          <article class="card"><div class="icon">✓</div><h3>بازبینی و انتخاب</h3><p>فضایی برای بررسی رسانه‌ها و هماهنگی بین عکاس، تدوین‌گر و سردبیر.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modules">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">PRODUCT MODULES</div><h2>بخش‌های در نظر گرفته‌شده</h2></div>
+          <p class="section-desc">این‌ها حوزه‌های محصول و نقشه‌راه هستند؛ نمایش آن‌ها به معنی آماده‌بودن قابلیت‌ها در نسخه آنلاین فعلی نیست.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="icon">▦</div><h3>Spaces</h3><p>فضاهای مجزا برای رویدادها و پروژه‌های تولید محتوا.</p></article>
+          <article class="card"><div class="icon">▤</div><h3>Cloud</h3><p>ذخیره‌سازی خصوصی رسانه‌ها و ساختار پوشه‌ها.</p></article>
+          <article class="card"><div class="icon">⇧</div><h3>Upload</h3><p>فرآیند ارسال فایل از موبایل و دسکتاپ.</p></article>
+          <article class="card"><div class="icon">◎</div><h3>Review</h3><p>مشاهده، انتخاب و ثبت بازخورد روی رسانه‌ها.</p></article>
+          <article class="card"><div class="icon">⌕</div><h3>Archive</h3><p>آرشیو رسانه‌ای با امکان جست‌وجو و بازیابی.</p></article>
+          <article class="card"><div class="icon">✳</div><h3>Team & Studio</h3><p>همکاری اعضا؛ محیط تدوین اختصاصی در نقشه‌راه آینده.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="status">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">TRANSPARENT STATUS</div><h2>وضعیت واقعی انتشار</h2></div>
+        </div>
+        <div class="status-grid">
+          <div class="status-main">
+            <span class="label">نکته مهم</span>
+            <h3>این صفحه آنلاین است؛ اپلیکیشن هنوز منتشر نشده است.</h3>
+            <p>در حال حاضر مخزن عمومی شامل مستندات و صفحه معرفی پروژه است. سورس اجرایی MIPedia هنوز در مخزن قرار نگرفته؛ بنابراین این آدرس را نباید نسخه عملیاتی برنامه یا محل ورود کاربران تلقی کرد.</p>
+          </div>
+          <div class="status-side">
+            <strong>قدم بعدی برای انتشار نسخه نرم‌افزار</strong>
+            <p>ابتدا باید سورس کامل و فایل‌های موردنیاز اجرا به مخزن اضافه شوند؛ سپس وابستگی‌ها، پیکربندی محیط، امنیت بارگذاری و تست‌های واقعی بررسی شوند. پس از آن، خود اپلیکیشن روی میزبان مناسب مستقر می‌شود. GitHub Pages فقط میزبان صفحات استاتیک است.</p>
+            <div class="actions"><a class="btn btn-quiet" href="https://github.com/Ehsanamn1/mipedia/blob/main/PROJECT_STATUS.md" target="_blank" rel="noopener">گزارش وضعیت در GitHub ↗</a></div>
+          </div>
+        </div>
+        <div class="roadmap" style="margin-top:18px">
+          <div class="road"><small>PHASE 01</small><b>تکمیل سورس</b><span>قرارگیری کد برنامه در مخزن</span></div>
+          <div class="road"><small>PHASE 02</small><b>تست و ایمن‌سازی</b><span>بررسی آپلود، دسترسی‌ها و ذخیره‌سازی</span></div>
+          <div class="road"><small>PHASE 03</small><b>استقرار اپلیکیشن</b><span>راه‌اندازی بک‌اند و فضای ذخیره‌سازی</span></div>
+          <div class="road"><small>PHASE 04</small><b>انتشار نسخه آلفا</b><span>تست محدود با اعضای تیم</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <strong style="direction:ltr;display:inline-block;color:#c5dafa">MIPedia · Share · Store · Edit · Create</strong>
+      <span>یک پروژه مستقل برای جریان کاری تیم رسانه؛ عدم ادعای تأیید یا وابستگی رسمی دانشگاه.</span>
+      <span>© 2026 MIPedia</span>
+    </div>
+  </footer>
+</body>
+</html>

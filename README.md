@@ -9,6 +9,14 @@ MIPedia is a media workspace for the Scientific Association of Industrial Manage
 
 The immediate product goal is reliable delivery of original photos and videos from mobile contributors to the editorial team, including over unstable connections.
 
+## Project page
+
+The public GitHub Pages overview is published at:
+
+**https://ehsanamn1.github.io/mipedia/**
+
+Important: this is a static project overview page, not the operational MIPedia application. GitHub Pages is used only for the public project page.
+
 ## Product identity
 
 - **Brand:** MIPedia
@@ -33,7 +41,7 @@ The project has an independent identity. Use of official University of Tehran in
 
 ## Current repository status
 
-This repository is being initialized. The **MIPedia 0.2.0-alpha** source bundle has been prepared separately for this conversation, but the complete source archive has **not yet been committed to this GitHub repository**. Do not treat this documentation commit as a complete software release.
+This repository currently contains product documentation and a static GitHub Pages project overview. The complete application source code is **not present in the repository**. The public Pages URL must not be presented as a deployed or operational application.
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md), [QAAB-REVIEW.md](docs/QAAB-REVIEW.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [ROADMAP.md](docs/ROADMAP.md), [SECURITY.md](SECURITY.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -60,11 +68,12 @@ Storage and database adapters should remain replaceable so PostgreSQL and S3-com
 
 ## Development
 
-The exact setup commands and environment variables are documented in the alpha source bundle's README and `.env.example`. Before deploying, review the security checklist and run the complete test suite.
+The application source, setup commands and environment variables still need to be added to this repository before the software can be built and deployed. Do not deploy production data or secrets to GitHub Pages.
 
 ## License and upstream notices
 
 The source bundle was derived from the Qaab 0.1.0 project, whose package declares AGPL-3.0-only. The upstream notice and dependency/asset license audit must be reviewed before a public source release is considered legally complete. See [UPSTREAM-NOTICES.md](UPSTREAM-NOTICES.md).
 
 ---
+
 MIPedia · Media Workspace · Industrial Management Faculty · University of Tehran
