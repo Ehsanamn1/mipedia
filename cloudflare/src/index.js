@@ -1,6 +1,7 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const PART_SIZE = 8 * 1024 * 1024;
 const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;
+const RETENTION_MS = 72 * 60 * 60 * 1000;
 const randomToken = (bytes = 32) => {
   const data = new Uint8Array(bytes); crypto.getRandomValues(data);
   return btoa(String.fromCharCode(...data)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
@@ -45,7 +46,7 @@ async function handle(request,env){
   }
   if(path==="/api/admin/spaces" && request.method==="GET"){
     if(!await admin(request,env)) return fail("دسترسی مدیر معتبر نیست.",401);
-    const {results}=await env.DB.prepare("SELECT s.id,s.name,s.description,s.created_at,COUNT(a.id) AS asset_count,COALESCE(SUM(a.size),0) AS bytes FROM spaces s LEFT JOIN assets a ON a.space_id=s.id GROUP BY s.id ORDER BY s.created_at DESC").all();
+    const {results}=await env.DB.prepare("SELECT s.id,s.name,s.description,s.created_at,COUNT(a.id) AS asset_count,COALESCE(SUM(a.size),0) AS bytes FROM spaces s LEFT JOIN assets a ON a.space_id=s.id AND a.expires_at>? GROUP BY s.id ORDER BY s.created_at DESC").bind(Date.now()).all();
     return json({spaces:results||[]});
   }
   const linkMatch=path.match(/^\/api\/admin\/spaces\/([a-f0-9-]+)\/upload-link$/);
@@ -113,38 +114,48 @@ async function handle(request,env){
     if(!object || object.size!==upload.size) return fail("اندازه فایل نهایی با فایل اصلی تطابق ندارد.",500);
     const shareToken=randomToken(),assetId=id(),now=Date.now();
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO assets(id,upload_id,space_id,object_key,filename,mime,size,share_token_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(assetId,upload.id,upload.space_id,upload.object_key,upload.filename,upload.mime,upload.size,await digest(shareToken),now),
+      env.DB.prepare("INSERT INTO assets(id,upload_id,space_id,object_key,filename,mime,size,share_token_hash,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(assetId,upload.id,upload.space_id,upload.object_key,upload.filename,upload.mime,upload.size,await digest(shareToken),now,now+RETENTION_MS),
       env.DB.prepare("UPDATE uploads SET status='complete',completed_at=? WHERE id=?").bind(now,upload.id)
     ]);
-    return json({assetId,name:upload.filename,size:upload.size,shareUrl:"view.html?token="+shareToken,downloadUrl:"/s/"+shareToken},201);
+    return json({assetId,name:upload.filename,size:upload.size,expiresAt:now+RETENTION_MS,retentionHours:72,shareUrl:"view.html?token="+shareToken,downloadUrl:"/s/"+shareToken},201);
   }
   const assetsMatch=path.match(/^\/api\/admin\/spaces\/([a-f0-9-]+)\/assets$/);
   if(assetsMatch && request.method==="GET"){
     if(!await admin(request,env)) return fail("دسترسی مدیر معتبر نیست.",401);
-    const {results}=await env.DB.prepare("SELECT id,filename,mime,size,created_at FROM assets WHERE space_id=? ORDER BY created_at DESC LIMIT 500").bind(assetsMatch[1]).all();
+    const {results}=await env.DB.prepare("SELECT id,filename,mime,size,created_at,expires_at FROM assets WHERE space_id=? AND expires_at>? ORDER BY created_at DESC LIMIT 500").bind(assetsMatch[1],Date.now()).all();
     return json({assets:results||[]});
   }
   const assetShareMatch=path.match(/^\/api\/admin\/assets\/([a-f0-9-]+)\/share-link$/);
   if(assetShareMatch && request.method==="POST"){
     if(!await admin(request,env)) return fail("دسترسی مدیر معتبر نیست.",401);
-    const asset=await env.DB.prepare("SELECT id,filename FROM assets WHERE id=?").bind(assetShareMatch[1]).first();
-    if(!asset) return fail("فایل پیدا نشد.",404);
+    const asset=await env.DB.prepare("SELECT id,filename,expires_at FROM assets WHERE id=? AND expires_at>?").bind(assetShareMatch[1],Date.now()).first();
+    if(!asset) return fail("فایل پیدا نشد یا مهلت نگهداری آن تمام شده است.",410);
     const token=randomToken();
     await env.DB.prepare("UPDATE assets SET share_token_hash=? WHERE id=?").bind(await digest(token),asset.id).run();
-    return json({name:asset.filename,shareUrl:"view.html?token="+token,downloadUrl:"/s/"+token});
+    return json({name:asset.filename,expiresAt:asset.expires_at,shareUrl:"view.html?token="+token,downloadUrl:"/s/"+token});
+  }
+  const assetExtendMatch=path.match(/^\/api\/admin\/assets\/([a-f0-9-]+)\/extend$/);
+  if(assetExtendMatch && request.method==="POST"){
+    if(!await admin(request,env)) return fail("دسترسی مدیر معتبر نیست.",401);
+    const now=Date.now();
+    const asset=await env.DB.prepare("SELECT id,expires_at FROM assets WHERE id=? AND expires_at>?").bind(assetExtendMatch[1],now).first();
+    if(!asset) return fail("فایل پیدا نشد یا مهلت آن گذشته است.",410);
+    const expiresAt=asset.expires_at+RETENTION_MS;
+    await env.DB.prepare("UPDATE assets SET expires_at=? WHERE id=?").bind(expiresAt,asset.id).run();
+    return json({ok:true,expiresAt});
   }
   const shareMatch=path.match(/^\/api\/share\/([A-Za-z0-9_-]+)$/);
   if(shareMatch && request.method==="GET"){
     const hash=await digest(shareMatch[1]);
-    const asset=await env.DB.prepare("SELECT filename,mime,size,created_at FROM assets WHERE share_token_hash=?").bind(hash).first();
-    if(!asset) return fail("این فایل وجود ندارد یا لینک آن غیرفعال شده است.",404);
-    return json({name:asset.filename,mime:asset.mime,size:asset.size,createdAt:asset.created_at,streamUrl:"/s/"+shareMatch[1]});
+    const asset=await env.DB.prepare("SELECT filename,mime,size,created_at,expires_at FROM assets WHERE share_token_hash=? AND expires_at>?").bind(hash,Date.now()).first();
+    if(!asset) return fail("این فایل وجود ندارد یا مهلت نگهداری آن تمام شده است.",410);
+    return json({name:asset.filename,mime:asset.mime,size:asset.size,createdAt:asset.created_at,expiresAt:asset.expires_at,streamUrl:"/s/"+shareMatch[1]});
   }
   const streamMatch=path.match(/^\/s\/([A-Za-z0-9_-]+)$/);
   if(streamMatch && request.method==="GET"){
     const hash=await digest(streamMatch[1]);
-    const asset=await env.DB.prepare("SELECT object_key,filename,mime,size FROM assets WHERE share_token_hash=?").bind(hash).first();
-    if(!asset) return fail("فایل پیدا نشد.",404);
+    const asset=await env.DB.prepare("SELECT object_key,filename,mime,size FROM assets WHERE share_token_hash=? AND expires_at>?").bind(hash,Date.now()).first();
+    if(!asset) return fail("فایل پیدا نشد یا مهلت نگهداری آن تمام شده است.",410);
     const object=await env.MEDIA.get(asset.object_key);
     if(!object) return fail("فایل در فضای ذخیره‌سازی پیدا نشد.",404);
     const headers=new Headers({
@@ -169,4 +180,20 @@ async function handle(request,env){
   }
   return fail("مسیر موردنظر پیدا نشد.",404);
 }
-export default { async fetch(request,env){try{const response=await handle(request,env);const headers=cors(request,env);for(const [k,v] of Object.entries(headers)) response.headers.set(k,v);return response;}catch(error){console.error("MIPedia API error",error);return fail("خطای داخلی سرویس.",500);}} };
+async function purgeExpiredAssets(env,now=Date.now()){
+  const {results}=await env.DB.prepare("SELECT id,upload_id,object_key FROM assets WHERE expires_at<=? ORDER BY expires_at LIMIT 100").bind(now).all();
+  const removed=[];
+  for(const asset of results||[]){
+    try{await env.MEDIA.delete(asset.object_key);removed.push(asset);}
+    catch(error){console.error("MIPedia expired object deletion failed",asset.id,error);}
+  }
+  for(let i=0;i<removed.length;i+=50){
+    const batch=removed.slice(i,i+50);
+    await env.DB.batch(batch.flatMap(asset=>[
+      env.DB.prepare("DELETE FROM assets WHERE id=? AND expires_at<=?").bind(asset.id,now),
+      env.DB.prepare("DELETE FROM uploads WHERE id=? AND NOT EXISTS (SELECT 1 FROM assets WHERE upload_id=?)").bind(asset.upload_id,asset.upload_id)
+    ]));
+  }
+  return {checked:(results||[]).length,deleted:removed.length};
+}
+export default { async fetch(request,env){try{const response=await handle(request,env);const headers=cors(request,env);for(const [k,v] of Object.entries(headers)) response.headers.set(k,v);return response;}catch(error){console.error("MIPedia API error",error);return fail("خطای داخلی سرویس.",500);}}, async scheduled(controller,env,ctx){ctx.waitUntil(purgeExpiredAssets(env));} };
