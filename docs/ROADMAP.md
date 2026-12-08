@@ -1,7 +1,7 @@
-# MIPedia roadmap
+# Frameban roadmap
 
 ## Phase 0 — Product foundation
-- [x] Direct Persian RTL workspace and MIPedia identity
+- [x] Direct Persian RTL workspace and Frameban identity
 - [x] Local-first media library
 - [x] Cloudflare Worker / R2 / D1 MVP source
 - [x] Upload-link and share-view pages
@@ -29,7 +29,7 @@
 - [ ] Proxy generation and duplicate detection
 - [ ] Searchable archive and bulk download
 
-## Phase 4 — MIPedia Studio
+## Phase 4 — Frameban Studio
 - [ ] Desktop application foundation
 - [ ] Multi-track timeline, trim, split, titles and audio
 - [ ] Effects, transitions, keyframes and export profiles
