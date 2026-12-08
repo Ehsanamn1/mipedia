@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f7fb">
-  <meta name="description" content="Frameban؛ فضای کاری رسانه برای نگهداری، بازبینی و آماده‌سازی عکس‌ها و ویدئوها.">
-  <link rel="icon" type="image/svg+xml" href="./assets/frameban-mark.svg">
+  <meta name="description" content="PLAN؛ فضای کاری رسانه برای نگهداری، بازبینی و آماده‌سازی عکس‌ها و ویدئوها.">
+  <link rel="icon" type="image/svg+xml" href="./assets/plan-mark.svg">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-  <title>Frameban | کتابخانه رسانه</title>
+  <title>PLAN | کتابخانه رسانه</title>
   <style>
     :root{
       color-scheme:light;
@@ -162,8 +162,9 @@
     }
     @media(max-width:380px){.media-grid{grid-template-columns:1fr}.media-preview{height:185px}.search-wrap{width:42vw}.heading-actions{gap:7px}.btn{padding:0 12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+.sidebar .brand{justify-content:center;padding-bottom:16px}.sidebar .brand img{width:210px;height:auto;max-height:140px;object-fit:contain;filter:none}.mobile-brand img{object-fit:cover;object-position:center 34%;border-radius:8px}
 
-    /* Frameban visual identity — inspired by the supplied university media-hub reference */
+    /* PLAN visual identity — inspired by the supplied university media-hub reference */
     :root{color-scheme:dark;--page:#061a35;--surface:#0b2445;--surface-soft:#102d53;--surface-blue:#103968;--ink:#edf6ff;--muted:#a9c2df;--muted-2:#7898bc;--line:rgba(105,174,238,.18);--blue:#26a8ff;--blue-dark:#1686df;--blue-soft:rgba(30,151,241,.15);--green:#23d6bd;--amber:#f5bd4b;--red:#f07883;--shadow:0 12px 35px rgba(0,0,0,.2);--shadow-hover:0 18px 42px rgba(0,0,0,.32);--radius:18px}
     html,body{background:radial-gradient(ellipse at 75% -10%,#123d70 0,transparent 42%),linear-gradient(145deg,#06172f,#071f3e 55%,#08264a);color:var(--ink)}
     .app-shell{grid-template-columns:270px minmax(0,1fr);background:transparent}
@@ -258,13 +259,7 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <img src="./assets/frameban-mark.svg" alt="نشان فریم‌بان">
-        <div>
-          <div class="brand-name">Frameban</div><div class="brand-tag">فریم‌بان · فضای رسانه‌ای شما</div>
-          <div class="brand-tag">از ایده تا انتشار، همراه تیم رسانه</div>
-        </div>
-      </div>
+      <div class="brand"><img src="./assets/plan-logo.webp" alt="لوگوی PLAN"></div>
 
       <div class="side-block">
         <div class="side-title">کتابخانه رسانه</div>
@@ -310,7 +305,7 @@
     <main class="main-panel">
       <header class="topbar">
         <div class="top-left">
-          <div class="mobile-brand"><img src="./assets/frameban-mark.svg" alt=""><span>Frameban</span></div>
+          <div class="mobile-brand"><img src="./assets/plan-mark.svg" alt=""><span>PLAN</span></div>
           <div class="crumb">فضای کاری <span aria-hidden="true">/</span> <strong id="breadcrumb">همه رسانه‌ها</strong></div>
         </div>
         <div class="top-actions">
@@ -323,10 +318,10 @@
         </div>
       </header>
 
-      <section class="identity-banner" aria-label="هویت Frameban">
+      <section class="identity-banner" aria-label="هویت PLAN">
         <div class="identity-brand">
-          <img src="./assets/frameban-mark.svg" alt="نشان Frameban">
-          <div><div class="identity-wordmark">Frame<span>ban</span></div><div class="identity-tag">Share · Store · Edit · Create</div></div>
+          <img src="./assets/plan-mark.svg" alt="نشان PLAN">
+          <div><div class="identity-wordmark">PLAN</div><div class="identity-tag">Share · Store · Edit · Create</div></div>
         </div>
         <div class="identity-divider"></div>
         <div class="identity-copy"><strong>پلتفرم جامع انجمن علمی دانشکده مدیریت صنعتی</strong><span>دانشگاه تهران · از ایده تا انتشار، همراه تیم رسانه</span></div>
@@ -336,7 +331,7 @@
       <section class="content">
         <div class="page-heading">
           <div>
-            <p class="eyebrow">FRAMEBAN · فضای رسانه‌ای</p>
+            <p class="eyebrow">PLAN · فضای رسانه‌ای</p>
             <h1 id="pageTitle">کتابخانه رسانه</h1>
             <p class="heading-subtitle" id="pageSubtitle">عکس‌ها و ویدئوهای اصلی را یکجا نگه دار، بازبینی کن و برای انتشار آماده کن.</p>
           </div>
@@ -786,7 +781,7 @@
         console.error(error);
         $("mediaGrid").innerHTML='<div class="empty-state"><div class="empty-inner"><h3>فضای ذخیره‌سازی در دسترس نیست</h3><p>برای استفاده از کتابخانه رسانه، ذخیره‌سازی محلی مرورگر را فعال کن یا از یک مرورگر به‌روز استفاده کن.</p></div></div>';
         $("uploadBtn").disabled=true;
-        showToast("مرورگر نتوانست فضای ذخیره‌سازی Frameban را باز کند.");
+        showToast("مرورگر نتوانست فضای ذخیره‌سازی PLAN را باز کند.");
       }
     }
     init();

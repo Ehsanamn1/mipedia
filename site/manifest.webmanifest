@@ -1,6 +1,6 @@
 {
-  "name": "Frameban",
-  "short_name": "Frameban",
+  "name": "PLAN",
+  "short_name": "PLAN",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
@@ -10,7 +10,7 @@
   "theme_color": "#f5f7fb",
   "icons": [
     {
-      "src": "./assets/mipedia-mark.svg",
+      "src": "./assets/plan-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

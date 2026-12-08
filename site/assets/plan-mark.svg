@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">PLAN filmstrip M</title>
+  <desc id="desc">Blue dimensional filmstrip letter M with a Milad Tower-inspired skyline detail.</desc>
+  <defs>
+    <linearGradient id="front" x1="20" y1="25" x2="208" y2="224" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8bd0ff"/>
+      <stop offset=".42" stop-color="#398fe2"/>
+      <stop offset="1" stop-color="#1459ab"/>
+    </linearGradient>
+    <linearGradient id="side" x1="178" y1="28" x2="230" y2="225" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3e9ded"/>
+      <stop offset="1" stop-color="#0a3f86"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="36" y1="30" x2="184" y2="190" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e4f6ff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#80c9ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="256" height="256" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <ellipse cx="130" cy="220" rx="82" ry="15" fill="#124b8f" opacity=".16" filter="url(#shadow)"/>
+  <path d="m33 46 31-15 44 29 30-28 40 22 17-11 24 15v126l-30 17-35-20-34 25-42-25-30 19-25-15V46Z" fill="#0c4d96" opacity=".18" transform="translate(0 9)"/>
+  <path d="M34 40 65 24l42 28 31-28 40 22 17-10 26 15v127l-28 17-34-20-35 24-41-25-30 18-25-15V40Z" fill="url(#side)" transform="translate(8 7)"/>
+  <path d="m34 40 31-16 42 28 31-28 40 22 17-10 26 15-28 16-15-9-39-21-31 28-42-28-32 16V40Z" fill="#a5dcff"/>
+  <path d="M34 40 65 24l42 28 31-28 40 22 17-10 26 15v127l-28 17-34-20-35 24-41-25-30 18-25-15V40Z" fill="url(#front)" stroke="#d3efff" stroke-opacity=".72" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="m48 48 18-9 40 27 31-28 39 22 18-10v103l-17 10-39-23-35 25-42-26-13 8V48Z" fill="#123f78" opacity=".28"/>
+  <path d="m48 48 18-9 40 27 31-28 39 22 18-10v103l-17 10-39-23-35 25-42-26-13 8V48Z" fill="none" stroke="#d3f0ff" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M48 51v12m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9" stroke="#d9f2ff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M205 50v12m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9m0 8v9" stroke="#d9f2ff" stroke-width="5" stroke-linecap="round"/>
+  <path d="m65 24 42 28 31-28 40 22 17-10" fill="none" stroke="url(#shine)" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <g transform="translate(121 67)">
+    <path d="M12 105 24 30l-5-5 5-5h18l5 5-5 5 12 75" fill="#f3fbff" stroke="#eaf7ff" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M17 25 12 12 31 4l19 8-5 13" fill="#eaf8ff"/>
+    <path d="M17 25 12 12 31 4l19 8-5 13" fill="none" stroke="#d4edff" stroke-width="2"/>
+    <path d="M25 29h13M24 39h14M22 51h18M20 63h22M18 76h26M16 90h30" stroke="#4b9ce7" stroke-width="2" opacity=".75"/>
+    <path d="M31 4V0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <path d="M36 40 65 24l42 28 31-28 40 22 17-10" stroke="#fff" stroke-opacity=".48" stroke-width="2" fill="none"/>
+</svg>

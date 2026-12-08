@@ -1,4 +1,4 @@
-name: Deploy Frameban Cloud API
+name: Deploy PLAN Cloud API
 
 on:
   workflow_dispatch:
@@ -30,16 +30,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: wrangler d1 migrations apply frameban-db --remote
+        run: wrangler d1 migrations apply plan-db --remote
       - name: Set Worker admin secret
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          FRAMEBAN_ADMIN_TOKEN: ${{ secrets.FRAMEBAN_ADMIN_TOKEN }}
+          PLAN_ADMIN_TOKEN: ${{ secrets.PLAN_ADMIN_TOKEN }}
         run: |
-          test -n "$FRAMEBAN_ADMIN_TOKEN"
-          printf '%s' "$FRAMEBAN_ADMIN_TOKEN" | wrangler secret put ADMIN_TOKEN
+          test -n "$PLAN_ADMIN_TOKEN"
+          printf '%s' "$PLAN_ADMIN_TOKEN" | wrangler secret put ADMIN_TOKEN
       - name: Deploy Worker
         working-directory: cloudflare
         env:
