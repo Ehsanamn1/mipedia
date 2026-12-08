@@ -116,7 +116,7 @@ async function handle(request,env){
       env.DB.prepare("INSERT INTO assets(id,upload_id,space_id,object_key,filename,mime,size,share_token_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(assetId,upload.id,upload.space_id,upload.object_key,upload.filename,upload.mime,upload.size,await digest(shareToken),now),
       env.DB.prepare("UPDATE uploads SET status='complete',completed_at=? WHERE id=?").bind(now,upload.id)
     ]);
-    return json({assetId,name:upload.filename,size:upload.size,shareUrl:"/view.html?token="+shareToken,downloadUrl:"/s/"+shareToken},201);
+    return json({assetId,name:upload.filename,size:upload.size,shareUrl:"view.html?token="+shareToken,downloadUrl:"/s/"+shareToken},201);
   }
   const assetsMatch=path.match(/^\/api\/admin\/spaces\/([a-f0-9-]+)\/assets$/);
   if(assetsMatch && request.method==="GET"){
@@ -131,7 +131,7 @@ async function handle(request,env){
     if(!asset) return fail("فایل پیدا نشد.",404);
     const token=randomToken();
     await env.DB.prepare("UPDATE assets SET share_token_hash=? WHERE id=?").bind(await digest(token),asset.id).run();
-    return json({name:asset.filename,shareUrl:"/view.html?token="+token,downloadUrl:"/s/"+token});
+    return json({name:asset.filename,shareUrl:"view.html?token="+token,downloadUrl:"/s/"+token});
   }
   const shareMatch=path.match(/^\/api\/share\/([A-Za-z0-9_-]+)$/);
   if(shareMatch && request.method==="GET"){
