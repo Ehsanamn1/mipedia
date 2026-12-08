@@ -1,0 +1,17 @@
+name = "mipedia-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "mipedia-media"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mipedia-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+ALLOWED_ORIGINS = "https://ehsanamn1.github.io"

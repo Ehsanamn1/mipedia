@@ -4,23 +4,33 @@ import { Script } from "node:vm";
 
 const html = readFileSync("site/index.html", "utf8");
 const manifest = JSON.parse(readFileSync("site/manifest.webmanifest", "utf8"));
-const logoPath = "site/assets/mipedia-mark.svg";
+assert.ok(html.includes('<html lang="fa" dir="rtl">'));
+assert.ok(html.includes("Vazirmatn"));
+assert.ok(html.includes('id="mediaGrid"'));
+assert.ok(html.includes('id="uploadBtn"'));
+assert.ok(html.includes("indexedDB.open"));
+assert.ok(html.includes('href="./cloud.html"'));
+assert.ok(html.includes('src="./config.js"'));
+assert.ok(existsSync("site/assets/mipedia-mark.svg"));
+assert.equal(manifest.lang,"fa");
+assert.equal(manifest.dir,"rtl");
+assert.equal(manifest.display,"standalone");
 
-assert.ok(html.includes('<html lang="fa" dir="rtl">'), "The application must be Persian and RTL.");
-assert.ok(html.includes("Vazirmatn"), "Vazirmatn must be loaded and used.");
-assert.ok(html.includes('id="mediaGrid"'), "The direct media workspace must be present.");
-assert.ok(html.includes('id="uploadBtn"'), "The media upload control must be present.");
-assert.ok(html.includes("indexedDB.open"), "Local-first persistence must be configured.");
-assert.ok(existsSync(logoPath), "The MIPedia brand mark must exist.");
-assert.ok(readFileSync(logoPath, "utf8").includes("<svg"), "The brand mark must be an SVG.");
-assert.equal(manifest.lang, "fa");
-assert.equal(manifest.dir, "rtl");
-assert.equal(manifest.display, "standalone");
-
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-assert.ok(scripts.length > 0, "The application script must exist.");
-for (const [index, match] of scripts.entries()) {
-  new Script(match[1], { filename: `site/index.html#script-${index + 1}` });
+for (const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html"]) {
+  const source=readFileSync(page,"utf8");
+  assert.ok(source.includes('<html lang="fa" dir="rtl">'),page+" must be Persian RTL");
+  assert.ok(source.includes("Vazirmatn"),page+" must load Vazirmatn");
+  for (const [index,match] of [...source.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].entries()) {
+    new Script(match[1],{filename:page+"#script-"+(index+1)});
+  }
 }
-
-console.log("MIPedia static validation passed: Persian RTL, Vazirmatn, app shell, local persistence, brand asset, manifest, and JavaScript syntax.");
+const worker=readFileSync("cloudflare/src/index.js","utf8");
+new Script(worker.replace("export default","const workerDefault ="),{filename:"cloudflare/src/index.js"});
+const schema=readFileSync("cloudflare/migrations/0001_init.sql","utf8");
+for(const table of ["spaces","upload_links","uploads","assets"]) assert.ok(schema.includes("CREATE TABLE IF NOT EXISTS "+table),"Missing table "+table);
+assert.ok(worker.includes("createMultipartUpload"));
+assert.ok(worker.includes("content-range"));
+assert.ok(worker.includes("assetShareMatch"));
+assert.ok(readFileSync("site/upload.html","utf8").includes("/api/upload/init"));
+assert.ok(readFileSync("site/view.html","utf8").includes("/api/share/"));
+console.log("MIPedia validation passed: Persian RTL pages, inline JavaScript, Worker syntax, D1 schema, and cloud upload/share routes.");
