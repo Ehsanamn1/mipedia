@@ -1,4 +1,4 @@
-name: Deploy MIPedia project page
+name: Deploy Frameban project page
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate MIPedia application
+      - name: Validate Frameban application
         run: node scripts/validate-static.mjs
 
       - name: Configure GitHub Pages
