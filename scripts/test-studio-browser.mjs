@@ -191,6 +191,32 @@ try{
   offlineMp4Result="AVC unsupported in this Chromium build; button disabled and PNG fallback verified";
  }
 
+ // Exercise production workflow tools and project snapshots.
+ await page.locator('[data-tab="workflow"]').click();
+ await page.locator("#wfBrief").fill("گزارش تصویری مراسم انجمن علمی؛ مخاطب دانشجویان و استادان.");
+ await page.locator("#wfMarkerLabel").fill("شروع سخنرانی");
+ await page.locator("#wfAddMarker").click();
+ await page.waitForFunction(()=>document.querySelectorAll("#wfMarkerList .wf-marker").length>=1,{timeout:10000});
+ await page.locator("#wfBpm").fill("120");
+ await page.locator("#wfBeatBuild").click();
+ await page.waitForFunction(()=>document.querySelectorAll("#wfMarkerList .wf-marker").length>2,{timeout:10000});
+ await page.locator("#wfRunQC").click();
+ assert.ok((await page.locator("#wfQCResults").textContent()).includes("خطا"),"preflight should show an issue summary");
+ await page.locator("#wfGuidesToggle").check();
+ assert.ok(await page.locator("#wfGuidesOverlay").evaluate(el=>el.classList.contains("is-visible")),"safe-area guide should appear");
+ await page.locator("#wfTitleText").fill("گفت‌وگو با دبیر انجمن");
+ await page.locator("#wfAddTitle").click();
+ await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip.text").length>=4,{timeout:10000});
+ await page.locator("#wfCaptionStyle").selectOption("cinematic");
+ await page.locator("#wfApplyCaption").click();
+ assert.ok((await page.locator("#wfCaptionStatus").textContent()).includes("اعمال شد"),"caption style should apply");
+ await page.locator("#trackRows .clip.audio").first().click();
+ await page.locator("#wfNormalize").click();
+ await page.waitForFunction(()=>document.querySelector("#wfNormalizeStatus")?.textContent.includes("dBFS"),{timeout:15000});
+ await page.locator('[data-profile="youtube"]').click();
+ assert.equal(await page.locator("#aspect").inputValue(),"16:9","YouTube profile should set 16:9");
+ await page.locator("#wfCreateSnapshot").click();
+ await page.waitForFunction(()=>document.querySelectorAll("#wfSnapshotSelect option").length>=2,{timeout:10000});
  // Saving the edited project must still succeed after Pro tools are used.
  await page.locator("#saveProject").click();
  await page.waitForFunction(()=>document.querySelector("#saveState")?.textContent.includes("ذخیره شد"),{timeout:10000});
@@ -229,7 +255,7 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#progress")?.classList.contains("open"),{timeout:10000});
  assert.deepEqual(pageErrors,[],"browser runtime must not throw uncaught page errors");
  assert.deepEqual(browserErrors,[],"browser console must not contain media/export errors");
- console.log("PLAN Studio Chromium E2E passed: audio import/waveform, SVG Canvas preview, WebM video decode, clip clipboard/ripple, SRT import/export, silence analysis/removal, speed ramp, grading, mask/chroma, patch tracking, proxy generation/use, PNG sequence ZIP, "+offlineMp4Result+", save and real video export ("+exported.length+" bytes).");
+ console.log("PLAN Studio Chromium E2E passed: base editor, Pro engines, production workflow markers/beat grid/QC/brief/guides/titles/captions/peak normalization/output profile/snapshots, PNG sequence ZIP, "+offlineMp4Result+", save and real video export ("+exported.length+" bytes).");
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));

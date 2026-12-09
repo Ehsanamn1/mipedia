@@ -117,7 +117,7 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 .keyframe-marker{position:absolute;top:3px;width:7px;height:7px;background:#fff;border:1px solid #287fbf;transform:rotate(45deg);z-index:2;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 .clip.has-keyframes{border-bottom:2px solid #e6c46f}
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body>
 <div class="app">
 <header class="top">
@@ -137,7 +137,7 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 <div class="workspace">
   <aside class="panel left">
     <div class="panel-head"><span>رسانه‌های پروژه</span><span id="assetCount" class="muted">۰ فایل</span></div>
-    <div class="tabs"><button class="tab active" data-tab="media">رسانه</button><button class="tab" data-tab="music">موسیقی</button><button class="tab" data-tab="effects">افکت‌ها</button><button class="tab" data-tab="transitions">ترنزیشن</button><button class="tab" data-tab="pro">ابزار حرفه‌ای</button></div>
+    <div class="tabs"><button class="tab active" data-tab="media">رسانه</button><button class="tab" data-tab="music">موسیقی</button><button class="tab" data-tab="effects">افکت‌ها</button><button class="tab" data-tab="transitions">ترنزیشن</button><button class="tab" data-tab="pro">ابزار حرفه‌ای</button><button class="tab" data-tab="workflow">ابزار تولید و QC</button></div>
     <div class="bin-actions"><button class="btn primary" id="importMedia">+ وارد کردن فایل</button><button class="btn" id="fromLibrary">کتابخانه PLAN</button></div>
     <input id="mediaFiles" type="file" accept="video/*,audio/*,image/*" multiple hidden>
     <div class="media-list" id="mediaList"></div>
@@ -200,11 +200,11 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 <div class="progress-wrap" id="progress"><div class="progress-card"><strong id="progressTitle">در حال خروجی گرفتن…</strong><div class="progress-track"><i id="progressBar"></i></div><div class="progress-caption" id="progressText">در حال آماده‌سازی</div><button class="btn" id="cancelExport" style="margin-top:12px">لغو خروجی</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="hidden-media" id="mediaBin"></div>
-<script src="./assets/plan-studio-core.js"></script><script src="./assets/plan-studio-pro.js"></script><script src="./assets/mediabunny.bundle.js"></script>
+<script src="./assets/plan-studio-core.js"></script><script src="./assets/plan-studio-pro.js"></script><script src="./assets/plan-studio-workflow.js"></script><script src="./assets/mediabunny.bundle.js"></script>
 <script>
 (function(){
 "use strict";
-const DB_NAME="plan-studio-workspace",DB_VERSION=1,FRAME=1/30;
+const DB_NAME="plan-studio-workspace",DB_VERSION=2,FRAME=1/30;
 const TRACKS=[{id:"V1",name:"ویدئو ۱",kind:"video"},{id:"V2",name:"ویدئو ۲",kind:"video"},{id:"OV",name:"تصویر / Overlay",kind:"image"},{id:"T1",name:"متن و زیرنویس",kind:"text"},{id:"A1",name:"صدای اصلی",kind:"audio"},{id:"A2",name:"موسیقی",kind:"audio"},{id:"SFX",name:"افکت صوتی",kind:"audio"}];
 const $=id=>document.getElementById(id);
 const state={project:{id:uid(),name:"پروژه تدوین جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()},assets:new Map(),selectedClip:null,selectedAsset:null,clipboardClip:null,playhead:0,playing:false,raf:0,pxPerSec:70,history:[],historyIndex:-1,activeTab:"media",markIn:null,markOut:null,db:null,audioCtx:null,master:null,audioDestination:null,exporting:false,exportRecorder:null,exportChunks:[],cancelExport:false,mediaNodes:new Map(),objectUrls:new Map(),waveformJobs:new Set()};
@@ -215,7 +215,7 @@ function fmt(t){t=Math.max(0,t||0);const h=Math.floor(t/3600),m=Math.floor(t%360
 function shortTime(t){return Math.floor(t/60).toString().padStart(2,"0")+":"+Math.floor(t%60).toString().padStart(2,"0")}
 function niceSize(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB"}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").classList.remove("show"),2600)}
-function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("assets"))d.createObjectStore("assets",{keyPath:"id"});if(!d.objectStoreNames.contains("projects"))d.createObjectStore("projects",{keyPath:"id"})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("assets"))d.createObjectStore("assets",{keyPath:"id"});if(!d.objectStoreNames.contains("projects"))d.createObjectStore("projects",{keyPath:"id"});if(!d.objectStoreNames.contains("snapshots"))d.createObjectStore("snapshots",{keyPath:"id"})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function dbReq(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function dbPut(store,val){const tx=state.db.transaction(store,"readwrite");tx.objectStore(store).put(val);return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 async function dbGet(store,key){return dbReq(state.db.transaction(store,"readonly").objectStore(store).get(key))}
@@ -227,7 +227,7 @@ function pushHistory(){const snap=JSON.stringify(state.project);if(state.history
 function restoreHistory(idx){if(idx<0||idx>=state.history.length)return;stopPlayback();state.historyIndex=idx;state.project=JSON.parse(state.history[idx]);disposeOrphanMediaNodes();$("projectName").value=state.project.name;renderAll();scheduleSave()}
 let saveTimer;
 function scheduleSave(){clearTimeout(saveTimer);$("saveState").textContent="در حال ذخیره…";saveTimer=setTimeout(saveProject,650)}
-async function saveProject(){try{if(!state.db)throw Error("ذخیره‌سازی هنوز آماده نیست");state.project.name=$("projectName").value.trim()||"پروژه بدون نام";state.project.updatedAt=Date.now();await dbPut("projects",state.project);$("saveState").textContent="ذخیره شد · "+new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})}catch(e){$("saveState").textContent="خطای ذخیره";toast("ذخیره پروژه انجام نشد؛ فضای مرورگر را بررسی کن.")}}
+async function saveProject(){try{if(!state.db)throw Error("ذخیره‌سازی هنوز آماده نیست");state.project.name=$("projectName").value.trim()||"پروژه بدون نام";state.project.updatedAt=Date.now();await dbPut("projects",state.project);$("saveState").textContent="ذخیره شد · "+new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});if(window.PLANStudioWorkflow)window.PLANStudioWorkflow.captureOnSave().catch(error=>console.warn("PLAN workflow snapshot:",error))}catch(e){$("saveState").textContent="خطای ذخیره";toast("ذخیره پروژه انجام نشد؛ فضای مرورگر را بررسی کن.")}}
 function createClip(asset,trackId,start){const dur=asset.type==="image"?4:Math.max(.2,asset.duration||3);return {id:uid(),assetId:asset.id,trackId,start:Math.max(0,start),sourceIn:0,sourceOut:dur,duration:dur,speed:1,volume:1,muted:false,opacity:100,fit:"cover",x:0,y:0,scale:1,brightness:100,contrast:100,saturation:100,fadeIn:0,fadeOut:0,transition:"none",transitionIn:"none",transitionDuration:.65,effect:"none",effectStrength:1,audioEffect:"none",frame:false,text:"",fontSize:66,color:"#ffffff",fontFamily:"Vazirmatn",align:"center",textBg:true,stroke:true,position:"center",keyframes:{},locked:false}}
 function trackFor(type){if(type==="audio")return "A1";if(type==="image")return "V1";return "V1"}
 function addClip(asset,trackId,start){if(!asset)return;const target=state.project.tracks.find(t=>t.id===trackId);if(target&&(asset.type==="audio"?target.kind!=="audio":target.kind!=="video"&&target.kind!=="image")){toast("این نوع رسانه را نمی‌توان روی این ترک قرار داد.");return}pushHistory();const same=state.project.clips.filter(c=>c.trackId===trackId);const pos=start==null?Math.max(0,...same.map(c=>c.start+c.duration)):start;const clip=createClip(asset,trackId||trackFor(asset.type),pos);state.project.clips.push(clip);state.selectedClip=clip.id;state.playhead=clip.start;renderAll();scheduleSave();toast("کلیپ به تایم‌لاین اضافه شد.")}
@@ -913,12 +913,13 @@ window.PLAN_MUSIC_LIBRARY=function(host){
 
 const proApi={
  state,$,uid,clone,toast,pushHistory,renderAll,renderTimeline,renderFrame,drawFrame,keyframeValue,
- scheduleSave,selected,assetDuration,mediaElement,setPlayhead,ensureAudio,dbPut,
+ scheduleSave,selected,assetDuration,mediaElement,setPlayhead,ensureAudio,dbPut,dbAll,setCanvasSize,
  disposeAllMediaNodes,addText,projectDuration,downloadBlob,assetUrl,stopPlayback,play
 };
 const renderMediaBeforePro=renderMedia;
 renderMedia=function(){
  if(state.activeTab==="pro"&&window.PLANStudioPro){window.PLANStudioPro.attach(proApi).renderTools($("mediaList"))}
+ else if(state.activeTab==="workflow"&&window.PLANStudioWorkflow){window.PLANStudioWorkflow.attach(proApi).renderTools($("mediaList"))}
  else renderMediaBeforePro();
 };
 const renderInspectorBeforePro=renderInspector;
@@ -927,6 +928,7 @@ renderInspector=function(){
  if(window.PLANStudioPro)window.PLANStudioPro.attach(proApi).renderInspector();
 };
 
+if(window.PLANStudioWorkflow)window.PLANStudioWorkflow.attach(proApi);
 init();
 })();
 </script>

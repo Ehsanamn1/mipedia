@@ -35,6 +35,8 @@ jobs:
         run: node --test scripts/test-studio-core.mjs
       - name: Test Pro editing engines
         run: node --test scripts/test-studio-pro.mjs
+      - name: Test production workflow tools
+        run: node --test scripts/test-studio-workflow.mjs
       - name: Test editor in Chromium
         run: |
           npx playwright install --with-deps chromium

@@ -52,7 +52,9 @@ PLAN هویت مستقل دارد و ادعای تأیید یا وابستگی �
 
 ذخیرهٔ محلی پروژه و رسانه‌ها بر عهدهٔ IndexedDB مرورگر است. پیش از پاک‌کردن داده‌های سایت، از پروژه .planproj خروجی بگیر. راهنمای کامل ابزارها و محدودیت‌ها: [راهنمای PLAN Studio Pro](docs/STUDIO-PRO.md).
 
-خط CI شامل Validate ایستا، ۸ تست واحد موتور پایه، ۱۰ تست Pro و سناریوی Chromium برای Import صوت/تصویر/ویدئو، Waveform، زیرنویس، حذف سکوت، Speed Ramp، Color/Mask/Chroma، رهگیری، Proxy، PNG Sequence و Export ویدئو است.
+**ابزارهای تولید و کنترل کیفیت:** مدیریت و رنگ‌بندی Markerها، Beat Grid بر اساس BPM، Preflight پیش از خروجی، Brief و چک‌لیست تولید، پروفایل‌های Reels/YouTube/Square/4:5، خطوط Safe Area فقط در Preview، قالب عنوان و Lower Third، استایل یکپارچه زیرنویس، نرمال‌سازی Peak صوت و Snapshot دستی/خودکار با نگهداری ۱۰ نسخه اخیر. نرمال‌سازی Peak جایگزین LUFS یا مسترینگ نیست و نسخه‌های پشتیبان نیز در همان مرورگر و IndexedDB ذخیره می‌شوند.
+
+خط CI شامل Validate ایستا، ۸ تست واحد موتور پایه، ۱۰ تست Pro، تست‌های ابزار تولید و سناریوی Chromium برای Import صوت/تصویر/ویدئو، Waveform، زیرنویس، حذف سکوت، Speed Ramp، Color/Mask/Chroma، رهگیری، Proxy، PNG Sequence و Export ویدئو است.
 
 
 ## نقشه راه محصول
