@@ -181,8 +181,7 @@
  let scratch=null;
  function renderProcessed(ctx,source,w,h,clip,drawBase){
   const grade=clip&&clip.grade,chroma=clip&&clip.chromaKey,mask=clip&&clip.mask;
-  const needs=grade&&Object.values(grade).some(v=>typeof v==="number"&&Math.abs(v-(["contrast","saturation","gamma"].includes("x")?1:0))>.0001)||
-   chroma&&chroma.enabled||mask&&mask.enabled&&mask.type!=="none";
+  const needs=grade&&(Math.abs(finite(grade.exposure))>.0001||Math.abs(finite(grade.temperature))>.0001||Math.abs(finite(grade.tint))>.0001||Math.abs(finite(grade.highlights))>.0001||Math.abs(finite(grade.shadows))>.0001||Math.abs(finite(grade.gamma,1)-1)>.0001||Math.abs(finite(grade.contrast,1)-1)>.0001||Math.abs(finite(grade.saturation,1)-1)>.0001)||chroma&&chroma.enabled||mask&&mask.enabled&&mask.type!=="none";
   if(!needs){drawBase(ctx);return}
   if(!scratch)scratch=document.createElement("canvas");
   if(scratch.width!==w||scratch.height!==h){scratch.width=w;scratch.height=h}
@@ -274,7 +273,7 @@
    if(!clip||!asset||asset.type!=="audio"){toast("برای تشخیص سکوت، یک کلیپ صوتی انتخاب کن.");return}
    try{
     toast("در حال تحلیل سکوت فایل صوتی…");
-    const buffer=await state.audioCtx.decodeAudioData(await asset.blob.arrayBuffer());
+    const audioContext=state.audioCtx||api.ensureAudio();const buffer=await audioContext.decodeAudioData(await asset.blob.arrayBuffer());
     const from=Math.floor(clip.sourceIn*buffer.sampleRate),to=Math.min(buffer.length,Math.floor(clip.sourceOut*buffer.sampleRate));
     const data=new Float32Array(Math.max(0,to-from)),channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
     for(let i=0;i<data.length;i++){let sum=0;for(const channel of channels)sum+=channel[from+i]||0;data[i]=sum/channels.length}
@@ -340,8 +339,8 @@
    if(!state.project.clips.length){toast("تایم‌لاین خالی است.");return}
    const fps=clamp(finite(state.project.fps,30),1,60),duration=api.projectDuration(),count=Math.ceil(duration*fps);
    if(count>1800&&!root.confirm("این خروجی "+faNumber(count)+" فریم دارد و ممکن است فضای زیادی اشغال کند. ادامه می‌دهی؟"))return;
-   const files=[],oldTime=state.playhead,wasPlaying=state.playing;
-   if(wasPlaying)api.stopPlayback();
+   const files=[],oldTime=state.playhead,wasPlaying=state.playing,wasExporting=state.exporting;
+   if(wasPlaying)api.stopPlayback();state.exporting=true;api.disposeAllMediaNodes();api.drawFrame();
    $("proOfflineProgress").textContent="در حال رندر فریم‌ها…";
    try{
     for(let i=0;i<count;i++){
@@ -357,7 +356,7 @@
     const zip=createZip(files);api.downloadBlob(zip,(state.project.name||"PLAN")+"_frames.zip");
     toast("Sequence آفلاین آماده شد · "+faNumber(count)+" فریم PNG");
    }catch(error){console.error(error);toast("رندر Sequence ناموفق بود: "+error.message)}
-   finally{api.setPlayhead(oldTime);if(wasPlaying)api.play()}
+   finally{state.exporting=wasExporting;api.disposeAllMediaNodes();api.renderAll();api.setPlayhead(oldTime);if(wasPlaying)api.play()}
   }
   function renderTools(host){
    const clip=api.selected(),asset=clip&&!clip.text&&state.assets.get(clip.assetId);
