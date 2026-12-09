@@ -517,8 +517,8 @@ function syncMedia(forceSeek){
   const audioElement=node.audioEl||el;
   if(el.playbackRate!==speedCurve){try{el.playbackRate=speedCurve;el.preservesPitch=true}catch(e){}}
   if(audioElement!==el&&audioElement.playbackRate!==speedCurve){try{audioElement.playbackRate=speedCurve;audioElement.preservesPitch=true}catch(e){}}
-  const current=Number(el.currentTime)||0;
-  if(forceSeek||Math.abs(current-sourceTime)>.28){
+  const current=Number(el.currentTime)||0,audioCurrent=Number(audioElement.currentTime)||0;
+  if(forceSeek||Math.abs(current-sourceTime)>.28||(audioElement!==el&&Math.abs(audioCurrent-sourceTime)>.28)){
    const seekTo=Math.max(0,Math.min(sourceTime,Math.max(0,(asset.duration||sourceTime)-.03)));
    try{el.currentTime=seekTo}catch(e){}
    if(audioElement!==el){try{audioElement.currentTime=seekTo}catch(e){}}
