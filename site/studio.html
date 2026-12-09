@@ -902,6 +902,12 @@ async function addSfxToTimeline(spec){
  try{const blob=await renderSfxPreset(spec);await addGeneratedAudio(blob,spec.name+" · PLAN SFX",spec.duration,"SFX",.82,.015,.15)}
  catch(e){console.error(e);toast("ساخت افکت صوتی ناموفق بود.")}
 }
+async function addSfxPresetById(id){
+ const spec=SFX_PRESETS.find(item=>item.id===id);
+ if(!spec)throw Error("افکت صوتی پیدا نشد: "+id);
+ const blob=await renderSfxPreset(spec);
+ return addGeneratedAudio(blob,spec.name+" · PLAN SFX",spec.duration,"SFX",.82,.015,.15);
+}
 window.PLAN_MUSIC_LIBRARY=function(host){
  MUSIC_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addMusicToTimeline(p),p.bpm+" BPM · 45s","＋ افزودن"));
  const fxTitle=document.createElement("div");fxTitle.className="library-group-title";fxTitle.textContent="افکت‌های صوتی";host.append(fxTitle);
@@ -914,7 +920,7 @@ window.PLAN_MUSIC_LIBRARY=function(host){
 const proApi={
  state,$,uid,clone,toast,pushHistory,renderAll,renderTimeline,renderInspector,renderFrame,drawFrame,keyframeValue,
  scheduleSave,selected,assetDuration,mediaElement,setPlayhead,ensureAudio,dbPut,dbAll,setCanvasSize,
- disposeAllMediaNodes,addText,projectDuration,downloadBlob,assetUrl,stopPlayback,play
+ disposeAllMediaNodes,addText,addSfxPreset:addSfxPresetById,projectDuration,downloadBlob,assetUrl,stopPlayback,play
 };
 const renderMediaBeforePro=renderMedia;
 renderMedia=function(){
