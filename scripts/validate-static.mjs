@@ -48,6 +48,14 @@ assert.ok(studio.includes("MediaRecorder"));
 assert.ok(studio.includes("splitSelected"));
 assert.ok(studio.includes("makeReelTemplate"));
 assert.ok(studio.includes("function extractWaveform("),"Audio assets must support waveform generation");
+assert.ok(studio.includes("function rippleDeleteSelected("),"Ripple Delete must be a working command");
+assert.ok(studio.includes("studioCore.rippleShiftClips"),"Ripple Delete must use tested timeline logic");
+assert.ok(studio.includes("function copySelectedClip(")&&studio.includes("function pasteClip("),"Clip copy/paste actions must be present");
+assert.ok(studio.includes("configureTransitionOverlap(")&&studio.includes("studioCore.planTransitionOverlap("),"Visual transitions must calculate safe source overlap");
+assert.ok(studio.includes('tr.disabled=isAudio;dur.disabled=isAudio'),"Visual transitions must not be offered for audio clips");
+assert.ok(studio.includes('if(mod&&key==="s")'),"Ctrl+S must save and not trigger Split");
+assert.ok(studio.includes("minFrame=1/Math.max(1,Number(state.project.fps)||30)"),"Split must support frame-level precision");
+
 assert.ok(studio.includes('src="./assets/plan-studio-core.js"'),"Studio must load the tested core module");
 const studioCore=readFileSync("site/assets/plan-studio-core.js","utf8");
 new Script(studioCore,{filename:"site/assets/plan-studio-core.js"});
