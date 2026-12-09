@@ -175,6 +175,7 @@ try{
   return {loaded:true,encodable:codecs};
  });
  assert.equal(mp4Capability.loaded,true,"Mediabunny bundle must load in the browser");
+ let offlineMp4Result="AVC unavailable; PNG Sequence fallback verified";
  if(mp4Capability.encodable.includes("avc")){
   await page.waitForFunction(()=>document.querySelector("#proOfflineMp4")&&!document.querySelector("#proOfflineMp4").disabled,{timeout:10000});
   const mp4DownloadPromise=page.waitForEvent("download",{timeout:120000});
@@ -183,9 +184,11 @@ try{
   const mp4Bytes=await readFile(await mp4Download.path());
   assert.ok(mp4Bytes.length>4000,"offline MP4 file must not be empty");
   assert.equal(mp4Bytes.toString("ascii",4,8),"ftyp","offline output must be an ISO BMFF/MP4 file");
+  offlineMp4Result="Offline AVC/H.264 MP4 encoded and verified ("+mp4Bytes.length+" bytes)";
  }else{
   await page.waitForFunction(()=>document.querySelector("#proOfflineMp4")?.disabled===true,{timeout:10000});
   assert.ok((await page.locator("#proOfflineMp4Progress").textContent()).includes("AVC"),"unsupported H.264 must be explained and leave PNG Sequence fallback available");
+  offlineMp4Result="AVC unsupported in this Chromium build; button disabled and PNG fallback verified";
  }
 
  // Saving the edited project must still succeed after Pro tools are used.
@@ -226,7 +229,7 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#progress")?.classList.contains("open"),{timeout:10000});
  assert.deepEqual(pageErrors,[],"browser runtime must not throw uncaught page errors");
  assert.deepEqual(browserErrors,[],"browser console must not contain media/export errors");
- console.log("PLAN Studio Chromium E2E passed: audio import/waveform, SVG Canvas preview, WebM video decode, clip clipboard/ripple, SRT import/export, silence analysis/removal, speed ramp, grading, mask/chroma, patch tracking, proxy generation/use, PNG sequence ZIP, save and real video export ("+exported.length+" bytes).");
+ console.log("PLAN Studio Chromium E2E passed: audio import/waveform, SVG Canvas preview, WebM video decode, clip clipboard/ripple, SRT import/export, silence analysis/removal, speed ramp, grading, mask/chroma, patch tracking, proxy generation/use, PNG sequence ZIP, "+offlineMp4Result+", save and real video export ("+exported.length+" bytes).");
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
