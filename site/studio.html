@@ -207,7 +207,7 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 const DB_NAME="plan-studio-workspace",DB_VERSION=1,FRAME=1/30;
 const TRACKS=[{id:"V1",name:"ویدئو ۱",kind:"video"},{id:"V2",name:"ویدئو ۲",kind:"video"},{id:"OV",name:"تصویر / Overlay",kind:"image"},{id:"T1",name:"متن و زیرنویس",kind:"text"},{id:"A1",name:"صدای اصلی",kind:"audio"},{id:"A2",name:"موسیقی",kind:"audio"},{id:"SFX",name:"افکت صوتی",kind:"audio"}];
 const $=id=>document.getElementById(id);
-const state={project:{id:uid(),name:"پروژه تدوین جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()},assets:new Map(),selectedClip:null,selectedAsset:null,playhead:0,playing:false,raf:0,pxPerSec:70,history:[],historyIndex:-1,activeTab:"media",markIn:null,markOut:null,db:null,audioCtx:null,master:null,audioDestination:null,exporting:false,exportRecorder:null,exportChunks:[],cancelExport:false,mediaNodes:new Map(),objectUrls:new Map()};
+const state={project:{id:uid(),name:"پروژه تدوین جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()},assets:new Map(),selectedClip:null,selectedAsset:null,playhead:0,playing:false,raf:0,pxPerSec:70,history:[],historyIndex:-1,activeTab:"media",markIn:null,markOut:null,db:null,audioCtx:null,master:null,audioDestination:null,exporting:false,exportRecorder:null,exportChunks:[],cancelExport:false,mediaNodes:new Map(),objectUrls:new Map(),waveformJobs:new Set()};
 function uid(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():"p-"+Date.now()+"-"+Math.random().toString(16).slice(2)}
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function fa(n){return new Intl.NumberFormat("fa-IR").format(n)}
@@ -234,7 +234,7 @@ function addClip(asset,trackId,start){if(!asset)return;const target=state.projec
 
 async function extractWaveform(asset){
  if(!asset||asset.type!=="audio"||(asset.waveform&&asset.waveform.length))return;
- if(Number(asset.size)>120*1024*1024){asset.waveformStatus="too-large";return}
+ const decodedBytes=Number(asset.duration)>0?Number(asset.duration)*48000*2*4:0;if(Number(asset.size)>120*1024*1024||decodedBytes>256*1024*1024){asset.waveformStatus="too-large";return}
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)throw Error("Web Audio unavailable");
  const ctx=state.audioCtx||new AC(),owned=ctx!==state.audioCtx;
@@ -271,8 +271,10 @@ function drawAudioWaveform(canvas,clip,asset,width,height){
 }
 
 function scheduleWaveform(asset){
- if(!asset||asset.type!=="audio"||asset.waveform&&asset.waveform.length||asset.waveformStatus==="processing"||asset.waveformStatus==="too-large")return;
- asset.waveformStatus="processing";
+ if(!asset||asset.type!=="audio"||asset.waveform&&asset.waveform.length||asset.waveformStatus==="too-large")return;
+ if(!state.waveformJobs)state.waveformJobs=new Set();
+ if(state.waveformJobs.has(asset.id))return;
+ state.waveformJobs.add(asset.id);asset.waveformStatus="processing";
  extractWaveform(asset).then(async()=>{
   await dbPut("assets",asset);
   if(state.project.clips.some(clip=>clip.assetId===asset.id))renderTimeline();
@@ -280,7 +282,7 @@ function scheduleWaveform(asset){
   asset.waveformStatus="unavailable";
   console.warn("PLAN waveform unavailable",asset.name,error);
   try{await dbPut("assets",asset)}catch(e){}
- });
+ }).finally(()=>state.waveformJobs.delete(asset.id));
 }
 async function importFiles(files){
  let count=0,failed=0;
