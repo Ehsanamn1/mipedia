@@ -200,6 +200,7 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 <div class="progress-wrap" id="progress"><div class="progress-card"><strong id="progressTitle">در حال خروجی گرفتن…</strong><div class="progress-track"><i id="progressBar"></i></div><div class="progress-caption" id="progressText">در حال آماده‌سازی</div><button class="btn" id="cancelExport" style="margin-top:12px">لغو خروجی</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="hidden-media" id="mediaBin"></div>
+<script src="./assets/plan-studio-core.js"></script>
 <script>
 (function(){
 "use strict";
@@ -346,45 +347,18 @@ if(asset&&asset.type==="audio"){anim.querySelector("#kfProperty").innerHTML='<op
 anim.querySelector("#kfAdd").onclick=insertKeyframe;anim.querySelector("#kfRemove").onclick=removeKeyframe;anim.querySelector("#kfPrev").onclick=()=>seekKeyframe(-1);anim.querySelector("#kfNext").onclick=()=>seekKeyframe(1);anim.querySelector("#kfProperty").onchange=updateKeyframeInspector;updateKeyframeInspector();
 }
 
-function normalizeKeyframes(input,duration){
- const result={},allowed=["opacity","scale","x","y","volume"];
- for(const prop of allowed){
-  const frames=Array.isArray(input&&input[prop])?input[prop]:[];
-  const valid=frames.map(frame=>({time:Number(frame&&frame.time),value:Number(frame&&frame.value)})).filter(frame=>Number.isFinite(frame.time)&&Number.isFinite(frame.value)&&frame.time>=0&&frame.time<=Math.max(.05,duration)+.001).sort((a,b)=>a.time-b.time);
-  if(valid.length)result[prop]=valid;
- }
- return result;
-}
-function keyframeValue(clip,prop,localTime,baseValue){
- const frames=clip&&clip.keyframes&&Array.isArray(clip.keyframes[prop])?clip.keyframes[prop]:[];
- if(!frames.length)return Number(baseValue)||0;
- const ordered=frames.slice().sort((a,b)=>a.time-b.time),time=Math.max(0,Number(localTime)||0);
- if(time<ordered[0].time)return Number(baseValue)||0;
- if(time>=ordered[ordered.length-1].time)return Number(ordered[ordered.length-1].value)||0;
- for(let i=0;i<ordered.length-1;i++){
-  const a=ordered[i],b=ordered[i+1];
-  if(time>=a.time&&time<=b.time){
-   const span=Math.max(.0001,b.time-a.time),raw=Math.max(0,Math.min(1,(time-a.time)/span)),eased=raw*raw*(3-2*raw);
-   return Number(a.value)+(Number(b.value)-Number(a.value))*eased;
-  }
- }
- return Number(baseValue)||0;
-}
-function animatedClip(clip,t){
- const local=Math.max(0,Math.min(Number(clip.duration)||0,(Number(t)||0)-(Number(clip.start)||0))),copy={...clip};
- ["opacity","scale","x","y","volume"].forEach(prop=>{if(clip.keyframes&&clip.keyframes[prop]&&clip.keyframes[prop].length)copy[prop]=keyframeValue(clip,prop,local,clip[prop]==null?(prop==="opacity"?100:prop==="scale"?1:prop==="volume"?1:0):clip[prop])});
- return copy;
-}
-function splitClipKeyframes(source,left,right,splitTime){
- const input=source.keyframes||{},props=["opacity","scale","x","y","volume"];
- left.keyframes={};right.keyframes={};
- for(const prop of props){
-  const frames=Array.isArray(input[prop])?input[prop]:[];if(!frames.length)continue;
-  const value=keyframeValue(source,prop,splitTime,source[prop]==null?(prop==="opacity"?100:prop==="scale"?1:prop==="volume"?1:0):source[prop]);
-  left.keyframes[prop]=frames.filter(frame=>Number(frame.time)<splitTime).map(frame=>({time:Number(frame.time),value:Number(frame.value)}));
-  left.keyframes[prop].push({time:splitTime,value});
-  right.keyframes[prop]=[{time:0,value},...frames.filter(frame=>Number(frame.time)>splitTime).map(frame=>({time:Number(frame.time)-splitTime,value:Number(frame.value)}))];
- }
+const studioCore=window.PLANStudioCore;
+if(!studioCore)throw new Error("PLAN Studio core module failed to load");
+function normalizeKeyframes(input,duration){return studioCore.normalizeKeyframes(input,duration)}
+function keyframeValue(clip,prop,localTime,baseValue){return studioCore.keyframeValue(clip,prop,localTime,baseValue)}
+function animatedClip(clip,t){return studioCore.animatedClip(clip,t)}
+function splitClipKeyframes(source,left,right,splitTime){return studioCore.splitClipKeyframes(source,left,right,splitTime)}
+function timelineSnapTime(time,clipId,duration,mode){
+ const points=[0,state.playhead];
+ state.project.clips.forEach(clip=>{if(clip.id!==clipId){points.push(clip.start,clip.start+clip.duration)}});
+ const candidates=points.slice();
+ if(mode==="move"&&duration>0)points.forEach(point=>candidates.push(point-duration));
+ return studioCore.snapTime(time,candidates,Math.max(.025,8/Math.max(1,state.pxPerSec)));
 }
 function updateKeyframeInspector(){
  const clip=selected(),select=$("kfProperty"),input=$("kfValue");if(!clip||!select||!input)return;
