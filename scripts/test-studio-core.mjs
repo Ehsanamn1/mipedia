@@ -98,3 +98,13 @@ test("ripple delete shifts later clips across tracks and removes marks inside th
  const markers=core.rippleShiftMarkers([{time:2,label:"A"},{time:5,label:"inside"},{time:9,label:"B"}],4,3);
  assert.deepEqual(markers,[{time:2,label:"A"},{time:6,label:"B"}]);
 });
+
+test("plans real transitions only when adjacent media has safe overlap handles",()=>{
+ assert.deepEqual(core.planTransitionOverlap({previousStart:0,previousDuration:4,incomingStart:4,requested:.65,mediaType:"image"}),{existing:0,added:.65,overlap:.65,gap:0});
+ const video=core.planTransitionOverlap({previousStart:0,previousDuration:4,incomingStart:4,requested:.65,mediaType:"video",mediaDuration:10,sourceOut:9.25,speed:1.5});
+ assert.equal(video.added,.5);
+ assert.equal(video.overlap,.5);
+ assert.equal(core.planTransitionOverlap({previousStart:0,previousDuration:4,incomingStart:4,requested:.65,mediaType:"video",mediaDuration:4,sourceOut:4,speed:1}).overlap,0);
+ assert.equal(core.planTransitionOverlap({previousStart:0,previousDuration:5,incomingStart:4,requested:.5,mediaType:"video",mediaDuration:10,sourceOut:10,speed:1}).overlap,1);
+ assert.equal(core.planTransitionOverlap({previousStart:0,previousDuration:3,incomingStart:4,requested:.5,mediaType:"image"}).overlap,0);
+});
