@@ -491,7 +491,7 @@
    q("proDucking").onchange=()=>{api.pushHistory();clip.autoDuck=q("proDucking").checked;api.scheduleSave()};
    if(isAudio&&q("proCompression"))q("proCompression").onchange=()=>{api.pushHistory();clip.compression=q("proCompression").checked;api.scheduleSave()};
    q("proPickTrack").onclick=()=>{trackPick=true;trackTarget=null;q("proTrackStatus").textContent="اکنون روی سوژه در Preview کلیک کن.";toast("روی نقطهٔ موردنظر در Preview کلیک کن.")};
-   q("proRunTrack").onclick=async()=>{if(!trackTarget){toast("ابتدا نقطهٔ رهگیری را روی Preview انتخاب کن.");return}try{q("proTrackStatus").textContent="در حال رهگیری فریم‌ها…";await trackClip(clip,trackTarget,q("proTrackStatus"));q("proTrackStatus").textContent="رهگیری تمام شد؛ Keyframeهای X/Y ساخته شدند.";api.renderInspector();api.renderTimeline();api.drawFrame();api.scheduleSave()}catch(error){console.error(error);q("proTrackStatus").textContent="رهگیری ناموفق: "+error.message}};
+   q("proRunTrack").onclick=async()=>{if(!trackTarget){toast("ابتدا نقطهٔ رهگیری را روی Preview انتخاب کن.");return}try{q("proTrackStatus").textContent="در حال رهگیری فریم‌ها…";await trackClip(clip,trackTarget,q("proTrackStatus"));q("proTrackStatus").textContent="رهگیری تمام شد؛ Keyframeهای X/Y ساخته شدند.";api.renderTimeline();api.drawFrame();api.scheduleSave()}catch(error){console.error(error);q("proTrackStatus").textContent="رهگیری ناموفق: "+error.message}};
    const proxyButton=q("proProxySelected");if(proxyButton)proxyButton.onclick=()=>createProxy(api.state.assets.get(clip.assetId));
    draw();
   }
