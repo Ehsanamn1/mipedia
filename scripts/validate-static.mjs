@@ -49,4 +49,25 @@ assert.ok(studio.includes("splitSelected"));
 assert.ok(studio.includes("makeReelTemplate"));
 assert.ok(studio.includes("freezeFrame"));
 assert.ok(studio.includes("indexedDB.open"));
-console.log("PLAN validation passed: Persian RTL pages, inline JavaScript, Worker syntax, D1 schema, and cloud upload/share routes.");
+assert.ok(studio.includes("function renderFrame(){drawFrame()}"),"Studio must provide the renderFrame alias used by inspector and toolbar controls");
+assert.ok(studio.includes("el.playbackRate=c.speed"),"Clip speed must reach the media element");
+assert.ok(studio.includes("function normalizeLoadedProject()"),"Saved projects must be normalized before rendering");
+assert.ok(studio.includes('raw>1?raw/100:raw'),"Opacity values must be normalized to Canvas alpha");
+assert.ok(studio.includes('setPlayhead(Math.max(0,(e.clientX-r.left+$("timelineScroll").scrollLeft)/px))'),"Timeline ruler scrubbing must sync media");
+assert.ok(studio.includes("PLAN_MUSIC_LIBRARY"),"Music library hook must exist");
+assert.ok(studio.includes("TRANSITION_PRESETS"),"Transition presets must exist");
+assert.ok(studio.includes("EFFECT_PRESETS"),"Visual effect presets must exist");
+assert.ok(studio.includes("decorateStudioControls"),"Editor controls must use the icon system");
+assert.ok(studio.includes("data-plan-theme"),"Studio must support shared theme tokens");
+assert.ok(!studio.includes("row.parentElement.scrollLeft"),"Timeline drop must use the actual scroll container");
+const themeCss=readFileSync("site/assets/plan-theme.css","utf8");
+const themeJs=readFileSync("site/assets/plan-theme.js","utf8");
+assert.ok(themeCss.includes('html[data-plan-theme="light"]'));
+assert.ok(themeCss.includes('html[data-plan-theme="dark"]'));
+new Script(themeJs,{filename:"site/assets/plan-theme.js"});
+for(const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html"]){
+  const source=readFileSync(page,"utf8");
+  assert.ok(source.includes("./assets/plan-theme.css"),page+" must load shared theme CSS");
+  assert.ok(source.includes("./assets/plan-theme.js"),page+" must load shared theme JS");
+}
+console.log("PLAN validation passed: Persian RTL pages, editor scripts, media editing hooks, shared light/dark themes, Worker syntax, D1 schema, and cloud upload/share routes.");
