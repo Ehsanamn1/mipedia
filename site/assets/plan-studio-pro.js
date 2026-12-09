@@ -316,6 +316,7 @@
    silenceResult=null;api.renderAll();api.scheduleSave();toast(faNumber(parts.length)+" بخش صوتی نگه داشته شد و سکوت‌ها حذف شدند.");
   }
   async function createProxy(asset){
+   const setProxyProgress=value=>{const el=$("proProxyProgress");if(el)el.textContent=value};
    if(proxyBusy){toast("یک ساخت Proxy در حال اجراست.");return}
    if(!asset||asset.type!=="video"){toast("Proxy فقط برای ویدئو ساخته می‌شود.");return}
    if(!globalThis.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast("این مرورگر از ساخت Proxy پشتیبانی نمی‌کند.");return}
@@ -332,14 +333,14 @@
     await new Promise((resolve,reject)=>{
      const frame=()=>{
       if(video.ended||video.currentTime>=video.duration-.04){recorder.stop();resolve();return}
-      ctx.drawImage(video,0,0,canvas.width,canvas.height);$("proProxyProgress").textContent=faNumber(Math.round(video.currentTime/video.duration*100))+"٪";requestAnimationFrame(frame);
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);setProxyProgress(faNumber(Math.round(video.currentTime/video.duration*100))+"٪");requestAnimationFrame(frame);
      };
      video.addEventListener("error",()=>{try{recorder.stop()}catch(e){}reject(video.error||Error("Proxy video error"))},{once:true});requestAnimationFrame(frame);
     });
     await stopped;stream.getTracks().forEach(t=>t.stop());video.pause();
     const blob=new Blob(chunks,{type:mime});if(blob.size<1000)throw Error("Proxy output is empty");
     asset.proxyBlob=blob;asset.proxyMime=mime;asset.proxySize=blob.size;asset.proxyCreatedAt=Date.now();await api.dbPut("assets",asset);
-    $("proProxyProgress").textContent="Proxy آماده · "+(blob.size/1048576).toFixed(1)+" MB";toast("Proxy محلی ساخته شد؛ فایل اصلی حفظ شده است.");
+    setProxyProgress("Proxy آماده · "+(blob.size/1048576).toFixed(1)+" MB");toast("Proxy محلی ساخته شد؛ فایل اصلی حفظ شده است.");
    }catch(error){console.error(error);toast("ساخت Proxy ناموفق بود: "+error.message)}
    finally{proxyBusy=false;video.pause();video.removeAttribute("src");video.load()}
   }
@@ -412,6 +413,8 @@
     '<div class="field"><label>Gamma</label><input id="proGamma" type="range" min=".5" max="1.8" step=".02"></div>'+
     '<div class="section-title">Mask و Chroma Key</div>'+
     '<div class="field"><label>نوع ماسک</label><select id="proMask"><option value="none">بدون ماسک</option><option value="ellipse">Ellipse</option><option value="rectangle">Rectangle</option><option value="linear">Linear</option></select></div>'+
+    '<div class="field-row"><div class="field"><label>مرکز X</label><input id="proMaskX" type="range" min="0" max="100" value="50"></div><div class="field"><label>مرکز Y</label><input id="proMaskY" type="range" min="0" max="100" value="50"></div></div>'+
+    '<div class="field-row"><div class="field"><label>عرض</label><input id="proMaskWidth" type="range" min="5" max="100" value="78"></div><div class="field"><label>ارتفاع</label><input id="proMaskHeight" type="range" min="5" max="100" value="78"></div></div>'+
     '<div class="field"><label>Feather</label><input id="proMaskFeather" type="range" min="0" max="120" value="0"></div><label class="field-check"><input type="checkbox" id="proMaskInvert"> معکوس‌کردن ماسک</label>'+
     '<label class="field-check"><input type="checkbox" id="proChromaEnabled"> فعال‌سازی Chroma Key</label><div class="field-row"><div class="field"><label>رنگ کلید</label><input id="proChromaColor" type="color" value="#00ff00"></div><div class="field"><label>Spill</label><input id="proChromaSpill" type="range" min="0" max="1" step=".05" value=".3"></div></div><div class="field"><label>Tolerance</label><input id="proChromaTolerance" type="range" min="0" max="180" value="45"></div><div class="field"><label>Softness</label><input id="proChromaSoftness" type="range" min="1" max="120" value="35"></div>'+
     '<div class="section-title">Motion Tracking</div><button class="btn" id="proPickTrack">۱. انتخاب نقطه روی Preview</button><button class="btn primary" id="proRunTrack" '+(api.state.assets.get(clip.assetId)?.type==="video"?"":"disabled")+'>۲. رهگیری Patch و ساخت Keyframe</button><p class="muted" id="proTrackStatus">نقطه‌ای با بافت مشخص انتخاب کن؛ این رهگیری تطبیق Patch است، نه تشخیص معنایی انسان/شیء.</p>'+
@@ -444,8 +447,9 @@
     el.onpointerdown=()=>api.pushHistory();el.oninput=update;update();
    });
    const mask=clip.mask||(clip.mask={enabled:false,type:"none",x:.5,y:.5,width:.78,height:.78,feather:0,invert:false});
-   q("proMask").value=mask.type||"none";q("proMaskFeather").value=mask.feather||0;q("proMaskInvert").checked=!!mask.invert;
+   q("proMask").value=mask.type||"none";q("proMaskX").value=Math.round(finite(mask.x,.5)*100);q("proMaskY").value=Math.round(finite(mask.y,.5)*100);q("proMaskWidth").value=Math.round(finite(mask.width,.78)*100);q("proMaskHeight").value=Math.round(finite(mask.height,.78)*100);q("proMaskFeather").value=mask.feather||0;q("proMaskInvert").checked=!!mask.invert;
    q("proMask").onchange=()=>{api.pushHistory();mask.type=q("proMask").value;mask.enabled=mask.type!=="none";api.drawFrame();api.scheduleSave()};
+   ["X","Y","Width","Height"].forEach(name=>{const el=q("proMask"+name);el.onpointerdown=()=>api.pushHistory();el.oninput=()=>{mask[name.toLowerCase()]=Number(el.value)/100;mask.enabled=mask.type!=="none";api.drawFrame();api.scheduleSave()}});
    q("proMaskFeather").onpointerdown=()=>api.pushHistory();q("proMaskFeather").oninput=()=>{mask.feather=Number(q("proMaskFeather").value);mask.enabled=mask.type!=="none";api.drawFrame();api.scheduleSave()};
    q("proMaskInvert").onchange=()=>{api.pushHistory();mask.invert=q("proMaskInvert").checked;api.drawFrame();api.scheduleSave()};
    const chroma=clip.chromaKey||(clip.chromaKey={enabled:false,color:"#00ff00",tolerance:45,softness:35,despill:.3});
