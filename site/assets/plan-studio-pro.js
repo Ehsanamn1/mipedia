@@ -344,6 +344,119 @@
    }catch(error){console.error(error);toast("ساخت Proxy ناموفق بود: "+error.message)}
    finally{proxyBusy=false;video.pause();video.removeAttribute("src");video.load()}
   }
+  async function refreshOfflineMp4Availability(button,status){
+   const media=globalThis.PLANMediabunny;
+   if(!media){button.disabled=true;status.textContent="موتور MP4 در این نسخه بارگذاری نشده؛ PNG Sequence در دسترس است.";return}
+   if(!media.getEncodableVideoCodecs||!media.Quality){button.disabled=true;status.textContent="نسخهٔ موتور MP4 کامل نیست.";return}
+   try{
+    const w=$("preview").width,h=$("preview").height,fps=clamp(finite(state.project.fps,30),1,60);
+    const encodable=await media.getEncodableVideoCodecs(["avc"],{width:w,height:h,frameRate:fps,quality:new media.Quality({bitrate:Math.min(16e6,Math.max(3e6,w*h*4))})});
+    button.disabled=!encodable.includes("avc");
+    status.textContent=button.disabled?"Encoder سخت‌افزاری/نرم‌افزاری AVC در این مرورگر در دسترس نیست؛ از PNG Sequence یا خروجی سازگار مرورگر استفاده کن.":"Encoder AVC/H.264 آماده است؛ خروجی MP4 آفلاین فعال شد.";
+   }catch(error){button.disabled=true;status.textContent="بررسی H.264 ناموفق بود: "+error.message}
+  }
+  async function renderTimelineAudioBuffer(duration,sampleRate){
+   const clips=state.project.clips.filter(c=>!c.text&&!c.muted&&c.duration>0&&c.start<duration);
+   if(!clips.length||!globalThis.OfflineAudioContext)return null;
+   const frameCount=Math.max(1,Math.ceil(duration*sampleRate)),offline=new OfflineAudioContext(2,frameCount,sampleRate),cache=new Map();
+   const voiceClips=clips.filter(c=>c.voice);
+   let connected=0;
+   for(const clip of clips){
+    const asset=state.assets.get(clip.assetId);if(!asset||!["audio","video"].includes(asset.type))continue;
+    let buffer=cache.get(asset.id);
+    if(!buffer){
+     try{buffer=await offline.decodeAudioData(await asset.blob.arrayBuffer());cache.set(asset.id,buffer)}
+     catch(error){console.info("PLAN offline MP4: no audio track in",asset.name);continue}
+    }
+    const start=clamp(finite(clip.start),0,duration),end=clamp(finite(clip.start)+finite(clip.duration),0,duration),clipDuration=end-start;
+    if(clipDuration<=.005||finite(clip.sourceIn)>=buffer.duration)continue;
+    const source=offline.createBufferSource();source.buffer=buffer;
+    const count=128,speeds=new Float32Array(count),volumes=new Float32Array(count);
+    for(let i=0;i<count;i++){
+     const local=clipDuration*i/(count-1),timelineTime=start+local;
+     speeds[i]=clamp(speedAt(clip.speedCurve,local,clip.speed,clip.duration),.25,4);
+     let volume=clip.muted?0:(api.keyframeValue?api.keyframeValue(clip,"volume",local,clip.volume):finite(clip.volume,1));
+     if(clip.fadeIn>0)volume*=Math.min(1,local/clip.fadeIn);
+     if(clip.fadeOut>0)volume*=Math.min(1,(clip.duration-local)/clip.fadeOut);
+     if(clip.noiseGate>0){
+      const offset=clip.sourceIn+integrateSpeed(clip.speedCurve,local,clip.speed,clip.duration);
+      const ix=Math.max(0,Math.min(buffer.length-1,Math.floor(offset*buffer.sampleRate)));
+      let energy=0,samples=0;
+      for(let j=0;j<Math.round(buffer.sampleRate*.02)&&ix+j<buffer.length;j+=4){
+       let value=0;for(let ch=0;ch<buffer.numberOfChannels;ch++)value+=buffer.getChannelData(ch)[ix+j]||0;
+       value/=buffer.numberOfChannels;energy+=value*value;samples++;
+      }
+      const rms=Math.sqrt(energy/Math.max(1,samples));if(rms<clip.noiseGate)volume*=.16;
+     }
+     if(clip.autoDuck&&voiceClips.some(voice=>voice.id!==clip.id&&timelineTime>=voice.start&&timelineTime<voice.start+voice.duration))volume*=.24;
+     volumes[i]=Math.max(0,Math.min(2,volume));
+    }
+    if(speeds.length>1)source.playbackRate.setValueCurveAtTime(speeds,start,clipDuration);
+    const filter=offline.createBiquadFilter(),fx=clip.audioEffect||"none";
+    filter.type=fx==="radio"?"bandpass":fx==="clarity"?"highpass":fx==="warm"||fx==="bass"?"lowshelf":"peaking";
+    filter.frequency.value=fx==="radio"?1500:fx==="clarity"?95:fx==="bass"?120:fx==="warm"?180:1200;
+    filter.Q.value=fx==="radio"?1.1:.7;filter.gain.value=fx==="warm"?3:fx==="bass"?5:fx==="clarity"?1:0;
+    const compressor=offline.createDynamicsCompressor();compressor.ratio.value=clip.compression?5:1;compressor.threshold.value=clip.compression?-26:-6;
+    const gain=offline.createGain();gain.gain.setValueCurveAtTime(volumes,start,clipDuration);
+    source.connect(filter);filter.connect(compressor);compressor.connect(gain);gain.connect(offline.destination);
+    source.start(start,Math.max(0,clip.sourceIn));source.stop(end);connected++;
+   }
+   if(!connected)return null;
+   return offline.startRendering();
+  }
+  async function renderOfflineMp4(){
+   const media=globalThis.PLANMediabunny;
+   if(!media){toast("موتور Mediabunny بارگذاری نشده است؛ PNG Sequence در دسترس است.");return}
+   if(!state.project.clips.length){toast("تایم‌لاین خالی است.");return}
+   const {Output,Mp4OutputFormat,BufferTarget,CanvasSource,AudioBufferSource,Quality,getEncodableVideoCodecs,getEncodableAudioCodecs}=media;
+   const fps=clamp(finite(state.project.fps,30),1,60),duration=api.projectDuration(),count=Math.ceil(duration*fps),canvas=$("preview"),width=canvas.width,height=canvas.height;
+   if(count>2400&&!globalThis.confirm("این خروجی "+faNumber(count)+" فریم دارد؛ رندر آفلاین ممکن است زمان‌بر باشد. ادامه می‌دهی؟"))return;
+   const previousTime=state.playhead,wasPlaying=state.playing,wasExporting=state.exporting,oldProgress=$("proOfflineMp4Progress");
+   let output=null,videoSource=null,audioSource=null,finalized=false;
+   state.exporting=true;if(wasPlaying)api.stopPlayback();api.disposeAllMediaNodes();api.drawFrame();
+   const setProgress=text=>{const el=$("proOfflineMp4Progress");if(el)el.textContent=text};
+   try{
+    const quality=new Quality({bitrate:Math.min(24e6,Math.max(3e6,width*height*4)),bitrateMode:"variable"});
+    const encodable=await getEncodableVideoCodecs(["avc"],{width,height,frameRate:fps,quality});
+    if(!encodable.includes("avc"))throw Error("این دستگاه Encoder سازگار با AVC/H.264 ندارد.");
+    const format=new Mp4OutputFormat(),target=new BufferTarget();
+    output=new Output({format,target});
+    videoSource=new CanvasSource(canvas,{codec:"avc",quality,latencyMode:"quality",keyFrameInterval:2});
+    output.addVideoTrack(videoSource,{frameRate:fps});
+    let audioBuffer=null;
+    try{audioBuffer=await renderTimelineAudioBuffer(duration,48000)}catch(audioError){console.warn("PLAN offline audio mix",audioError);setProgress("هشدار: میکس صوتی آماده نشد؛ ویدئو بدون صدا رندر می‌شود.")}
+    if(audioBuffer){
+     try{
+      const audioCodecs=await getEncodableAudioCodecs(["aac"],{numberOfChannels:2,sampleRate:48000,quality:new Quality({bitrate:160000})});
+      if(audioCodecs.includes("aac")){
+       audioSource=new AudioBufferSource({codec:"aac",quality:new Quality({bitrate:160000})});
+       output.addAudioTrack(audioSource);
+      }else setProgress("AAC در این دستگاه موجود نیست؛ خروجی MP4 تصویرمحور خواهد بود.");
+     }catch(audioError){console.warn("PLAN offline AAC unavailable",audioError)}
+    }
+    await output.start();
+    if(audioSource){await audioSource.add(audioBuffer);audioSource.close()}
+    for(let i=0;i<count;i++){
+     const timestamp=i/fps;api.setPlayhead(timestamp);
+     const pending=[...state.mediaNodes.values()].map(node=>node.el).filter(el=>el&&el.tagName==="VIDEO"&&el.seeking);
+     if(pending.length)await Promise.all(pending.map(el=>new Promise(resolve=>{const done=()=>resolve();el.addEventListener("seeked",done,{once:true});setTimeout(done,300)})));
+     await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+     api.drawFrame();await videoSource.add(timestamp,1/fps);
+     if(i%8===0)setProgress("رندر H.264 · "+faNumber(Math.round((i+1)/count*100))+"٪ · "+faNumber(i+1)+"/"+faNumber(count));
+    }
+    videoSource.close();setProgress("در حال نهایی‌کردن MP4…");await output.finalize();finalized=true;
+    const buffer=target.buffer;if(!buffer||!buffer.byteLength)throw Error("فایل MP4 خالی ساخته شد.");
+    const blob=new Blob([buffer],{type:"video/mp4"});api.downloadBlob(blob,(state.project.name||"PLAN-Reel").replace(/[\\/:*?"<>|]/g,"_")+"_H264.mp4");
+    setProgress("MP4 آفلاین آماده · "+(blob.size/1048576).toFixed(2)+" MB");toast("رندر آفلاین H.264 تمام شد · "+niceSize(blob.size));
+   }catch(error){
+    console.error("PLAN offline MP4 failed",error);setProgress("رندر MP4 ناموفق: "+error.message);toast("رندر آفلاین MP4 ناموفق بود: "+error.message);
+    if(output&&!finalized){try{await output.cancel()}catch(e){}}
+   }finally{
+    try{if(videoSource&&!finalized)videoSource.close()}catch(e){}
+    try{if(audioSource&&!finalized)audioSource.close()}catch(e){}
+    state.exporting=wasExporting;api.disposeAllMediaNodes();api.renderAll();api.setPlayhead(previousTime);if(wasPlaying)api.play();
+   }
+  }
   async function renderOfflineSequence(){
    if(!state.project.clips.length){toast("تایم‌لاین خالی است.");return}
    const fps=clamp(finite(state.project.fps,30),1,60),duration=api.projectDuration(),count=Math.ceil(duration*fps);
@@ -375,7 +488,8 @@
     '<section class="pro-tool-card"><div class="section-title">زیرنویس و Transcript</div><div class="tool-row"><input id="proSubtitleFile" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden><button class="btn primary" id="proImportSubtitle">ورود SRT / VTT</button><button class="btn" id="proExportSubtitle">خروجی SRT</button></div><div class="tool-row"><button class="btn" id="proSpeech">رونویسی زنده با میکروفون</button></div><p class="muted">ورود زیرنویس فایل و ویرایش متن‌ها از طریق کلیپ‌های T1. رونویسی زنده از Speech Recognition مرورگر استفاده می‌کند و رونویسی آفلاین فایل صوتی نیست.</p></section>'+
     '<section class="pro-tool-card"><div class="section-title">تشخیص سکوت و حذف مکث</div><div class="field"><label>آستانهٔ سکوت · <b id="proSilenceThresholdLabel">-42 dB</b></label><input id="proSilenceThreshold" type="range" min="-65" max="-20" value="-42"></div><div class="field"><label>حداقل مدت سکوت</label><input id="proSilenceMin" type="number" min=".1" max="3" step=".05" value=".35"></div><div class="field"><label>حاشیهٔ حفظ‌شده</label><input id="proSilencePad" type="number" min="0" max=".3" step=".01" value=".08"></div><button class="btn primary" id="proAnalyseSilence" '+(asset&&asset.type==="audio"?"":"disabled")+'>تحلیل کلیپ صوتی انتخاب‌شده</button><p id="proSilenceResult" class="muted">یک کلیپ صوتی انتخاب کن.</p><button class="btn" id="proRemoveSilence" disabled>حذف سکوت‌ها و Ripple</button></section>'+
     '<section class="pro-tool-card"><div class="section-title">Proxy و فایل‌های حجیم</div><label class="field-check"><input type="checkbox" id="proUseProxy" '+(state.project.useProxy?"checked":"")+'> استفاده از Proxy برای پیش‌نمایش (در صورت وجود)</label><button class="btn" id="proCreateProxy" '+(asset&&asset.type==="video"?"":"disabled")+'>ساخت Proxy برای ویدئوی انتخاب‌شده</button><p id="proProxyProgress" class="muted">'+(asset&&asset.proxyBlob?"Proxy موجود · "+(asset.proxySize/1048576).toFixed(1)+" MB":"Proxy محلی 640px · فایل اصلی برای خروجی حفظ می‌شود.")+'</p></section>'+
-    '<section class="pro-tool-card"><div class="section-title">رندر آفلاین فریم‌ها</div><p class="muted">فریم‌ها با FPS پروژه رندر و در یک ZIP ذخیره می‌شوند؛ این گزینه خروجی MP4 نیست و برای ساخت ویدئو باید با ابزار Mux به ویدئو تبدیل شود.</p><button class="btn primary" id="proOfflineRender">رندر Offline PNG Sequence</button><p id="proOfflineProgress" class="muted"></p></section>'+
+    '<section class="pro-tool-card"><div class="section-title">رندر آفلاین MP4 / H.264</div><p class="muted">با WebCodecs و Mediabunny. فقط وقتی Encoder سخت‌افزاری/نرم‌افزاری AVC در مرورگر موجود باشد فعال می‌شود؛ خروجی در زمان واقعی ضبط نمی‌شود.</p><button class="btn primary" id="proOfflineMp4" disabled>رندر Offline MP4 (H.264)</button><p id="proOfflineMp4Progress" class="muted">در حال بررسی Codec…</p></section>'+
+    '<section class="pro-tool-card"><div class="section-title">رندر آفلاین فریم‌ها</div><p class="muted">Fallback تصویری برای دستگاه‌هایی که H.264 ندارند؛ فریم‌ها در ZIP ذخیره می‌شوند.</p><button class="btn" id="proOfflineRender">رندر Offline PNG Sequence</button><p id="proOfflineProgress" class="muted"></p></section>'+
     '<section class="pro-tool-card"><div class="section-title">سازگاری خروجی ویدئو</div><p id="proCodecStatus" class="muted"></p></section>'+
     '</div>';
    const by=id=>$(id);
@@ -386,8 +500,8 @@
    by("proAnalyseSilence").onclick=analyseSilence;by("proRemoveSilence").onclick=applySilenceRemoval;
    by("proCreateProxy").onclick=()=>asset&&createProxy(asset);
    by("proUseProxy").onchange=e=>{api.pushHistory();state.project.useProxy=e.target.checked;api.disposeAllMediaNodes();api.renderAll();api.scheduleSave()};
-   by("proOfflineRender").onclick=renderOfflineSequence;
-   by("proCodecStatus").textContent=codecReport();
+   by("proOfflineRender").onclick=renderOfflineSequence;by("proOfflineMp4").onclick=renderOfflineMp4;
+   by("proCodecStatus").textContent=codecReport();refreshOfflineMp4Availability(by("proOfflineMp4"),by("proOfflineMp4Progress"));
   }
   function codecReport(){
    if(!globalThis.MediaRecorder)return "MediaRecorder در این مرورگر در دسترس نیست.";
