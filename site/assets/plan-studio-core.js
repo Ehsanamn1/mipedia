@@ -101,5 +101,19 @@
     }
     return best;
   }
-  return Object.freeze({PROPERTIES,normalizeKeyframes,keyframeValue,animatedClip,splitClipKeyframes,leftTrim,snapTime});
+  function rippleShiftClips(clips,removedStart,removedDuration){
+    const start=Math.max(0,finite(removedStart,0)),duration=Math.max(0,finite(removedDuration,0)),end=start+duration;
+    return (Array.isArray(clips)?clips:[]).map(clip=>{
+      if(!clip||typeof clip!=="object")return clip;
+      const at=Math.max(0,finite(clip.start,0));
+      return {...clip,start:at>=end-.0001?Math.max(0,at-duration):at};
+    });
+  }
+  function rippleShiftMarkers(markers,removedStart,removedDuration){
+    const start=Math.max(0,finite(removedStart,0)),duration=Math.max(0,finite(removedDuration,0)),end=start+duration;
+    return (Array.isArray(markers)?markers:[]).filter(marker=>{
+      const at=finite(marker&&marker.time,NaN);return Number.isFinite(at)&&(at<=start||at>=end);
+    }).map(marker=>({...marker,time:finite(marker.time,0)>=end?Math.max(0,finite(marker.time,0)-duration):finite(marker.time,0)}));
+  }
+  return Object.freeze({PROPERTIES,normalizeKeyframes,keyframeValue,animatedClip,splitClipKeyframes,leftTrim,snapTime,rippleShiftClips,rippleShiftMarkers});
 });
