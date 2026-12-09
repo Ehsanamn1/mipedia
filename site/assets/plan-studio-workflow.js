@@ -116,7 +116,7 @@ async function createAssociationEventProject(){
    productionShotPlan:copy(blueprint.shots),productionChecks:Object.fromEntries(CHECKLIST.map(item=>[item.id,false])),
    workflowSettings:{showGuides:true}
   };
-  A.state.selectedClip=null;A.state.playhead=0;A.setCanvasSize();A.pushHistory();A.renderAll();
+  A.state.selectedClip=null;A.state.playhead=0;if(A.$("aspect"))A.$("aspect").value=blueprint.aspect;if(A.$("quality"))A.$("quality").value=String(blueprint.quality);A.setCanvasSize();A.pushHistory();A.renderAll();
   let selectedTitle=null;
   blueprint.titles.forEach(item=>{
    const clip=A.addText(item.text,item.start,item.duration,textTrack);
