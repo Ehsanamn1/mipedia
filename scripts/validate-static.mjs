@@ -48,6 +48,15 @@ assert.ok(studio.includes("MediaRecorder"));
 assert.ok(studio.includes("splitSelected"));
 assert.ok(studio.includes("makeReelTemplate"));
 assert.ok(studio.includes("function extractWaveform("),"Audio assets must support waveform generation");
+assert.ok(studio.includes('src="./assets/plan-studio-core.js"'),"Studio must load the tested core module");
+const studioCore=readFileSync("site/assets/plan-studio-core.js","utf8");
+new Script(studioCore,{filename:"site/assets/plan-studio-core.js"});
+assert.ok(studio.includes("syncMedia(true)"),"Timeline seeking must request exact media synchronization");
+assert.ok(studio.includes('addEventListener("seeked"'),"Video preview must redraw after seeking");
+assert.ok(studio.includes("studioCore.leftTrim"),"Left trim must use tested non-negative source-time bounds");
+assert.ok(studio.includes("timelineSnapTime"),"Timeline move and trim must use snapping");
+assert.ok(studio.includes('در حال لغو و آزادسازی منابع'),"Export cancellation must wait for resource cleanup");
+
 assert.ok(studio.includes("function drawAudioWaveform("),"Audio waveform renderer must exist");
 assert.ok(studio.includes("waveform-canvas"),"Audio timeline must render waveform canvases");
 assert.ok(studio.includes("function keyframeValue("),"Timeline must interpolate keyframes");
