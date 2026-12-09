@@ -10,7 +10,8 @@ test("normalizes keyframes, sorts them, deduplicates timestamps and rejects inva
    {time:2,value:40,interpolation:"linear"},
    {time:1,value:20},
    {time:1,value:25,interpolation:"hold"},
-   {time:NaN,value:30},\n   null,
+   {time:NaN,value:30},
+   null,
    {time:5,value:10},
    {time:0,value:100}
   ],
