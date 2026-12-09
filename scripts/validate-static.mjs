@@ -92,6 +92,14 @@ for(const name of ["normalizeKeyframes","keyframeValue","animatedClip","splitCli
 }
 assert.ok(existsSync("scripts/test-studio-core.mjs"));
 assert.ok(existsSync("scripts/test-studio-browser.mjs"));
+assert.ok(existsSync("scripts/test-studio-pro.mjs"));
+const proEngine=readFileSync("site/assets/plan-studio-pro.js","utf8");
+new Script(proEngine,{filename:"site/assets/plan-studio-pro.js"});
+assert.ok(readFileSync("site/studio.html","utf8").includes("plan-studio-pro.js"),"Studio must load Pro engine");
+assert.ok(readFileSync("site/studio.html","utf8").includes("data-tab=\"pro\""),"Studio must expose Pro tools tab");
+assert.ok(readFileSync("site/studio.html","utf8").includes("plan-studio-pro.css"),"Studio must load Pro styles");
+assert.ok(pagesWorkflow.includes("node --test scripts/test-studio-pro.mjs"),"Deploy must run Pro unit tests");
+
 const pagesWorkflow=readFileSync(".github/workflows/pages.yml","utf8");
 assert.ok(pagesWorkflow.includes("node --test scripts/test-studio-core.mjs"));
 assert.ok(pagesWorkflow.includes("node scripts/test-studio-browser.mjs"));
