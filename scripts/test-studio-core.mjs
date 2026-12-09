@@ -80,7 +80,7 @@ test("left trim never creates negative source time or violates minimum duration"
 test("snap chooses the nearest point only inside tolerance",()=>{
  assert.equal(core.snapTime(4.96,[0,5,8],.05),5);
  assert.equal(core.snapTime(4.94,[0,5,8],.05),4.94);
- assert.equal(core.snapTime(2.01,[2,2.02],.03),2.02);
+ assert.equal(core.snapTime(2.01,[2,2.02],.03),2,"equidistant snap points prefer the first timeline marker");
 });
 
 console.log("PLAN Studio core tests: 6 suites passed.");
