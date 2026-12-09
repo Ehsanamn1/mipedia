@@ -537,8 +537,8 @@ function rippleDeleteSelected(){
  const clip=selected();if(!clip)return;
  const start=clip.start,end=start+clip.duration,gap=clip.duration;
  pushHistory();deleteClipRaw(clip.id);
- state.project.clips.forEach(item=>{if(item.start>=end-.0001)item.start=Math.max(0,item.start-gap)});
- state.project.markers=(state.project.markers||[]).filter(marker=>marker.time<=start||marker.time>=end).map(marker=>({...marker,time:marker.time>=end?marker.time-gap:marker.time}));
+ state.project.clips=studioCore.rippleShiftClips(state.project.clips,start,gap);
+ state.project.markers=studioCore.rippleShiftMarkers(state.project.markers||[],start,gap);
  if(state.playhead>=end)state.playhead=Math.max(0,state.playhead-gap);else if(state.playhead>start)state.playhead=start;
  state.selectedClip=null;renderAll();scheduleSave();toast("کلیپ حذف شد و کلیپ‌های بعدی جابه‌جا شدند.");
 }
