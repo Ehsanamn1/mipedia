@@ -171,7 +171,7 @@ try{
  const mp4Capability=await page.evaluate(async()=>{
   const media=window.PLANMediabunny;
   if(!media)return {loaded:false,encodable:[]};
-  const codecs=await media.getEncodableVideoCodecs(["avc"],{width:320,height:180,frameRate:30,quality:new media.Quality({bitrate:2500000})});
+  const canvas=document.querySelector("#preview");const codecs=await media.getEncodableVideoCodecs(["avc"],{width:canvas.width,height:canvas.height,frameRate:30,quality:new media.Quality({bitrate:6000000})});
   return {loaded:true,encodable:codecs};
  });
  assert.equal(mp4Capability.loaded,true,"Mediabunny bundle must load in the browser");
