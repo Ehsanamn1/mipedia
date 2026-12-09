@@ -212,7 +212,9 @@ try{
  assert.ok((await page.locator("#wfCaptionStatus").textContent()).includes("اعمال شد"),"caption style should apply");
  await page.locator("#trackRows .clip.audio").first().click();
  await page.locator("#wfNormalize").click();
- await page.waitForFunction(()=>document.querySelector("#wfNormalizeStatus")?.textContent.includes("dBFS"),{timeout:15000});
+ await page.waitForFunction(()=>{const status=document.querySelector("#wfNormalizeStatus")?.textContent||"";return status.includes("dBFS")||status.includes("نرمال‌سازی ناموفق")},null,{timeout:15000});
+ const normalizationStatus=await page.locator("#wfNormalizeStatus").textContent();
+ assert.ok(normalizationStatus.includes("dBFS"),"peak normalization should complete successfully: "+normalizationStatus);
  await page.locator('[data-profile="youtube"]').click();
  assert.equal(await page.locator("#aspect").inputValue(),"16:9","YouTube profile should set 16:9");
  await page.locator("#wfCreateSnapshot").click();
