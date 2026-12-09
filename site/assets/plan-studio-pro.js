@@ -498,7 +498,7 @@
   async function trackClip(clip,target,status){
    const asset=state.assets.get(clip.assetId);if(!asset||asset.type!=="video")throw Error("Select a video clip");
    const video=document.createElement("video");video.muted=true;video.preload="auto";video.src=api.assetUrl(asset,true);
-   const wait=()=>new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(video.error||Error("Video decode failed"))});
+   const wait=()=>new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(video.error||Error("Video decode failed"))});
    await wait();const width=320,height=Math.max(90,Math.round(320*video.videoHeight/video.videoWidth)),canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d",{willReadFrequently:true});
    const seek=async time=>{video.currentTime=clamp(time,0,Math.max(0,video.duration-.04));await new Promise(resolve=>{if(video.seeking)video.addEventListener("seeked",resolve,{once:true});else{const cb=()=>{video.removeEventListener("seeked",cb);resolve()};video.addEventListener("seeked",cb,{once:true});setTimeout(resolve,120)}});ctx.drawImage(video,0,0,width,height);return ctx.getImageData(0,0,width,height).data};
    const localTarget={x:clamp(target.x,0,1)*width,y:clamp(target.y,0,1)*height};
