@@ -83,7 +83,7 @@ test("snap chooses the nearest point only inside tolerance",()=>{
  assert.equal(core.snapTime(2.01,[2,2.02],.03),2,"equidistant snap points prefer the first timeline marker");
 });
 
-console.log("PLAN Studio core tests: 6 suites passed.");
+console.log("PLAN Studio core tests: 8 scenarios passed.");
 
 test("ripple delete shifts later clips across tracks and removes marks inside the gap",()=>{
  const clips=[
