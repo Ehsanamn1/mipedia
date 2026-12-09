@@ -205,7 +205,7 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#progress")?.classList.contains("open"),{timeout:10000});
  assert.deepEqual(pageErrors,[],"browser runtime must not throw uncaught page errors");
  assert.deepEqual(browserErrors,[],"browser console must not contain media/export errors");
- console.log("PLAN Studio Chromium E2E passed: WAV import/waveform, SVG preview, WebM video import, copy/paste, ripple delete, keyframes, save and real video export ("+exported.length+" bytes).");
+ console.log("PLAN Studio Chromium E2E passed: audio import/waveform, SVG Canvas preview, WebM video decode, clip clipboard/ripple, SRT import/export, silence analysis/removal, speed ramp, grading, mask/chroma, patch tracking, proxy generation/use, PNG sequence ZIP, save and real video export ("+exported.length+" bytes).");
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
