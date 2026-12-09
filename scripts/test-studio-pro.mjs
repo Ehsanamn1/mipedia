@@ -84,7 +84,7 @@ test("mask geometry preserves center and removes outside pixels",()=>{
 test("patch tracker follows a shifted image patch",()=>{
  const w=30,h=24,make=()=>new Uint8ClampedArray(w*h*4);
  const previous=make(),next=make();
- const fill=(data,cx,cy)=>{for(let y=cy-3;y<=cy+3;y++)for(let x=cx-3;x<=cx+3;x++){const i=(y*w+x)*4;data[i]=data[i+1]=data[i+2]=220;data[i+3]=255}};
+ const fill=(data,cx,cy)=>{for(let y=cy-3;y<=cy+3;y++)for(let x=cx-3;x<=cx+3;x++){const i=(y*w+x)*4,v=90+(x-cx+3)*13+(y-cy+3)*9;data[i]=data[i+1]=data[i+2]=v;data[i+3]=255}};
  fill(previous,10,10);fill(next,13,12);
  const match=pro.patchMatch(previous,next,w,h,{x:10,y:10},{patchRadius:2,searchRadius:6,step:1});
  assert.deepEqual({x:match.x,y:match.y},{x:13,y:12});
