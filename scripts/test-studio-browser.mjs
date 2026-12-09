@@ -257,6 +257,28 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#progress")?.classList.contains("open"),{timeout:10000});
  assert.deepEqual(pageErrors,[],"browser runtime must not throw uncaught page errors");
  assert.deepEqual(browserErrors,[],"browser console must not contain media/export errors");
+
+ // Build the association's 45-second ready-to-edit project after the video-export fixture has completed.
+ page.once("dialog",dialog=>dialog.accept());
+ await page.locator("#wfBuildAssociationTemplate").click();
+ await page.waitForFunction(()=>document.querySelector("#wfAssociationStatus")?.textContent.includes("قالب ساخته شد"),{timeout:20000});
+ assert.equal(await page.locator("#aspect").inputValue(),"9:16","association template must be vertical 9:16");
+ assert.equal(await page.locator("#projectName").inputValue(),"گزارش مراسم | انجمن علمی مدیریت صنعتی");
+ assert.equal(await page.locator("#trackRows .clip.text").count(),6,"association template should add six editable titles");
+ assert.equal(await page.locator('#trackRows [data-track-row="SFX"] .clip.audio').count(),1,"association template should add one generated shutter SFX");
+ assert.equal(await page.locator("#wfMarkerList .wf-marker").count(),7,"association template should add seven chapter markers");
+ assert.ok((await page.locator("#wfBrief").inputValue()).includes("بنر انجمن"),"association shot brief should be saved in the project");
+ assert.ok((await page.locator("#wfSnapshotSelect").textContent()).includes("پروژه تدوین جدید"),"previous project snapshot should remain available after creating a new project");
+ await page.locator("#saveProject").click();
+ await page.waitForFunction(()=>document.querySelector("#saveState")?.textContent.includes("ذخیره شد"),{timeout:10000});
+ const projectDownloadPromise=page.waitForEvent("download",{timeout:15000});
+ await page.locator("#exportProject").click();
+ const projectDownload=await projectDownloadPromise;
+ const projectPackage=JSON.parse(await readFile(await projectDownload.path(),"utf8"));
+ assert.equal(projectPackage.format,"PLANPROJ","association template must be portable as a PLAN project");
+ assert.equal(projectPackage.project.productionShotPlan.length,6,"portable project should contain the complete shot list");
+ assert.equal(projectPackage.project.markers.length,7,"portable project should retain all chapter markers");
+ assert.ok(projectPackage.assets.some(asset=>asset.name.includes("Camera Shutter")&&asset.type==="audio"),"portable project should embed its generated shutter sound");
  console.log("PLAN Studio Chromium E2E passed: base editor, Pro engines, production workflow markers/beat grid/QC/brief/guides/titles/captions/peak normalization/output profile/snapshots, PNG sequence ZIP, "+offlineMp4Result+", save and real video export ("+exported.length+" bytes).");
 }finally{
  if(browser)await browser.close();
