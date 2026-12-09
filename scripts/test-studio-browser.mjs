@@ -140,7 +140,7 @@ try{
  const videoClip=page.locator("#trackRows .clip").filter({hasText:"plan-test-motion.webm"}).first();
  await videoClip.click();
  await page.locator("#proGraphProperty").selectOption("speed");
- await page.locator("#proGraph").click({position:{x:250,y:100}});
+ await page.locator("#proGraph").click({position:{x:120,y:90}});
  await page.locator("#proExposure").evaluate(el=>{el.value="0.5";el.dispatchEvent(new Event("input",{bubbles:true}))});
  await page.locator("#proMask").selectOption("ellipse");
  await page.locator("#proMaskFeather").evaluate(el=>{el.value="12";el.dispatchEvent(new Event("input",{bubbles:true}))});
