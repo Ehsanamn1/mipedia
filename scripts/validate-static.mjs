@@ -47,6 +47,15 @@ assert.ok(studio.includes("PLAN Studio"));
 assert.ok(studio.includes("MediaRecorder"));
 assert.ok(studio.includes("splitSelected"));
 assert.ok(studio.includes("makeReelTemplate"));
+assert.ok(studio.includes("function extractWaveform("),"Audio assets must support waveform generation");
+assert.ok(studio.includes("function drawAudioWaveform("),"Audio waveform renderer must exist");
+assert.ok(studio.includes("waveform-canvas"),"Audio timeline must render waveform canvases");
+assert.ok(studio.includes("function keyframeValue("),"Timeline must interpolate keyframes");
+assert.ok(studio.includes("function insertKeyframe("),"Inspector must support creating keyframes");
+assert.ok(studio.includes("function splitClipKeyframes("),"Splitting a clip must preserve its keyframes");
+assert.ok(studio.includes('id="kfAdd"'),"Inspector must expose a working keyframe control");
+assert.ok(studio.includes("transformScale"),"Text layers must apply animated scale and position");
+
 assert.ok(studio.includes("freezeFrame"));
 assert.ok(studio.includes("indexedDB.open"));
 assert.ok(studio.includes("function renderFrame(){drawFrame()}"),"Studio must provide the renderFrame alias used by inspector and toolbar controls");
