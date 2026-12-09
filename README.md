@@ -48,7 +48,7 @@ PLAN هویت مستقل دارد و ادعای تأیید یا وابستگی �
 
 **ابزارهای PLAN Pro:** Graph Editor و Speed Ramp با بازتنظیم طول کلیپ، ورود/خروج SRT و VTT، رونویسی زندهٔ میکروفون در مرورگرهای سازگار، تشخیص و حذف سکوت با Ripple، Color Grading، Mask هندسی، Chroma Key، رهگیری Patch و تولید Keyframeهای حرکتی، Noise Gate، Compressor، Ducking و Proxy ویدئویی برای Preview.
 
-**رندر و محدودیت‌ها:** رندر Offline فعلی PNG Sequence در ZIP تولید می‌کند، نه MP4. خروجی ویدئو با Canvas/MediaRecorder و بر اساس Codecهای پشتیبانی‌شدهٔ مرورگر انجام می‌شود؛ H.264 تضمین‌شده نیست. رونویسی زنده از میکروفون است و ASR آفلاین برای فایل ضبط‌شده در این نسخه وجود ندارد. Motion Tracking مبتنی بر Patch است، نه تشخیص معنایی سوژه؛ Noise Gate هم حذف نویز طیفی نیست.
+**رندر و محدودیت‌ها:** رندر آفلاین MP4 با Mediabunny و WebCodecs و Codec AVC/H.264 در دستگاه‌های سازگار فعال است؛ اگر Encoder AVC در دسترس نباشد، PNG Sequence در ZIP fallback باقی می‌ماند. AAC نیز فقط در صورت پشتیبانی Encoder اضافه می‌شود. خروجی عادی همچنان Canvas/MediaRecorder است. H.264 در همهٔ مرورگرها تضمین‌شده نیست. رونویسی زنده از میکروفون است و ASR آفلاین برای فایل ضبط‌شده در این نسخه وجود ندارد. Motion Tracking مبتنی بر Patch است، نه تشخیص معنایی سوژه؛ Noise Gate هم حذف نویز طیفی نیست.
 
 ذخیرهٔ محلی پروژه و رسانه‌ها بر عهدهٔ IndexedDB مرورگر است. پیش از پاک‌کردن داده‌های سایت، از پروژه .planproj خروجی بگیر. راهنمای کامل ابزارها و محدودیت‌ها: [راهنمای PLAN Studio Pro](docs/STUDIO-PRO.md).
 
