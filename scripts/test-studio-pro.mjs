@@ -97,4 +97,4 @@ test("PNG sequence ZIP writer emits a valid local ZIP archive header",async()=>{
  assert.deepEqual(Array.from(bytes.slice(0,4)),[0x50,0x4b,0x03,0x04]);
  assert.ok(bytes.length>70);
 });
-console.log("PLAN Studio Pro tests: 9 suites passed.");
+console.log("PLAN Studio Pro tests: 10 scenarios passed.");
