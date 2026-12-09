@@ -295,22 +295,52 @@ function startClipDrag(e,id,el,row){
  const asset=state.assets.get(clip.assetId);
  const edge=e.target.classList.contains("trim-handle")?(e.target.classList.contains("left")?"left":"right"):"move";
  const startX=e.clientX,orig={start:clip.start,sourceIn:clip.sourceIn,sourceOut:clip.sourceOut,duration:clip.duration,trackId:clip.trackId};
- let nextTrack=clip.trackId;try{el.setPointerCapture(e.pointerId)}catch(err){}
- function compatible(trackId){const track=state.project.tracks.find(t=>t.id===trackId);if(!track)return false;if(clip.text)return track.kind==="text";if(!asset)return false;return asset.type==="audio"?track.kind==="audio":track.kind==="video"||track.kind==="image"}
+ let nextTrack=clip.trackId,nextStart=orig.start,nextDuration=orig.duration,nextSourceIn=orig.sourceIn;
+ try{el.setPointerCapture(e.pointerId)}catch(err){}
+ function compatible(trackId){
+  const track=state.project.tracks.find(t=>t.id===trackId);if(!track)return false;
+  if(clip.text)return track.kind==="text";
+  if(!asset)return false;
+  return asset.type==="audio"?track.kind==="audio":track.kind==="video"||track.kind==="image";
+ }
+ function compute(ev){
+  const delta=(ev.clientX-startX)/state.pxPerSec;
+  if(edge==="move"){
+   const raw=Math.max(0,orig.start+delta);
+   nextStart=ev.altKey?raw:timelineSnapTime(raw,id,orig.duration,"move");
+  }else if(edge==="left"){
+   const raw=Math.max(0,orig.start+delta);
+   const target=ev.altKey?raw:timelineSnapTime(raw,id,0,"edge");
+   const trimmed=studioCore.leftTrim({start:orig.start,sourceIn:orig.sourceIn,duration:orig.duration,speed:clip.speed},target-orig.start,.2);
+   nextStart=trimmed.start;nextSourceIn=trimmed.sourceIn;nextDuration=trimmed.duration;
+  }else{
+   const maxDuration=asset?Math.max(.2,(assetDuration(clip)-orig.sourceIn)/Math.max(.01,clip.speed)):orig.duration;
+   const rawEnd=orig.start+Math.max(.2,Math.min(maxDuration,orig.duration+delta));
+   const targetEnd=ev.altKey?rawEnd:timelineSnapTime(rawEnd,id,0,"edge");
+   nextDuration=Math.max(.2,Math.min(maxDuration,targetEnd-orig.start));
+  }
+  return delta;
+ }
  function move(ev){
-  const dt=(ev.clientX-startX)/state.pxPerSec;
-  if(edge==="move"){el.style.left=Math.max(0,orig.start+dt)*state.pxPerSec+"px";const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest("[data-track-row]");if(target&&compatible(target.dataset.trackRow))nextTrack=target.dataset.trackRow}
-  else if(edge==="left"){const actual=Math.max(-orig.start,Math.min(dt,orig.duration-.2));el.style.left=(orig.start+actual)*state.pxPerSec+"px";el.style.width=(orig.duration-actual)*state.pxPerSec+"px"}
-  else{const maxDuration=asset?Math.max(.2,(assetDuration(clip)-orig.sourceIn)/Math.max(.01,clip.speed)):orig.duration;el.style.width=Math.max(.2,Math.min(maxDuration,orig.duration+dt))*state.pxPerSec+"px"}
+  compute(ev);
+  if(edge==="move"){
+   el.style.left=nextStart*state.pxPerSec+"px";
+   const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest("[data-track-row]");
+   if(target&&compatible(target.dataset.trackRow))nextTrack=target.dataset.trackRow;
+  }else{
+   el.style.left=(edge==="left"?nextStart:orig.start)*state.pxPerSec+"px";
+   el.style.width=Math.max(.2,nextDuration)*state.pxPerSec+"px";
+  }
  }
  function end(ev){
   el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",end);el.removeEventListener("pointercancel",end);
-  const dt=(ev.clientX-startX)/state.pxPerSec;
-  if(Math.abs(dt)<.002&&edge==="move"&&nextTrack===orig.trackId){state.selectedClip=id;renderInspector();renderTimeline();return}
-  pushHistory();
-  if(edge==="move"){clip.start=Math.max(0,orig.start+dt);if(compatible(nextTrack))clip.trackId=nextTrack}
-  else if(edge==="left"){const actual=Math.max(-orig.start,Math.min(dt,orig.duration-.2));clip.start=orig.start+actual;clip.sourceIn=orig.sourceIn+actual*clip.speed;clip.duration=orig.duration-actual}
-  else{const maxDuration=asset?Math.max(.2,(assetDuration(clip)-orig.sourceIn)/Math.max(.01,clip.speed)):orig.duration;clip.duration=Math.max(.2,Math.min(maxDuration,orig.duration+dt));clip.sourceOut=orig.sourceIn+clip.duration*clip.speed}
+  if(ev.type==="pointercancel"){renderTimeline();return}
+  const delta=(ev.clientX-startX)/state.pxPerSec;
+  if(Math.abs(delta)<.002&&edge==="move"&&nextTrack===orig.trackId){state.selectedClip=id;renderInspector();renderTimeline();return}
+  compute(ev);pushHistory();
+  if(edge==="move"){clip.start=nextStart;if(compatible(nextTrack))clip.trackId=nextTrack}
+  else if(edge==="left"){clip.start=nextStart;clip.sourceIn=nextSourceIn;clip.duration=nextDuration}
+  else{clip.duration=nextDuration;clip.sourceOut=orig.sourceIn+clip.duration*clip.speed}
   state.selectedClip=id;renderAll();scheduleSave();
  }
  el.addEventListener("pointermove",move);el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
@@ -334,7 +364,7 @@ sound.querySelector("#iVolume").onpointerdown=()=>pushHistory();sound.querySelec
 if(asset&&asset.type!=="audio"){
 const visual=addSection("کادر و رنگ",'<div class="field"><label>نحوه قرارگیری</label><select id="iFit"><option value="cover">پرکردن قاب (Crop)</option><option value="contain">نمایش کامل</option></select></div><div class="field"><label>بزرگ‌نمایی · <b id="scaleVal"></b></label><input id="iScale" type="range" min=".5" max="2.5" step=".05"></div><div class="field-row"><div class="field"><label>موقعیت افقی</label><input id="iX" type="number" min="-100" max="100"></div><div class="field"><label>موقعیت عمودی</label><input id="iY" type="number" min="-100" max="100"></div></div><div class="field"><label>روشنایی · <b id="brightVal"></b></label><input id="iBright" type="range" min="40" max="180"></div><div class="field"><label>کنتراست · <b id="contrastVal"></b></label><input id="iContrast" type="range" min="40" max="180"></div><div class="field"><label>اشباع رنگ · <b id="satVal"></b></label><input id="iSat" type="range" min="0" max="200"></div><div class="field"><label>شفافیت · <b id="opacityVal"></b></label><input id="iOpacity" type="range" min="0" max="100"></div><label class="field-check"><input id="iFrame" type="checkbox"> قاب عکس در خروجی</label>');
 ["iFit","iScale","iX","iY","iBright","iContrast","iSat","iOpacity","iFrame"].forEach((id)=>{const el=visual.querySelector("#"+id);const key={iFit:"fit",iScale:"scale",iX:"x",iY:"y",iBright:"brightness",iContrast:"contrast",iSat:"saturation",iOpacity:"opacity",iFrame:"frame"}[id];if(id==="iFrame")el.checked=!!clip[key];else el.value=clip[key]});
-const bind=(id,key,format)=>{const el=visual.querySelector("#"+id),out=visual.querySelector("#"+({iScale:"scaleVal",iBright:"brightVal",iContrast:"contrastVal",iSat:"satVal",iOpacity:"opacityVal"}[id]||""));const update=()=>{clip[key]=id==="iFrame"?el.checked:id==="iFit"?el.value:Number(el.value);if(out&&out!==el)out.textContent=format?format(clip[key]):clip[key];renderFrame();scheduleSave()};el.addEventListener("input",update);el.addEventListener("change",update);if(out&&out!==el)out.textContent=format?format(clip[key]):clip[key]};
+const bind=(id,key,format)=>{const el=visual.querySelector("#"+id),out=visual.querySelector("#"+({iScale:"scaleVal",iBright:"brightVal",iContrast:"contrastVal",iSat:"satVal",iOpacity:"opacityVal"}[id]||""));const update=()=>{clip[key]=id==="iFrame"?el.checked:id==="iFit"?el.value:Number(el.value);if(out&&out!==el)out.textContent=format?format(clip[key]):clip[key];renderFrame();scheduleSave()};el.addEventListener("pointerdown",()=>pushHistory());el.addEventListener("keydown",()=>pushHistory());el.addEventListener("input",update);el.addEventListener("change",update);if(out&&out!==el)out.textContent=format?format(clip[key]):clip[key]};
 bind("iFit","fit");bind("iScale","scale",v=>v.toFixed(2)+"×");bind("iX","x");bind("iY","y");bind("iBright","brightness",v=>v+"٪");bind("iContrast","contrast",v=>v+"٪");bind("iSat","saturation",v=>v+"٪");bind("iOpacity","opacity",v=>v+"٪");bind("iFrame","frame");
 }
 }
@@ -551,7 +581,7 @@ async function startExport(){
  }
 }
 function exportLoop(){if(!state.playing)return;state.playhead=state.clockStart+(performance.now()-state.clockAt)/1000;syncMedia();drawFrame();updateTimeUI();if(state.playhead<projectDuration()&&!state.cancelExport)state.raf=requestAnimationFrame(exportLoop);else{state.playhead=projectDuration();drawFrame();updateTimeUI()}}
-function cancelExport(){state.cancelExport=true;if(state.exportRecorder&&state.exportRecorder.state!=="inactive")state.exportRecorder.stop();stopPlayback();$("progress").classList.remove("open");state.exporting=false}
+function cancelExport(){if(!state.exporting)return;state.cancelExport=true;if(state.exportRecorder&&state.exportRecorder.state!=="inactive")state.exportRecorder.stop();stopPlayback();$("progressText").textContent="در حال لغو و آزادسازی منابع…"}
 function bind(){ $("importMedia").onclick=()=>$("mediaFiles").click();$("mediaFiles").onchange=e=>importFiles(e.target.files).finally(()=>{e.target.value=""});$("fromLibrary").onclick=addFromLibrary;$("playPause").onclick=play;$("toStart").onclick=()=>setPlayhead(0);$("toEnd").onclick=()=>setPlayhead(projectDuration());$("stepBack").onclick=()=>setPlayhead(state.playhead-FRAME);$("stepForward").onclick=()=>setPlayhead(state.playhead+FRAME);$("splitClip").onclick=splitSelected;$("duplicateClip").onclick=duplicateSelected;$("deleteClip").onclick=deleteSelected;$("addTitle").onclick=()=>addText("عنوان جدید",state.playhead,3);$("addVideoTrack").onclick=()=>addTrack("video");$("addAudioTrack").onclick=()=>addTrack("audio");$("undo").onclick=()=>restoreHistory(state.historyIndex-1);$("redo").onclick=()=>restoreHistory(state.historyIndex+1);$("zoom").oninput=e=>{state.pxPerSec=Number(e.target.value);renderTimeline()};$("timelineScroll").onscroll=()=>{$("trackLabels").scrollTop=$("timelineScroll").scrollTop};$("aspect").onchange=e=>{state.project.aspect=e.target.value;setCanvasSize();renderAll();scheduleSave()};$("quality").onchange=e=>{state.project.quality=Number(e.target.value);setCanvasSize();renderFrame();scheduleSave()};$("reelTemplate").onclick=makeReelTemplate;$("freezeFrame").onclick=freezeFrame;$("newProject").onclick=()=>{if(!confirm("پروژه فعلی ذخیره شده است. پروژه تازه بسازیم؟"))return;stopPlayback();disposeAllMediaNodes();state.project={id:uid(),name:"پروژه جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()};state.selectedClip=null;state.playhead=0;pushHistory();setCanvasSize();renderAll();scheduleSave()};$("saveProject").onclick=saveProject;$("projectName").onchange=()=>{state.project.name=$("projectName").value; scheduleSave()};$("exportProject").onclick=exportProject;$("importProject").onclick=()=>$("projectFile").click();$("projectFile").onchange=async e=>{try{if(e.target.files[0])await importProjectFile(e.target.files[0])}catch(err){toast("ورود پروژه ناموفق بود: "+err.message)}e.target.value=""};$("exportVideo").onclick=startExport;$("cancelExport").onclick=cancelExport;document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.activeTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));renderMedia();if(b.dataset.tab==="titles")toast("از دکمه + عنوان در تایم‌لاین متن بساز؛ متن‌ها قابل تنظیم‌اند.")});document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();play()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();restoreHistory(state.historyIndex-1)}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();restoreHistory(state.historyIndex+1)}else if(e.key.toLowerCase()==="s"){e.preventDefault();splitSelected()}else if(e.key==="Delete")deleteSelected()});window.addEventListener("beforeunload",()=>{if(state.playing)stopPlayback()})}
 function normalizeLoadedProject(){
  const p=state.project||{};
