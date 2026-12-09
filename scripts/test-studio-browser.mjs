@@ -114,17 +114,41 @@ try{
  await page.locator("#saveProject").click();
  await page.waitForFunction(()=>document.querySelector("#saveState")?.textContent.includes("ذخیره شد"),{timeout:10000});
 
- // Exercise the real Canvas + MediaRecorder export path and verify a non-empty downloadable file.
- const downloadPromise=page.waitForEvent("download",{timeout:30000});
+ // Exercise the real Canvas + MediaRecorder export path and capture detailed diagnostics on failure.
+ const browserErrors=[];
+ page.on("console",message=>{if(message.type()==="error")browserErrors.push(message.text())});
+ const downloadPromise=page.waitForEvent("download",{timeout:45000}).catch(error=>({downloadTimeout:error.message}));
  await page.locator("#exportVideo").click();
- const download=await downloadPromise;
+ const downloadResult=await downloadPromise;
+ if(downloadResult&&downloadResult.downloadTimeout){
+  const diagnostic=await page.evaluate(()=>{
+   const clipEls=[...document.querySelectorAll("#trackRows .clip")];
+   const mimeCandidates=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+   return {
+    toast:document.querySelector("#toast")?.textContent||"",
+    progressClass:document.querySelector("#progress")?.className||"",
+    progressText:document.querySelector("#progressText")?.textContent||"",
+    progressWidth:document.querySelector("#progressBar")?.style.width||"",
+    duration:document.querySelector("#durationLabel")?.textContent||"",
+    timelineStats:document.querySelector("#timelineStats")?.textContent||"",
+    clips:clipEls.map(el=>({name:el.querySelector(".clip-name")?.textContent||"",left:el.style.left,width:el.style.width,track:el.parentElement?.dataset.trackRow||""})),
+    exportDisabled:document.querySelector("#exportVideo")?.disabled,
+    recorder:typeof MediaRecorder,
+    captureStream:typeof HTMLCanvasElement.prototype.captureStream,
+    supportedMimes:typeof MediaRecorder==="undefined"?[]:mimeCandidates.filter(type=>MediaRecorder.isTypeSupported(type))
+   };
+  });
+  throw new Error("PLAN export did not download. Diagnostics: "+JSON.stringify({diagnostic,browserErrors,pageErrors}));
+ }
+ const download=downloadResult;
  const downloadPath=await download.path();
  assert.ok(downloadPath,"export must produce a downloadable file");
  const exported=await readFile(downloadPath);
  assert.ok(exported.length>2000,"exported video file must contain encoded media data");
  await page.waitForFunction(()=>!document.querySelector("#progress")?.classList.contains("open"),{timeout:10000});
  assert.deepEqual(pageErrors,[],"browser runtime must not throw uncaught page errors");
- console.log("PLAN Studio Chromium E2E passed: WAV import/waveform, SVG preview, WebM video import, copy/paste, ripple delete, keyframes, save and real video export.");
+ assert.deepEqual(browserErrors,[],"browser console must not contain media/export errors");
+ console.log("PLAN Studio Chromium E2E passed: WAV import/waveform, SVG preview, WebM video import, copy/paste, ripple delete, keyframes, save and real video export ("+exported.length+" bytes).");
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
