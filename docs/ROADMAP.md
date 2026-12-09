@@ -30,8 +30,12 @@
 - [ ] Searchable archive and bulk download
 
 ## Phase 4 — PLAN Studio
-- [ ] Desktop application foundation
-- [ ] Multi-track timeline, trim, split, titles and audio
-- [ ] Effects, transitions, keyframes and export profiles
+- [x] Browser-based PLAN Studio alpha
+- [x] Multi-track timeline, trim, split, move clips, title and audio layers
+- [x] Crop/fit, scale, speed, volume, fade and basic color controls
+- [x] 45-second association reel starter template and freeze-frame + shutter outro helper
+- [x] Canvas/MediaRecorder export fallback
+- [ ] Keyframes, advanced transitions, waveform, captions/transcription, proxy rendering
+- [ ] Reliable MP4/H.264 export across browsers and offline/background render
 
 A roadmap item is not complete until implementation and acceptance tests exist.

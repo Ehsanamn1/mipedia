@@ -16,7 +16,7 @@ assert.equal(manifest.lang,"fa");
 assert.equal(manifest.dir,"rtl");
 assert.equal(manifest.display,"standalone");
 
-for (const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html"]) {
+for (const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html"]) {
   const source=readFileSync(page,"utf8");
   assert.ok(source.includes('<html lang="fa" dir="rtl">'),page+" must be Persian RTL");
   assert.ok(source.includes("Vazirmatn"),page+" must load Vazirmatn");
@@ -42,4 +42,11 @@ assert.ok(readFileSync("site/view.html","utf8").includes("d.expiresAt"));
 assert.ok(readFileSync("site/cloud.html","utf8").includes("تمدید ۷۲ ساعت"));
 assert.ok(readFileSync("site/upload.html","utf8").includes("/api/upload/init"));
 assert.ok(readFileSync("site/view.html","utf8").includes("/api/share/"));
+const studio = readFileSync("site/studio.html","utf8");
+assert.ok(studio.includes("PLAN Studio"));
+assert.ok(studio.includes("MediaRecorder"));
+assert.ok(studio.includes("splitSelected"));
+assert.ok(studio.includes("makeReelTemplate"));
+assert.ok(studio.includes("freezeFrame"));
+assert.ok(studio.includes("indexedDB.open"));
 console.log("PLAN validation passed: Persian RTL pages, inline JavaScript, Worker syntax, D1 schema, and cloud upload/share routes.");

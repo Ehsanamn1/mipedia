@@ -36,5 +36,14 @@ PLAN یک فضای کاری رسانه‌ای برای انجمن علمی مد�
 - محدودیت‌های تکمیل‌نشده: rate limiting، اسکن بدافزار، audit log، backup/restore خودکار، پاک‌سازی multipartهای رهاشده، مدیریت چند اپراتور و آزمون E2E روی حساب واقعی.
 - بارگذاری در صفحه جاری retry دارد؛ resume پس از reload کامل مرورگر هنوز پیاده‌سازی نشده است.
 
+## PLAN Studio
+- Editor entry: `site/studio.html`.
+- Project schema: local IndexedDB stores project graph and imported source blobs.
+- Timeline: multiple video/overlay/text/audio/SFX tracks; clips use source in/out, start, duration and playback speed.
+- Preview: Canvas compositor draws active video/image/text layers. Web Audio graph mixes original clip audio and music/SFX.
+- Export: Canvas capture stream + MediaRecorder in real time; MP4 only when browser advertises support, otherwise WebM. This is a practical browser MVP, not native CapCut parity.
+- The 45-second association reel helper adds opening and ending titles, timeline markers and a generated camera shutter sound; editor can capture a selected frame into a framed still-image clip.
+- Current gaps: keyframes, detailed transitions, audio waveform, transcript-based editing, proxy generation, background render, portable project bundle performance for very large media, and cross-browser MP4 guarantees.
+
 ## مقیاس
 این طرح یک Cloud MVP تک‌اپراتور است. پیش از بار عمومی باید کنترل سوءاستفاده، سهمیه‌بندی دقیق، backup/restore، پایش و سیاست نگهداری داده اضافه شود.
