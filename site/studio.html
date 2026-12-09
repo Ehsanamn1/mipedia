@@ -270,6 +270,18 @@ function drawAudioWaveform(canvas,clip,asset,width,height){
  }
 }
 
+function scheduleWaveform(asset){
+ if(!asset||asset.type!=="audio"||asset.waveform&&asset.waveform.length||asset.waveformStatus==="processing"||asset.waveformStatus==="too-large")return;
+ asset.waveformStatus="processing";
+ extractWaveform(asset).then(async()=>{
+  await dbPut("assets",asset);
+  if(state.project.clips.some(clip=>clip.assetId===asset.id))renderTimeline();
+ }).catch(async error=>{
+  asset.waveformStatus="unavailable";
+  console.warn("PLAN waveform unavailable",asset.name,error);
+  try{await dbPut("assets",asset)}catch(e){}
+ });
+}
 async function importFiles(files){
  let count=0,failed=0;
  for(const file of Array.from(files||[])){
@@ -279,7 +291,7 @@ async function importFiles(files){
    const type=file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"image";
    const asset={id:uid(),name:file.name,type,mime:file.type,size:file.size,duration:type==="image"?4:0,blob:file,addedAt:Date.now()};
    if(type!=="image"){asset.duration=await probeDuration(file).catch(()=>0)}
-   await dbPut("assets",asset);state.assets.set(asset.id,asset);count++;if(type==="audio"){asset.waveformStatus="processing";extractWaveform(asset).then(async()=>{await dbPut("assets",asset);renderTimeline()}).catch(async error=>{asset.waveformStatus="unavailable";console.warn("PLAN waveform unavailable",asset.name,error);try{await dbPut("assets",asset)}catch(e){}})}
+   await dbPut("assets",asset);state.assets.set(asset.id,asset);count++;if(type==="audio")scheduleWaveform(asset);
   }catch(error){failed++;console.error("PLAN media import failed",file.name,error)}
  }
  renderMedia();
@@ -532,7 +544,7 @@ async function exportProject(){await saveProject();const assets=[];for(const a o
 function blobData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
 function dataBlob(data){const parts=data.split(","),m=parts[0].match(/:(.*?);/)[1],b=atob(parts[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m})}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-async function importProjectFile(file){const obj=JSON.parse(await file.text());if(obj.format!=="PLANPROJ"||!obj.project||!Array.isArray(obj.assets))throw Error("ساختار فایل پروژه معتبر نیست");stopPlayback();disposeAllMediaNodes();state.objectUrls.forEach(url=>URL.revokeObjectURL(url));state.objectUrls.clear();for(const a of obj.assets){const blob=dataBlob(a.data),asset={id:a.id,name:a.name,type:a.type,mime:a.mime,size:blob.size,duration:a.duration,waveform:a.waveform||null,waveformDuration:a.waveformDuration||null,waveformStatus:a.waveformStatus||null,blob,addedAt:Date.now()};await dbPut("assets",asset);state.assets.set(asset.id,asset)}state.project=obj.project;normalizeLoadedProject();state.selectedClip=null;state.playhead=0;pushHistory();renderAll();await saveProject();toast("پروژه و رسانه‌ها بازیابی شدند.")}
+async function importProjectFile(file){const obj=JSON.parse(await file.text());if(obj.format!=="PLANPROJ"||!obj.project||!Array.isArray(obj.assets))throw Error("ساختار فایل پروژه معتبر نیست");stopPlayback();disposeAllMediaNodes();state.objectUrls.forEach(url=>URL.revokeObjectURL(url));state.objectUrls.clear();for(const a of obj.assets){const blob=dataBlob(a.data),asset={id:a.id,name:a.name,type:a.type,mime:a.mime,size:blob.size,duration:a.duration,waveform:a.waveform||null,waveformDuration:a.waveformDuration||null,waveformStatus:a.waveformStatus||null,blob,addedAt:Date.now()};await dbPut("assets",asset);state.assets.set(asset.id,asset)}state.project=obj.project;normalizeLoadedProject();state.selectedClip=null;state.playhead=0;pushHistory();renderAll();state.assets.forEach(scheduleWaveform);await saveProject();toast("پروژه و رسانه‌ها بازیابی شدند.")}
 function getOutputSize(){const aspect=state.project.aspect.split(":").map(Number),ratio=aspect[0]/aspect[1],h=Number(state.project.quality);return ratio>=1?{w:Math.round(h*ratio),h}:{w:h,h:Math.round(h/ratio)}}
 function setCanvasSize(){const s=getOutputSize(),c=$("preview");c.width=s.w;c.height=s.h;c.className="monitor "+(state.project.aspect==="16:9"?"landscape":state.project.aspect==="1:1"?"square":"");}
 function activeRecordingMime(){const list=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];return list.find(m=>MediaRecorder.isTypeSupported(m))||""}
@@ -625,7 +637,7 @@ function decorateStudioControls(){
 const bindBase=bind;
 bind=function(){bindBase();decorateStudioControls()};
 
-async function init(){try{state.db=await openDB();const assets=await dbAll("assets");assets.forEach(a=>state.assets.set(a.id,a));let projects=await dbAll("projects");if(projects.length){projects.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));state.project=projects[0]}normalizeLoadedProject();pushHistory();$("projectName").value=state.project.name;setCanvasSize();bind();renderAll();toast("PLAN Studio آماده است؛ برای شروع، ویدئوها را وارد کن.")}catch(e){console.error(e);toast("فضای ذخیره‌سازی مرورگر در دسترس نیست.")}}
+async function init(){try{state.db=await openDB();const assets=await dbAll("assets");assets.forEach(a=>state.assets.set(a.id,a));let projects=await dbAll("projects");if(projects.length){projects.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));state.project=projects[0]}normalizeLoadedProject();pushHistory();$("projectName").value=state.project.name;setCanvasSize();bind();renderAll();assets.filter(asset=>asset.type==="audio").forEach(scheduleWaveform);toast("PLAN Studio آماده است؛ برای شروع، ویدئوها را وارد کن.")}catch(e){console.error(e);toast("فضای ذخیره‌سازی مرورگر در دسترس نیست.")}}
 
 const EFFECT_PRESETS=[
 {id:"none",name:"بدون افکت",desc:"تصویر طبیعی",icon:"◌"},
@@ -781,7 +793,7 @@ async function addGeneratedAudio(blob,name,duration,trackId,volume,fadeIn,fadeOu
  await dbPut("assets",asset);state.assets.set(asset.id,asset);pushHistory();
  if(!state.project.tracks.some(t=>t.id===trackId))state.project.tracks.push({id:trackId,name:trackId==="A2"?"موسیقی":"افکت صوتی",kind:"audio"});
  const clip=createClip(asset,trackId,state.playhead);clip.duration=duration;clip.sourceOut=duration;clip.volume=volume;clip.fadeIn=fadeIn||0;clip.fadeOut=fadeOut||0;
- state.project.clips.push(clip);state.selectedClip=clip.id;renderAll();scheduleSave();toast(name+" به تایم‌لاین اضافه شد.");
+ state.project.clips.push(clip);state.selectedClip=clip.id;if(asset.type==="audio")scheduleWaveform(asset);renderAll();scheduleSave();toast(name+" به تایم‌لاین اضافه شد.");
 }
 async function addMusicToTimeline(spec){
  try{toast("در حال ساخت قطعه "+spec.name+"…");const blob=await renderMusicPreset(spec);await addGeneratedAudio(blob,spec.name+" · PLAN Original",45,"A2",spec.volume,1.1,2.2)}
