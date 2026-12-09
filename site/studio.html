@@ -735,18 +735,15 @@ function configureTransitionOverlap(clip,transition,duration){
  const previous=state.project.clips.filter(item=>item.id!==clip.id&&item.trackId===clip.trackId&&item.start<clip.start)
   .sort((a,b)=>(b.start+b.duration)-(a.start+a.duration))[0];
  if(!previous)return;
- const gap=clip.start-(previous.start+previous.duration);
- if(gap>.04)return;
- const existing=Math.max(0,previous.start+previous.duration-clip.start);
  const asset=state.assets.get(previous.assetId);
- const capacity=previous.text||asset&&asset.type==="image"?clip.transitionDuration:
-  asset&&asset.type==="video"?Math.max(0,(assetDuration(previous)-previous.sourceOut)/Math.max(.01,Number(previous.speed)||1)):0;
- const added=Math.min(Math.max(0,clip.transitionDuration-existing),capacity);
- if(added>0){
-  previous.duration+=added;
-  previous.sourceOut+=added*(Number(previous.speed)||1);
- }
- const overlap=existing+added;
+ const plan=studioCore.planTransitionOverlap({
+  previousStart:previous.start,previousDuration:previous.duration,incomingStart:clip.start,
+  requested:clip.transitionDuration,mediaType:previous.text?"text":asset&&asset.type,
+  mediaDuration:asset?assetDuration(previous):0,sourceOut:previous.sourceOut,speed:previous.speed
+ });
+ const added=plan.added;
+ if(added>0){previous.duration+=added;previous.sourceOut+=added*(Number(previous.speed)||1)}
+ const overlap=plan.overlap;
  if(overlap>0){
   clip.transitionPreviousId=previous.id;
   clip.transitionOverlap=overlap;
