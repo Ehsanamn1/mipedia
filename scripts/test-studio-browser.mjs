@@ -128,7 +128,7 @@ try{
  await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip.audio").length>=3,{timeout:10000});
 
  // Import and export a subtitle file through the transcript tools.
- const srt=Buffer.from("1\\n00:00:00,250 --> 00:00:01,100\\nآزمایش زیرنویس اول\\n\\n2\\n00:00:01,300 --> 00:00:02,100\\nPLAN Pro Caption");
+ const srt=Buffer.from("1\n00:00:00,250 --> 00:00:01,100\\nآزمایش زیرنویس اول\\n\\n2\\n00:00:01,300 --> 00:00:02,100\\nPLAN Pro Caption");
  await page.locator("#proSubtitleFile").setInputFiles({name:"plan-captions.srt",mimeType:"application/x-subrip",buffer:srt});
  await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip.text").length>=3,{timeout:10000});
  const srtDownloadPromise=page.waitForEvent("download",{timeout:10000});
