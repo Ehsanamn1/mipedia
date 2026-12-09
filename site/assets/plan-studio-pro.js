@@ -416,6 +416,21 @@
    host.append(section);
    bindInspector(section,clip,isAudio);
   }
+  function commitSpeedCurveDuration(clip){
+   const oldDuration=Math.max(.05,finite(clip.duration,.05)),start=finite(clip.start),end=start+oldDuration;
+   const sourceSpan=Math.max(.05,finite(clip.sourceOut,clip.sourceIn+oldDuration*clip.speed)-finite(clip.sourceIn));
+   const curve=normalizeSpeedCurve(clip.speedCurve,oldDuration,clip.speed),consumed=Math.max(.01,integrateSpeed(curve,oldDuration,clip.speed,oldDuration));
+   const newDuration=clamp(oldDuration*sourceSpan/consumed,.05,Math.max(7200,oldDuration*8)),factor=newDuration/oldDuration;
+   clip.speedCurve=curve.map(point=>({...point,time:point.time*factor}));
+   clip.duration=newDuration;
+   const delta=newDuration-oldDuration;
+   if(Math.abs(delta)>.001){
+    state.project.clips.forEach(other=>{if(other.id!==clip.id&&other.start>=end-.0001)other.start=Math.max(0,other.start+delta)});
+    state.project.markers=(state.project.markers||[]).map(marker=>({...marker,time:marker.time>=end?Math.max(0,marker.time+delta):marker.time}));
+    if(state.playhead>=end)state.playhead=Math.max(0,state.playhead+delta);
+   }
+   return delta;
+  }
   function bindInspector(section,clip,isAudio){
    const q=id=>section.querySelector("#"+id),grade=clip.grade||(clip.grade={exposure:0,temperature:0,tint:0,highlights:0,shadows:0,gamma:1});
    ["Exposure","Temperature","Tint","Highlights","Shadows","Gamma"].forEach(name=>{
@@ -450,16 +465,16 @@
     list[drag]={...list[drag],time:clamp((e.clientX-rect.left)/rect.width*dur,0,dur),value:clamp(range[0]+(1-(e.clientY-rect.top)/rect.height)*(range[1]-range[0]),range[0],range[1])};
     savePoints(list);draw();api.drawFrame();api.scheduleSave()
    };
-   const end=()=>{if(drag>=0){drag=-1;api.renderTimeline();api.scheduleSave()}};
+   const end=()=>{if(drag>=0){drag=-1;if(prop.value==="speed")commitSpeedCurveDuration(clip);api.renderTimeline();api.drawFrame();api.scheduleSave()}};
    canvas.onpointerup=end;canvas.onpointercancel=end;
    q("proGraphAdd").onclick=()=>{
     api.pushHistory();const p=prop.value,list=points(),time=clamp(state.playhead-clip.start,0,clip.duration),base=p==="speed"?speedAt(list,time,clip.speed,clip.duration):finite(clip[p],p==="opacity"?100:1);
-    list.push({time,value:base,interpolation:"linear"});savePoints(list);draw();api.renderTimeline();api.drawFrame();api.scheduleSave();
+    list.push({time,value:base,interpolation:"linear"});savePoints(list);if(p==="speed")commitSpeedCurveDuration(clip);draw();api.renderAll();api.scheduleSave();
    };
    q("proGraphRemove").onclick=()=>{
     const list=points();if(list.length<=2){toast("حداقل دو نقطه برای منحنی لازم است.");return}
     const t=state.playhead-clip.start,idx=list.reduce((best,p,i)=>Math.abs(p.time-t)<Math.abs(list[best].time-t)?i:best,0);
-    api.pushHistory();list.splice(idx,1);savePoints(list);draw();api.renderTimeline();api.drawFrame();api.scheduleSave();
+    api.pushHistory();list.splice(idx,1);savePoints(list);if(p==="speed")commitSpeedCurveDuration(clip);draw();api.renderAll();api.scheduleSave();
    };
    q("proNoise").oninput=()=>{clip.noiseGate=Number(q("proNoise").value);q("proNoiseValue").textContent=clip.noiseGate.toFixed(3);api.scheduleSave()};q("proNoiseValue").textContent=finite(clip.noiseGate).toFixed(3);
    q("proVoice").onchange=()=>{api.pushHistory();clip.voice=q("proVoice").checked;api.scheduleSave()};
