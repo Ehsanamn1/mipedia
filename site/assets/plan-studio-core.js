@@ -101,6 +101,17 @@
     }
     return best;
   }
+  function planTransitionOverlap(input){
+    const previousEnd=finite(input&&input.previousStart,0)+Math.max(0,finite(input&&input.previousDuration,0));
+    const incomingStart=finite(input&&input.incomingStart,0),requested=Math.max(0,finite(input&&input.requested,0));
+    const gap=incomingStart-previousEnd;
+    if(gap>.04)return {existing:0,added:0,overlap:0,gap};
+    const existing=Math.max(0,-gap),type=input&&input.mediaType;
+    const capacity=type==="image"||type==="text"?requested:type==="video"?
+      Math.max(0,(finite(input.mediaDuration,0)-finite(input.sourceOut,0))/Math.max(.01,finite(input.speed,1))):0;
+    const added=Math.min(Math.max(0,requested-existing),capacity);
+    return {existing,added,overlap:existing+added,gap};
+  }
   function rippleShiftClips(clips,removedStart,removedDuration){
     const start=Math.max(0,finite(removedStart,0)),duration=Math.max(0,finite(removedDuration,0)),end=start+duration;
     return (Array.isArray(clips)?clips:[]).map(clip=>{
@@ -115,5 +126,5 @@
       const at=finite(marker&&marker.time,NaN);return Number.isFinite(at)&&(at<=start||at>=end);
     }).map(marker=>({...marker,time:finite(marker.time,0)>=end?Math.max(0,finite(marker.time,0)-duration):finite(marker.time,0)}));
   }
-  return Object.freeze({PROPERTIES,normalizeKeyframes,keyframeValue,animatedClip,splitClipKeyframes,leftTrim,snapTime,rippleShiftClips,rippleShiftMarkers});
+  return Object.freeze({PROPERTIES,normalizeKeyframes,keyframeValue,animatedClip,splitClipKeyframes,leftTrim,snapTime,planTransitionOverlap,rippleShiftClips,rippleShiftMarkers});
 });
