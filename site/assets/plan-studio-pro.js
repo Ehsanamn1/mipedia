@@ -446,8 +446,8 @@
    const mask=clip.mask||(clip.mask={enabled:false,type:"none",x:.5,y:.5,width:.78,height:.78,feather:0,invert:false});
    q("proMask").value=mask.type||"none";q("proMaskFeather").value=mask.feather||0;q("proMaskInvert").checked=!!mask.invert;
    q("proMask").onchange=()=>{api.pushHistory();mask.type=q("proMask").value;mask.enabled=mask.type!=="none";api.drawFrame();api.scheduleSave()};
-   q("proMaskFeather").oninput=()=>{mask.feather=Number(q("proMaskFeather").value);mask.enabled=mask.type!=="none";api.drawFrame();api.scheduleSave()};
-   q("proMaskInvert").onchange=()=>{mask.invert=q("proMaskInvert").checked;api.drawFrame();api.scheduleSave()};
+   q("proMaskFeather").onpointerdown=()=>api.pushHistory();q("proMaskFeather").oninput=()=>{mask.feather=Number(q("proMaskFeather").value);mask.enabled=mask.type!=="none";api.drawFrame();api.scheduleSave()};
+   q("proMaskInvert").onchange=()=>{api.pushHistory();mask.invert=q("proMaskInvert").checked;api.drawFrame();api.scheduleSave()};
    const chroma=clip.chromaKey||(clip.chromaKey={enabled:false,color:"#00ff00",tolerance:45,softness:35,despill:.3});
    q("proChromaEnabled").checked=!!chroma.enabled;q("proChromaColor").value=chroma.color;q("proChromaTolerance").value=chroma.tolerance;q("proChromaSoftness").value=chroma.softness;q("proChromaSpill").value=chroma.despill;
    q("proChromaEnabled").onchange=()=>{api.pushHistory();chroma.enabled=q("proChromaEnabled").checked;api.drawFrame();api.scheduleSave()};
@@ -463,8 +463,9 @@
     const px=x/rect.width*dur,value=range[0]+(1-y/rect.height)*(range[1]-range[0]),list=points();
     drag=list.reduce((best,p,i)=>Math.abs(finite(p.time)-px)<Math.abs(finite(list[best]?.time,1e9)-px)?i:best,-1);
     const distance=drag>=0?Math.abs(finite(list[drag].time)-px):1e9;
+    api.pushHistory();
     if(distance>dur*.04){list.push({time:px,value,interpolation:"linear"});drag=list.length-1;savePoints(list)}
-    api.pushHistory();canvas.setPointerCapture(e.pointerId);draw();
+    canvas.setPointerCapture(e.pointerId);draw();
    };
    canvas.onpointermove=e=>{if(drag<0)return;const rect=canvas.getBoundingClientRect(),range=getGraphRange(prop.value),dur=Math.max(.05,clip.duration),list=points();
     list[drag]={...list[drag],time:clamp((e.clientX-rect.left)/rect.width*dur,0,dur),value:clamp(range[0]+(1-(e.clientY-rect.top)/rect.height)*(range[1]-range[0]),range[0],range[1])};
@@ -481,7 +482,7 @@
     const t=state.playhead-clip.start,idx=list.reduce((best,p,i)=>Math.abs(p.time-t)<Math.abs(list[best].time-t)?i:best,0);
     api.pushHistory();list.splice(idx,1);savePoints(list);if(p==="speed")commitSpeedCurveDuration(clip);draw();api.renderAll();api.scheduleSave();
    };
-   q("proNoise").oninput=()=>{clip.noiseGate=Number(q("proNoise").value);q("proNoiseValue").textContent=clip.noiseGate.toFixed(3);api.scheduleSave()};q("proNoiseValue").textContent=finite(clip.noiseGate).toFixed(3);
+   q("proNoise").onpointerdown=()=>api.pushHistory();q("proNoise").oninput=()=>{clip.noiseGate=Number(q("proNoise").value);q("proNoiseValue").textContent=clip.noiseGate.toFixed(3);api.scheduleSave()};q("proNoiseValue").textContent=finite(clip.noiseGate).toFixed(3);
    q("proVoice").onchange=()=>{api.pushHistory();clip.voice=q("proVoice").checked;api.scheduleSave()};
    q("proDucking").onchange=()=>{api.pushHistory();clip.autoDuck=q("proDucking").checked;api.scheduleSave()};
    if(isAudio&&q("proCompression"))q("proCompression").onchange=()=>{api.pushHistory();clip.compression=q("proCompression").checked;api.scheduleSave()};
