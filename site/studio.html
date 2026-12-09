@@ -230,14 +230,14 @@ const TRANSITION_PRESETS=[
 {id:"flip",name:"Flip",desc:"ورود با تغییر عمق",icon:"◇"},
 {id:"slide-up",name:"Slide Up",desc:"ورود از پایین کادر",icon:"↑"}
 ];
-function addLibraryCard(host,icon,name,desc,action,chip){
+function addLibraryCard(host,icon,name,desc,action,chip,buttonText){
  const card=document.createElement("div");card.className="library-card";
  const ico=document.createElement("div");ico.className="library-icon";ico.textContent=icon;
  const copy=document.createElement("div");copy.className="library-copy";
  const title=document.createElement("div");title.className="library-name";title.textContent=name;
  const sub=document.createElement("div");sub.className="library-desc";sub.textContent=desc;copy.append(title,sub);
  if(chip){const tag=document.createElement("span");tag.className="library-chip";tag.textContent=chip;copy.append(tag)}
- const btn=document.createElement("button");btn.className="btn primary";btn.textContent="اعمال";btn.onclick=action;
+ const btn=document.createElement("button");btn.className="btn primary";btn.textContent=buttonText||"اعمال";btn.onclick=action;
  card.append(ico,copy,btn);host.append(card);
 }
 const renderMediaOriginal=renderMedia;
@@ -281,6 +281,101 @@ renderInspector=function(){
  tr.onchange=()=>{pushHistory();c.transitionIn=tr.value;renderTimeline();renderFrame();scheduleSave()};
  dur.oninput=()=>{c.transitionDuration=Number(dur.value);label.textContent=c.transitionDuration.toFixed(2)+" ثانیه";renderFrame();scheduleSave()};
  fx.onchange=()=>{pushHistory();if(isAudio)c.audioEffect=fx.value;else if(asset&&asset.type!=="audio")c.effect=fx.value;renderFrame();scheduleSave()};
+};
+
+
+const MUSIC_PRESETS=[
+{id:"cinema",name:"Cinematic Emotion",desc:"پد سینمایی و ملودی احساسی",bpm:76,root:45,prog:[[0,3,7,10],[5,9,0,3],[8,0,3,7],[7,10,2,5]],arp:[0,7,10,7],drums:false,volume:.28,icon:"✧"},
+{id:"ambient",name:"Soft Ambient",desc:"فضای مینیمال، آرام و بدون ضرب",bpm:68,root:48,prog:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],arp:[0,4,7,11],drums:false,volume:.3,icon:"☁"},
+{id:"corporate",name:"Modern Corporate",desc:"تم حرفه‌ای و مثبت برای معرفی و گزارش",bpm:104,root:48,prog:[[0,4,7,11],[5,9,0,4],[9,0,4,7],[7,11,2,5]],arp:[0,7,11,7],drums:true,volume:.24,icon:"⌁"},
+{id:"lofi",name:"Lo-Fi Study",desc:"بیت نرم و گرم با حس مستند",bpm:82,root:45,prog:[[0,3,7,10],[5,9,0,3],[8,0,3,7],[7,10,2,5]],arp:[0,7,10,14],drums:true,volume:.26,icon:"♫"},
+{id:"uplift",name:"Uplifting Pop",desc:"ریتم شاد و انرژی‌بخش برای ریلز",bpm:118,root:50,prog:[[0,4,7,11],[7,11,2,5],[9,0,4,7],[5,9,0,4]],arp:[0,4,7,12],drums:true,volume:.22,icon:"⚡"},
+{id:"piano",name:"Warm Piano",desc:"پیانوی ملایم برای صحبت و روایت",bpm:72,root:48,prog:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],arp:[0,7,4,11],drums:false,volume:.3,icon:"♬"}
+];
+const SFX_PRESETS=[
+{id:"shutter",name:"Camera Shutter",desc:"صدای شاتر برای پایان و فریز فریم",duration:.55,icon:"📷"},
+{id:"whoosh",name:"Whoosh",desc:"حرکت نرم برای تغییر صحنه",duration:1.25,icon:"〰"},
+{id:"impact",name:"Soft Impact",desc:"ضربه کوتاه برای تأکید",duration:.75,icon:"◉"},
+{id:"riser",name:"Riser",desc:"بالارفتن تدریجی انرژی",duration:2.4,icon:"↗"},
+{id:"click",name:"Soft Click",desc:"کلیک مینیمال برای جزئیات",duration:.22,icon:"⌁"}
+];
+function midiHz(n){return 440*Math.pow(2,(n-69)/12)}
+function addSynthNote(ctx,freq,start,duration,volume,wave,pan,attack,release){
+ if(start>=45)return;const end=Math.min(44.98,start+duration),osc=ctx.createOscillator(),gain=ctx.createGain(),panner=ctx.createStereoPanner();
+ osc.type=wave||"sine";osc.frequency.setValueAtTime(freq,start);
+ const a=Math.max(.008,Math.min(attack||.08,duration*.45)),r=Math.max(.025,Math.min(release||.2,duration*.42));
+ gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(volume,start+a);gain.gain.setValueAtTime(volume,Math.max(start+a,end-r));gain.gain.linearRampToValueAtTime(.0001,end);
+ osc.connect(gain);gain.connect(panner);panner.pan.setValueAtTime(pan||0,start);panner.connect(ctx.destination);osc.start(start);osc.stop(end+.02);
+}
+function audioBufferToWav(buffer){
+ const channels=buffer.numberOfChannels,length=buffer.length,bytes=44+length*channels*2,array=new ArrayBuffer(bytes),view=new DataView(array);
+ const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i))};
+ write(0,"RIFF");view.setUint32(4,bytes-8,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,buffer.sampleRate,true);view.setUint32(28,buffer.sampleRate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,length*channels*2,true);
+ const data=[];for(let ch=0;ch<channels;ch++)data.push(buffer.getChannelData(ch));let pos=44;
+ for(let i=0;i<length;i++)for(let ch=0;ch<channels;ch++){const sample=Math.max(-1,Math.min(1,data[ch][i]||0));view.setInt16(pos,sample<0?sample*32768:sample*32767,true);pos+=2}
+ return new Blob([array],{type:"audio/wav"});
+}
+async function renderMusicPreset(spec){
+ const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)throw Error("OfflineAudioContext unavailable");
+ const sr=22050,duration=45,ctx=new C(2,sr*duration,sr),beat=60/spec.bpm,bar=beat*4,prog=spec.prog;
+ for(let b=0;b<Math.ceil(duration/bar);b++){
+  const chord=prog[b%prog.length],at=b*bar;
+  chord.forEach((v,i)=>addSynthNote(ctx,midiHz(spec.root+v+12),at,bar*.96,.014,spec.id==="lofi"?"triangle":"sine",(i-1.5)*.16,.65,.6));
+  chord.forEach((v,i)=>addSynthNote(ctx,midiHz(spec.root+v+24),at+beat*.04,bar*.72,.008,"triangle",(i-1.5)*.14,.35,.5));
+  const step=(spec.id==="ambient"||spec.id==="cinema"||spec.id==="piano")?beat:beat/2;
+  for(let n=0;n<Math.ceil(bar/step);n++){
+   const arp=spec.arp[n%spec.arp.length],when=at+n*step;
+   addSynthNote(ctx,midiHz(spec.root+arp+24),when,step*.78,spec.id==="piano"?.035:.024,spec.id==="piano"?"sine":"triangle",(n%2?-.25:.25),.012,.18);
+   if(spec.id==="piano")addSynthNote(ctx,midiHz(spec.root+arp+36),when,step*.5,.009,"sine",n%2?.18:-.18,.006,.12);
+  }
+  if(spec.drums){
+   for(let q=0;q<4;q++){
+    const when=at+q*beat;
+    if(q===0||q===2)addSynthNote(ctx,48,when,.22,spec.id==="uplift" ? .075:.055,"sine",0,.004,.16);
+    if(q===1||q===3)addSynthNote(ctx,190,when,.11,.016,"triangle",0,.003,.085);
+    for(let k=0;k<2;k++)addSynthNote(ctx,6500,when+k*beat/2,.045,.006,"sine",k?-.35:.35,.002,.025);
+   }
+   for(let q=0;q<4;q++)addSynthNote(ctx,midiHz(spec.root-12),at+q*beat,.22,.025,"triangle",0,.012,.12);
+  }
+ }
+ return audioBufferToWav(await ctx.startRendering());
+}
+async function renderSfxPreset(spec){
+ const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)throw Error("OfflineAudioContext unavailable");
+ const sr=22050,d=spec.duration,ctx=new C(2,Math.ceil(sr*d),sr);
+ const add=(freq,start,len,vol,wave,pan)=>{if(start>=d)return;const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();o.type=wave||"sine";o.frequency.setValueAtTime(freq,start);if(spec.id==="riser"&&wave==="sawtooth")o.frequency.linearRampToValueAtTime(freq*4,Math.min(d-.01,start+len));g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(vol,start+.008);g.gain.setValueAtTime(vol,Math.max(start+.01,start+len-.04));g.gain.linearRampToValueAtTime(.0001,Math.min(d,start+len));o.connect(g);g.connect(p);p.pan.value=pan||0;p.connect(ctx.destination);o.start(start);o.stop(Math.min(d,start+len)+.01)};
+ if(spec.id==="shutter"){add(1900,0,.045,.2,"square",-.2);add(950,.065,.08,.23,"triangle",.25);add(2700,.12,.055,.09,"square",0);add(540,.2,.26,.07,"sine",0)}
+ else if(spec.id==="impact"){add(72,0,.55,.42,"sine",0);add(180,.015,.22,.12,"triangle",-.1);add(480,.02,.08,.045,"square",.1)}
+ else if(spec.id==="click"){add(1200,0,.055,.12,"sine",0);add(680,.035,.15,.035,"sine",0)}
+ else{
+  const len=Math.floor(sr*d),noise=ctx.createBuffer(1,len,sr),data=noise.getChannelData(0);for(let i=0;i<len;i++)data[i]=Math.random()*2-1;
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=noise;filter.type="lowpass";filter.frequency.setValueAtTime(spec.id==="riser"?500:700,0);filter.frequency.linearRampToValueAtTime(spec.id==="riser"?9000:5000,d);
+  gain.gain.setValueAtTime(.0001,0);gain.gain.linearRampToValueAtTime(spec.id==="riser" ? .2:.15,d*.55);gain.gain.linearRampToValueAtTime(.0001,d);
+  src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(0);src.stop(d);if(spec.id==="whoosh")add(120,0,d*.8,.08,"sine",0);else add(280,d*.45,d*.5,.11,"sawtooth",0);
+ }
+ return audioBufferToWav(await ctx.startRendering());
+}
+async function addGeneratedAudio(blob,name,duration,trackId,volume,fadeIn,fadeOut){
+ const asset={id:uid(),name:name,type:"audio",mime:"audio/wav",size:blob.size,duration:duration,blob:blob,addedAt:Date.now()};
+ await dbPut("assets",asset);state.assets.set(asset.id,asset);pushHistory();
+ if(!state.project.tracks.some(t=>t.id===trackId))state.project.tracks.push({id:trackId,name:trackId==="A2"?"موسیقی":"افکت صوتی",kind:"audio"});
+ const clip=createClip(asset,trackId,state.playhead);clip.duration=duration;clip.sourceOut=duration;clip.volume=volume;clip.fadeIn=fadeIn||0;clip.fadeOut=fadeOut||0;
+ state.project.clips.push(clip);state.selectedClip=clip.id;renderAll();scheduleSave();toast(name+" به تایم‌لاین اضافه شد.");
+}
+async function addMusicToTimeline(spec){
+ try{toast("در حال ساخت قطعه "+spec.name+"…");const blob=await renderMusicPreset(spec);await addGeneratedAudio(blob,spec.name+" · PLAN Original",45,"A2",spec.volume,1.1,2.2)}
+ catch(e){console.error(e);toast("ساخت موسیقی ناموفق بود؛ مرورگر باید از OfflineAudioContext پشتیبانی کند.")}
+}
+async function addSfxToTimeline(spec){
+ try{const blob=await renderSfxPreset(spec);await addGeneratedAudio(blob,spec.name+" · PLAN SFX",spec.duration,"SFX",.82,.015,.15)}
+ catch(e){console.error(e);toast("ساخت افکت صوتی ناموفق بود.")}
+}
+window.PLAN_MUSIC_LIBRARY=function(host){
+ MUSIC_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addMusicToTimeline(p),p.bpm+" BPM · 45s","＋ افزودن"));
+ const fxTitle=document.createElement("div");fxTitle.className="library-group-title";fxTitle.textContent="افکت‌های صوتی";host.append(fxTitle);
+ SFX_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addSfxToTimeline(p),p.duration+"s","＋ افزودن"));
+ const assets=Array.from(state.assets.values()).filter(a=>a.type==="audio");
+ if(assets.length){const own=document.createElement("div");own.className="library-group-title";own.textContent="فایل‌های صوتی واردشده";host.append(own);assets.forEach(a=>addLibraryCard(host,"♫",a.name,shortTime(a.duration||0)+" · "+niceSize(a.size),()=>addClip(a,"A2"),"فایل من","افزودن"))}
 };
 
 init();
