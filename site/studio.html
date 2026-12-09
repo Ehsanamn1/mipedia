@@ -477,7 +477,7 @@ function mediaElement(clip,asset){
   el.addEventListener("error",()=>console.warn("PLAN media decode failed",asset.name,el.error&&el.error.code));
   $("mediaBin").append(el);
  }else if(asset.type==="audio")$("mediaBin").append(el);
- else el.style.display="none";
+ else {el.style.display="none";el.addEventListener("load",()=>{const current=state.project.clips.find(item=>item.id===clip.id);if(current&&state.playhead>=current.start&&state.playhead<current.start+current.duration)drawFrame()});el.addEventListener("error",()=>console.warn("PLAN image decode failed",asset.name))}
  const node={el,source:null,filter:null,gain:null};state.mediaNodes.set(clip.id,node);
  if(asset.type!=="image")wireAudio(node);
  return el;
