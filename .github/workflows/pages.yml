@@ -28,6 +28,11 @@ jobs:
         run: node scripts/validate-static.mjs
       - name: Test editor core
         run: node --test scripts/test-studio-core.mjs
+      - name: Test editor in Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          node scripts/test-studio-browser.mjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
