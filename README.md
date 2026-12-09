@@ -44,7 +44,16 @@ PLAN هویت مستقل دارد و ادعای تأیید یا وابستگی �
 
 ## PLAN Studio — تدوین ویدئو
 
-مسیر مستقیم: [بازکردن استودیو](https://ehsanamn1.github.io/mipedia/studio.html). این نسخه دارای واردکردن رسانه، تایم‌لاین چندترکه، جابه‌جایی و Trim، Split، سرعت، صدا، Fade، تنظیم رنگ و قاب، متن، قالب ریلز ۴۵ ثانیه‌ای، فریزفریم پایان، Keyframe برای شفافیت/اندازه/موقعیت/بلندی صدا و نمایش Waveform برای فایل‌های صوتی واردشده است. Keyframeها در مدل پروژه ذخیره می‌شوند و با Split کلیپ حفظ می‌شوند. Waveform در مرورگر و به‌صورت محلی تحلیل می‌شود؛ برای فایل‌های سنگین که Decode کاملشان حافظهٔ بیش از حد می‌خواهد، ساخت Waveform محدود می‌شود. Timeline اکنون Snapping، Trim محدودشده به زمان منبع، Seek دقیق، Split فریم‌محور، Ripple Delete و Copy/Paste کلیپ دارد. Transitionها در صورت وجود فریم اضافه در انتهای منبع قبلی، هم‌پوشانی واقعی می‌سازند و در غیر این صورت از محدودهٔ رسانه عبور نمی‌کنند. میانبر Ctrl+S ذخیره، Shift+Delete حذف و بستن فاصله، Ctrl+C/Ctrl+V کپی/چسباندن و Ctrl+D تکثیر است. خروجی فعلی همچنان از MediaRecorder و Canvas استفاده می‌کند و فرمت آن به قابلیت مرورگر وابسته است؛ خروجی آفلاین و تضمین H.264 هنوز جزو کارهای باقی‌مانده است. خط CI علاوه بر اعتبارسنجی ایستا، تست واحد موتور تدوین و تست Chromium برای Import صدا، Waveform، کپی/چسباندن، Ripple Delete، Keyframe و ذخیره‌سازی را اجرا می‌کند.
+مسیر مستقیم: [بازکردن PLAN Studio](https://ehsanamn1.github.io/mipedia/studio.html). استودیو دارای تایم‌لاین چندترکه، Trim/Split، Snapping، Ripple Delete، Copy/Paste، Waveform، Keyframe و Transitionهای هم‌پوشان است.
+
+**ابزارهای PLAN Pro:** Graph Editor و Speed Ramp با بازتنظیم طول کلیپ، ورود/خروج SRT و VTT، رونویسی زندهٔ میکروفون در مرورگرهای سازگار، تشخیص و حذف سکوت با Ripple، Color Grading، Mask هندسی، Chroma Key، رهگیری Patch و تولید Keyframeهای حرکتی، Noise Gate، Compressor، Ducking و Proxy ویدئویی برای Preview.
+
+**رندر و محدودیت‌ها:** رندر Offline فعلی PNG Sequence در ZIP تولید می‌کند، نه MP4. خروجی ویدئو با Canvas/MediaRecorder و بر اساس Codecهای پشتیبانی‌شدهٔ مرورگر انجام می‌شود؛ H.264 تضمین‌شده نیست. رونویسی زنده از میکروفون است و ASR آفلاین برای فایل ضبط‌شده در این نسخه وجود ندارد. Motion Tracking مبتنی بر Patch است، نه تشخیص معنایی سوژه؛ Noise Gate هم حذف نویز طیفی نیست.
+
+ذخیرهٔ محلی پروژه و رسانه‌ها بر عهدهٔ IndexedDB مرورگر است. پیش از پاک‌کردن داده‌های سایت، از پروژه .planproj خروجی بگیر. راهنمای کامل ابزارها و محدودیت‌ها: [راهنمای PLAN Studio Pro](docs/STUDIO-PRO.md).
+
+خط CI شامل Validate ایستا، ۸ تست واحد موتور پایه، ۱۰ تست Pro و سناریوی Chromium برای Import صوت/تصویر/ویدئو، Waveform، زیرنویس، حذف سکوت، Speed Ramp، Color/Mask/Chroma، رهگیری، Proxy، PNG Sequence و Export ویدئو است.
+
 
 ## نقشه راه محصول
 
