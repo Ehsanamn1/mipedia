@@ -13,9 +13,9 @@
   <style>
     :root{
       color-scheme:light;
-      --page:#f4f6fa;--surface:#fff;--surface-soft:#f8faff;--surface-blue:#eef5ff;
+      --page:#f4f6fa;--surface:#fff;--surface-soft:#f8faff;--surface-blue:#f1f5f8;
       --ink:#192b43;--muted:#75849a;--muted-2:#9aa7b8;--line:#e7ecf3;
-      --blue:#287bd8;--blue-dark:#1d65b7;--blue-soft:#eaf3ff;
+      --blue:#7f9fbe;--blue-dark:#607f9e;--blue-soft:#edf2f7;
       --green:#259a70;--amber:#c18b35;--red:#cf5a62;
       --shadow:0 10px 32px rgba(27,57,91,.055);--shadow-hover:0 16px 38px rgba(31,83,142,.12);
       --radius:18px;--font:"Vazirmatn",Tahoma,sans-serif;
@@ -254,8 +254,8 @@
     .toast{background:#0e3c66;border:1px solid rgba(102,189,255,.25)}
     @media(max-width:930px){.identity-banner{margin-right:19px;margin-left:19px;gap:16px}.identity-brand{min-width:200px}.identity-brand img{width:70px;height:70px}.identity-wordmark{font-size:29px}}
     @media(max-width:650px){.sidebar{background:#071c36}.identity-banner{margin:12px 14px 0;padding:14px;min-height:0;gap:10px;flex-wrap:wrap;border-radius:16px}.identity-brand{min-width:0;gap:8px}.identity-brand img{width:54px;height:54px}.identity-wordmark{font-size:25px}.identity-tag{font-size:9px}.identity-divider{height:40px}.identity-copy{flex:1;min-width:145px}.identity-copy strong{font-size:11px}.identity-copy span{font-size:9px}.identity-motto{display:none}.content{padding-top:22px}}
-  </style>
-</head>
+  html[data-plan-theme=dark]{color-scheme:dark;--page:#151c26;--surface:#202a36;--surface-soft:#263342;--surface-blue:#2b394a;--ink:#e7edf4;--muted:#a1adbb;--muted-2:#8593a4;--line:#374557;--blue:#91abc8;--blue-dark:#b5c9df;--blue-soft:#334457;--shadow:0 10px 32px rgba(0,0,0,.15)}html[data-plan-theme=dark] body{background:var(--page);color:var(--ink)}html[data-plan-theme=dark] .sidebar{background:var(--surface);border-color:var(--line)}html[data-plan-theme=dark] .topbar{background:rgba(32,42,54,.9);border-color:var(--line)}html[data-plan-theme=dark] .side-link,html[data-plan-theme=dark] .space-link{color:#aab8c8}html[data-plan-theme=dark] .side-link.active,html[data-plan-theme=dark] .space-link.active{background:#33465a;color:#c5d8eb}html[data-plan-theme=dark] .brand-card{background:linear-gradient(145deg,#293847,#222e3c);border-color:#3a4a5b}html[data-plan-theme=dark] .brand-card .tagline{color:#c1d0df}html[data-plan-theme=dark] .brand-card p,html[data-plan-theme=dark] .side-title,html[data-plan-theme=dark] .crumb{color:#96a5b7}html[data-plan-theme=dark] .crumb strong{color:#d8e2ed}html[data-plan-theme=dark] .side-count{background:#2f3c4b;color:#acb8c6}</style>
+<link rel="stylesheet" href="./assets/plan-theme.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
