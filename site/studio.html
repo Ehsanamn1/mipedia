@@ -421,15 +421,68 @@ function drawFrame(){const canvas=$("preview"),ctx=canvas.getContext("2d"),w=can
 function renderFrame(){drawFrame()}
 
 function trackIndex(id){return state.project.tracks.findIndex(t=>t.id===id)}
-function mediaElement(clip,asset){if(clip.text)return null;if(state.mediaNodes.has(clip.id))return state.mediaNodes.get(clip.id).el;const el=document.createElement(asset.type==="video"?"video":asset.type==="audio"?"audio":"img");el.preload="auto";el.src=assetUrl(asset);if(asset.type==="video"){el.playsInline=true;el.muted=false;el.volume=1;$("mediaBin").append(el)}else if(asset.type==="audio"){$("mediaBin").append(el)}else el.style.display="none";const node={el,source:null,gain:null};state.mediaNodes.set(clip.id,node);if(asset.type!=="image")wireAudio(node);return el}
+function mediaElement(clip,asset){
+ if(clip.text||!asset)return null;
+ if(state.mediaNodes.has(clip.id))return state.mediaNodes.get(clip.id).el;
+ const el=document.createElement(asset.type==="video"?"video":asset.type==="audio"?"audio":"img");
+ el.preload="auto";el.src=assetUrl(asset);
+ if(asset.type==="video"){
+  el.playsInline=true;el.muted=false;el.volume=1;
+  el.addEventListener("loadeddata",()=>{const current=state.project.clips.find(item=>item.id===clip.id);if(current&&state.playhead>=current.start&&state.playhead<current.start+current.duration)drawFrame()});
+  el.addEventListener("seeked",()=>{const current=state.project.clips.find(item=>item.id===clip.id);if(!state.playing&&current&&state.playhead>=current.start&&state.playhead<current.start+current.duration)drawFrame()});
+  el.addEventListener("error",()=>console.warn("PLAN media decode failed",asset.name,el.error&&el.error.code));
+  $("mediaBin").append(el);
+ }else if(asset.type==="audio")$("mediaBin").append(el);
+ else el.style.display="none";
+ const node={el,source:null,filter:null,gain:null};state.mediaNodes.set(clip.id,node);
+ if(asset.type!=="image")wireAudio(node);
+ return el;
+}
 function ensureAudio(){if(!state.audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("مرورگر از Web Audio پشتیبانی نمی‌کند");state.audioCtx=new C();state.master=state.audioCtx.createGain();state.master.gain.value=1;state.master.connect(state.audioCtx.destination);state.audioDestination=state.audioCtx.createMediaStreamDestination();state.master.connect(state.audioDestination)}return state.audioCtx}
 function wireAudio(node){try{const ctx=ensureAudio();node.source=ctx.createMediaElementSource(node.el);node.filter=ctx.createBiquadFilter();node.filter.type="peaking";node.filter.frequency.value=1200;node.filter.Q.value=.7;node.filter.gain.value=0;node.gain=ctx.createGain();node.source.connect(node.filter);node.filter.connect(node.gain);node.gain.connect(state.master)}catch(e){console.warn("Audio route",e)}}
-function syncMedia(){const t=state.playhead;state.project.clips.forEach(c=>{if(c.text)return;const asset=state.assets.get(c.assetId);if(!asset)return;const el=mediaElement(c,asset),node=state.mediaNodes.get(c.id),active=t>=c.start&&t<c.start+c.duration;const sourceTime=c.sourceIn+Math.max(0,t-c.start)*c.speed;if(asset.type!=="image"){if(active){if(el.playbackRate!==c.speed){try{el.playbackRate=c.speed;el.preservesPitch=true}catch(e){}}if(Math.abs((el.currentTime||0)-sourceTime)>.28){try{el.currentTime=Math.max(0,Math.min(sourceTime,Math.max(0,(asset.duration||sourceTime)-.03)))}catch(e){}}if(node.filter){const fx=c.audioEffect||"none";node.filter.type=fx==="radio"?"bandpass":fx==="clarity"?"highpass":fx==="warm"||fx==="bass"?"lowshelf":"peaking";node.filter.frequency.setTargetAtTime(fx==="radio"?1500:fx==="clarity"?95:fx==="bass"?120:fx==="warm"?180:1200,state.audioCtx.currentTime,.05);node.filter.Q.setTargetAtTime(fx==="radio"?1.1:.7,state.audioCtx.currentTime,.05);node.filter.gain.setTargetAtTime(fx==="warm"?3:fx==="bass"?5:fx==="clarity"?1:0,state.audioCtx.currentTime,.05)}if(node.gain){const local=t-c.start;let gain=c.muted?0:keyframeValue(c,"volume",local,c.volume); if(c.fadeIn)gain*=Math.min(1,local/c.fadeIn);if(c.fadeOut)gain*=Math.min(1,(c.duration-local)/c.fadeOut);node.gain.gain.setTargetAtTime(Math.max(0,gain),state.audioCtx.currentTime,.025)}if(state.playing&&el.paused){el.play().catch(()=>{})}else if(!state.playing&&!el.paused)el.pause()}else if(!el.paused)el.pause()}})}
+function syncMedia(forceSeek){
+ const t=state.playhead;
+ state.project.clips.forEach(c=>{
+  if(c.text)return;
+  const asset=state.assets.get(c.assetId);if(!asset)return;
+  const active=t>=c.start&&t<c.start+c.duration;
+  let node=state.mediaNodes.get(c.id);
+  if(!active||asset.type==="image"){
+   if(node&&node.el&&!node.el.paused)node.el.pause();
+   if(node&&node.gain&&state.audioCtx)node.gain.gain.setTargetAtTime(0,state.audioCtx.currentTime,.02);
+   return;
+  }
+  const el=mediaElement(c,asset);node=state.mediaNodes.get(c.id);if(!el||!node)return;
+  const sourceTime=c.sourceIn+Math.max(0,t-c.start)*c.speed;
+  if(el.playbackRate!==c.speed){try{el.playbackRate=c.speed;el.preservesPitch=true}catch(e){}}
+  const current=Number(el.currentTime)||0;
+  if(forceSeek||Math.abs(current-sourceTime)>.28){
+   try{el.currentTime=Math.max(0,Math.min(sourceTime,Math.max(0,(asset.duration||sourceTime)-.03)))}catch(e){}
+  }
+  if(node.filter&&state.audioCtx){
+   const fx=c.audioEffect||"none";
+   node.filter.type=fx==="radio"?"bandpass":fx==="clarity"?"highpass":fx==="warm"||fx==="bass"?"lowshelf":"peaking";
+   node.filter.frequency.setTargetAtTime(fx==="radio"?1500:fx==="clarity"?95:fx==="bass"?120:fx==="warm"?180:1200,state.audioCtx.currentTime,.05);
+   node.filter.Q.setTargetAtTime(fx==="radio"?1.1:.7,state.audioCtx.currentTime,.05);
+   node.filter.gain.setTargetAtTime(fx==="warm"?3:fx==="bass"?5:fx==="clarity"?1:0,state.audioCtx.currentTime,.05);
+  }
+  if(node.gain&&state.audioCtx){
+   const local=t-c.start;
+   const gain=c.muted?0:keyframeValue(c,"volume",local,c.volume);
+   let level=gain;
+   if(c.fadeIn)level*=Math.min(1,local/c.fadeIn);
+   if(c.fadeOut)level*=Math.min(1,(c.duration-local)/c.fadeOut);
+   node.gain.gain.setTargetAtTime(Math.max(0,level),state.audioCtx.currentTime,.025);
+  }
+  if(state.playing&&el.paused)el.play().catch(()=>{});
+  else if(!state.playing&&!el.paused)el.pause();
+ });
+}
 function updateTimeUI(){$("timecode").textContent=fmt(state.playhead);$("previewTime").textContent=fmt(state.playhead);$("durationLabel").textContent="مدت: "+shortTime(projectDuration());$("playhead").style.left=(state.playhead*state.pxPerSec)+"px";updateKeyframeInspector()}
 function loop(){if(!state.playing)return;const now=performance.now();state.playhead=state.clockStart+(now-state.clockAt)/1000;const end=projectDuration();if(state.playhead>=end){state.playhead=end;stopPlayback()}syncMedia();drawFrame();updateTimeUI();state.raf=requestAnimationFrame(loop)}
-async function play(){if(state.playing){stopPlayback();return}if(state.playhead>=projectDuration())state.playhead=0;try{await ensureAudio().resume()}catch(e){}state.playing=true;state.clockStart=state.playhead;state.clockAt=performance.now();$("playPause").textContent="Ⅱ";$("playPause").setAttribute("aria-label","توقف");syncMedia();state.raf=requestAnimationFrame(loop)}
+async function play(){if(state.playing){stopPlayback();return}if(state.playhead>=projectDuration())state.playhead=0;try{await ensureAudio().resume()}catch(e){}state.playing=true;state.clockStart=state.playhead;state.clockAt=performance.now();$("playPause").textContent="Ⅱ";$("playPause").setAttribute("aria-label","توقف");syncMedia(true);state.raf=requestAnimationFrame(loop)}
 function stopPlayback(){state.playing=false;cancelAnimationFrame(state.raf);state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&!n.el.paused)n.el.pause()});$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");updateTimeUI();drawFrame()}
-function setPlayhead(t){state.playhead=Math.max(0,Math.min(projectDuration()||9999,t));syncMedia();drawFrame();updateTimeUI()}
+function setPlayhead(t){state.playhead=Math.max(0,Math.min(projectDuration()||9999,t));syncMedia(true);drawFrame();updateTimeUI()}
 function splitSelected(){const c=selected();if(!c){toast("ابتدا یک کلیپ انتخاب کن.");return}const local=state.playhead-c.start;if(local<.08||local>c.duration-.08){toast("نشانگر باید داخل کلیپ باشد.");return}pushHistory();const a=clone(c),b=clone(c);a.id=uid();b.id=uid();a.duration=local;a.sourceOut=a.sourceIn+local*a.speed;b.start=c.start+local;b.sourceIn=c.sourceIn+local*c.speed;b.duration=c.duration-local;splitClipKeyframes(c,a,b,local);deleteClipRaw(c.id);state.project.clips.push(a,b);state.selectedClip=b.id;renderAll();scheduleSave();toast("کلیپ از محل نشانگر جدا شد.")}
 function disposeClipMedia(id){const n=state.mediaNodes.get(id);if(!n)return;try{n.el.pause()}catch(e){}try{if(n.source)n.source.disconnect()}catch(e){}try{if(n.filter)n.filter.disconnect()}catch(e){}try{if(n.gain)n.gain.disconnect()}catch(e){}try{if(n.el.srcObject){n.el.srcObject.getTracks().forEach(t=>t.stop());n.el.srcObject=null}}catch(e){}try{n.el.removeAttribute("src");n.el.load();n.el.remove()}catch(e){}state.mediaNodes.delete(id)}
 function disposeAllMediaNodes(){for(const id of Array.from(state.mediaNodes.keys()))disposeClipMedia(id)}
@@ -443,7 +496,7 @@ function generateWav(){const rate=44100,dur=.42,n=Math.floor(rate*dur),buf=new A
 async function makeReelTemplate(){stopPlayback();pushHistory();state.project.aspect="9:16";state.project.quality=1080;state.project.duration=45;state.project.markers=[{time:0,label:"شروع: بنر انجمن و فضای مراسم"},{time:5,label:"گزیده صحبت‌ها و لحظه‌های جذاب"},{time:38,label:"فریز فریم، شاتر و قاب پایانی"}];$("aspect").value="9:16";$("quality").value="1080";const titleA=addText("انجمن علمی مدیریت صنعتی",0,3.8,"T1");titleA.position="bottom";titleA.fontSize=58;const titleB=addText("دانشکده مدیریت · دانشگاه تهران",41,4,"T1");titleB.position="bottom";titleB.fontSize=46;const wav=generateWav(),asset={id:uid(),name:"افکت شاتر دوربین.wav",type:"audio",mime:wav.type,size:wav.size,duration:.42,blob:wav,addedAt:Date.now()};await dbPut("assets",asset);state.assets.set(asset.id,asset);const c=createClip(asset,"SFX",39.95);c.volume=.85;state.project.clips.push(c);state.selectedClip=titleA.id;renderAll();scheduleSave();toast("قالب ۴۵ ثانیه‌ای ساخته شد؛ حالا نماهای شروع و گزیده‌های صحبت را در ترک ویدئو بچین.")}
 
 async function freezeFrame(){const canvas=$("preview");if(!selected()||!state.assets.get(selected().assetId)||state.assets.get(selected().assetId).type!=="video"){toast("ابتدا یک کلیپ ویدئویی را انتخاب و روی فریم موردنظر متوقف کن.");return}drawFrame();const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob){toast("استخراج فریم ناموفق بود.");return}const asset={id:uid(),name:"فریم ثابت پایان.png",type:"image",mime:"image/png",size:blob.size,duration:4,blob,addedAt:Date.now()};await dbPut("assets",asset);state.assets.set(asset.id,asset);pushHistory();const clip=createClip(asset,"OV",state.playhead);clip.duration=4;clip.sourceOut=4;clip.frame=true;clip.fadeIn=.35;clip.fadeOut=.25;state.project.clips.push(clip);const wav=generateWav(),sound={id:uid(),name:"شاتر دوربین.wav",type:"audio",mime:wav.type,size:wav.size,duration:.42,blob:wav,addedAt:Date.now()};await dbPut("assets",sound);state.assets.set(sound.id,sound);const s=createClip(sound,"SFX",state.playhead+.08);s.volume=.9;state.project.clips.push(s);state.selectedClip=clip.id;renderAll();scheduleSave();toast("فریم ثابت با قاب عکس و صدای شاتر اضافه شد.")}
-function renderAll(){renderMedia();renderTimeline();renderInspector();drawFrame();updateTimeUI();$("projectName").value=state.project.name}
+function renderAll(){renderMedia();renderTimeline();renderInspector();syncMedia(true);drawFrame();updateTimeUI();$("projectName").value=state.project.name}
 function addFromLibrary(){const modal=$("libraryModal"),host=$("libraryList");host.innerHTML="در حال خواندن کتابخانه…";modal.classList.add("open");(async()=>{try{const d=await new Promise((resolve,reject)=>{const r=indexedDB.open("mipedia-local-workspace");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onupgradeneeded=()=>reject(Error("کتابخانه پیدا نشد"))});if(!d.objectStoreNames.contains("assets"))throw Error("empty");const a=await dbReq(d.transaction("assets","readonly").objectStore("assets").getAll());host.innerHTML="";if(!a.length){host.textContent="فایل محلی در کتابخانه اصلی پیدا نشد.";return}a.forEach(item=>{const row=document.createElement("label");row.className="modal-item";const cb=document.createElement("input");cb.type="checkbox";cb.checked=state.assets.has(item.id);const title=document.createElement("span");title.textContent=item.name+" · "+niceSize(item.size||0);const add=document.createElement("button");add.className="btn";add.textContent="افزودن";add.onclick=async()=>{if(!state.assets.has(item.id)){const asset={id:item.id,name:item.name,type:item.type,mime:item.mimeType||item.mime,size:item.size,duration:item.duration||4,blob:item.blob||item.file,addedAt:item.addedAt||Date.now()};await dbPut("assets",asset);state.assets.set(asset.id,asset);renderMedia()}const asset=state.assets.get(item.id);addClip(asset,trackFor(asset.type));};row.append(cb,title,add);host.append(row)})}catch(e){host.textContent="کتابخانه محلی هنوز فایل قابل‌خواندن ندارد. فایل را مستقیم وارد کن."}})()}
 async function exportProject(){await saveProject();const assets=[];for(const a of state.assets.values()){assets.push({id:a.id,name:a.name,type:a.type,mime:a.mime,size:a.size,duration:a.duration,waveform:a.waveform||null,waveformDuration:a.waveformDuration||null,waveformStatus:a.waveformStatus||null,data:await blobData(a.blob)})}const payload={format:"PLANPROJ",version:1,project:state.project,assets};const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});downloadBlob(blob,(state.project.name||"plan-project").replace(/[\\\\/:*?"<>|]/g,"_")+".planproj");toast("فایل پروژه همراه رسانه‌های واردشده آماده شد.")}
 function blobData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
@@ -473,7 +526,7 @@ async function startExport(){
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)state.exportChunks.push(e.data)};
   const endPromise=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error("ضبط خروجی ناموفق بود"))});
   recorder.start(500);
-  state.playhead=0;state.playing=true;state.clockStart=0;state.clockAt=performance.now();syncMedia();state.raf=requestAnimationFrame(exportLoop);
+  state.playhead=0;state.playing=true;state.clockStart=0;state.clockAt=performance.now();syncMedia(true);state.raf=requestAnimationFrame(exportLoop);
   const duration=Math.max(.5,projectDuration());
   timer=setInterval(()=>{
    const pct=Math.min(100,Math.round(state.playhead/duration*100));
