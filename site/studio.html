@@ -478,22 +478,27 @@ function trackIndex(id){return state.project.tracks.findIndex(t=>t.id===id)}
 function mediaElement(clip,asset){
  if(clip.text||!asset)return null;
  if(state.mediaNodes.has(clip.id))return state.mediaNodes.get(clip.id).el;
+ const useProxy=asset.type==="video"&&!!state.project.useProxy&&!!asset.proxyBlob&&!state.exporting;
  const el=document.createElement(asset.type==="video"?"video":asset.type==="audio"?"audio":"img");
  el.preload="auto";el.src=assetUrl(asset);
+ let audioEl=null;
  if(asset.type==="video"){
-  el.playsInline=true;el.muted=false;el.volume=1;
+  el.playsInline=true;el.muted=useProxy;el.volume=1;
   el.addEventListener("loadeddata",()=>{const current=state.project.clips.find(item=>item.id===clip.id);if(current&&state.playhead>=current.start&&state.playhead<current.start+current.duration)drawFrame()});
   el.addEventListener("seeked",()=>{const current=state.project.clips.find(item=>item.id===clip.id);if(!state.playing&&current&&state.playhead>=current.start&&state.playhead<current.start+current.duration)drawFrame()});
   el.addEventListener("error",()=>console.warn("PLAN media decode failed",asset.name,el.error&&el.error.code));
   $("mediaBin").append(el);
+  if(useProxy){
+   audioEl=document.createElement("audio");audioEl.preload="auto";audioEl.src=assetUrl(asset,true);$("mediaBin").append(audioEl);
+  }
  }else if(asset.type==="audio")$("mediaBin").append(el);
  else {el.style.display="none";el.addEventListener("load",()=>{const current=state.project.clips.find(item=>item.id===clip.id);if(current&&state.playhead>=current.start&&state.playhead<current.start+current.duration)drawFrame()});el.addEventListener("error",()=>console.warn("PLAN image decode failed",asset.name))}
- const node={el,source:null,filter:null,gain:null};state.mediaNodes.set(clip.id,node);
- if(asset.type!=="image")wireAudio(node);
+ const node={el,audioEl,source:null,filter:null,gate:null,compressor:null,gain:null,analyser:null};state.mediaNodes.set(clip.id,node);
+ if(asset.type!=="image")wireAudio(node,audioEl||el);
  return el;
 }
 function ensureAudio(){if(!state.audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("مرورگر از Web Audio پشتیبانی نمی‌کند");state.audioCtx=new C();state.master=state.audioCtx.createGain();state.master.gain.value=1;state.master.connect(state.audioCtx.destination);state.audioDestination=state.audioCtx.createMediaStreamDestination();state.master.connect(state.audioDestination)}return state.audioCtx}
-function wireAudio(node){try{const ctx=ensureAudio();node.source=ctx.createMediaElementSource(node.el);node.filter=ctx.createBiquadFilter();node.filter.type="peaking";node.filter.frequency.value=1200;node.filter.Q.value=.7;node.filter.gain.value=0;node.gate=ctx.createGain();node.gate.gain.value=1;node.compressor=ctx.createDynamicsCompressor();node.compressor.threshold.value=-24;node.compressor.knee.value=24;node.compressor.ratio.value=3;node.compressor.attack.value=.012;node.compressor.release.value=.22;node.gain=ctx.createGain();node.analyser=ctx.createAnalyser();node.analyser.fftSize=1024;node.source.connect(node.filter);node.filter.connect(node.gate);node.gate.connect(node.compressor);node.compressor.connect(node.gain);node.gain.connect(state.master);node.gain.connect(node.analyser)}catch(e){console.warn("Audio route",e)}}
+function wireAudio(node,sourceElement){try{const ctx=ensureAudio();node.source=ctx.createMediaElementSource(sourceElement||node.el);node.filter=ctx.createBiquadFilter();node.filter.type="peaking";node.filter.frequency.value=1200;node.filter.Q.value=.7;node.filter.gain.value=0;node.gate=ctx.createGain();node.gate.gain.value=1;node.compressor=ctx.createDynamicsCompressor();node.compressor.threshold.value=-24;node.compressor.knee.value=24;node.compressor.ratio.value=3;node.compressor.attack.value=.012;node.compressor.release.value=.22;node.gain=ctx.createGain();node.analyser=ctx.createAnalyser();node.analyser.fftSize=1024;node.source.connect(node.filter);node.filter.connect(node.gate);node.gate.connect(node.compressor);node.compressor.connect(node.gain);node.gain.connect(state.master);node.gain.connect(node.analyser)}catch(e){console.warn("Audio route",e)}}
 function syncMedia(forceSeek){
  const t=state.playhead;
  state.project.clips.forEach(c=>{
@@ -503,16 +508,20 @@ function syncMedia(forceSeek){
   let node=state.mediaNodes.get(c.id);
   if(asset.type==="image")return;
   if(!active){
-   if(node&&node.el&&typeof node.el.pause==="function"&&!node.el.paused)node.el.pause();
+   if(node&&node.el&&typeof node.el.pause==="function"&&!node.el.paused)node.el.pause();if(node&&node.audioEl&&!node.audioEl.paused)node.audioEl.pause();
    if(node&&node.gain&&state.audioCtx)node.gain.gain.setTargetAtTime(0,state.audioCtx.currentTime,.02);
    return;
   }
   const el=mediaElement(c,asset);node=state.mediaNodes.get(c.id);if(!el||!node)return;
   const local=Math.max(0,t-c.start),speedCurve=window.PLANStudioPro?window.PLANStudioPro.speedAt(c.speedCurve,local,c.speed,c.duration):c.speed,sourceOffset=window.PLANStudioPro?window.PLANStudioPro.integrateSpeed(c.speedCurve,local,c.speed,c.duration):local*c.speed,sourceTime=Math.min(c.sourceOut||asset.duration||Infinity,c.sourceIn+sourceOffset);
+  const audioElement=node.audioEl||el;
   if(el.playbackRate!==speedCurve){try{el.playbackRate=speedCurve;el.preservesPitch=true}catch(e){}}
+  if(audioElement!==el&&audioElement.playbackRate!==speedCurve){try{audioElement.playbackRate=speedCurve;audioElement.preservesPitch=true}catch(e){}}
   const current=Number(el.currentTime)||0;
   if(forceSeek||Math.abs(current-sourceTime)>.28){
-   try{el.currentTime=Math.max(0,Math.min(sourceTime,Math.max(0,(asset.duration||sourceTime)-.03)))}catch(e){}
+   const seekTo=Math.max(0,Math.min(sourceTime,Math.max(0,(asset.duration||sourceTime)-.03)));
+   try{el.currentTime=seekTo}catch(e){}
+   if(audioElement!==el){try{audioElement.currentTime=seekTo}catch(e){}}
   }
   if(node.filter&&state.audioCtx){
    const fx=c.audioEffect||"none";
@@ -549,6 +558,7 @@ function syncMedia(forceSeek){
   }
   if(state.playing&&el.paused)el.play().catch(()=>{});
   else if(!state.playing&&!el.paused)el.pause();
+  if(audioElement!==el){if(state.playing&&audioElement.paused)audioElement.play().catch(()=>{});else if(!state.playing&&!audioElement.paused)audioElement.pause()}
  });
 }
 function updateTimeUI(){$("timecode").textContent=fmt(state.playhead);$("previewTime").textContent=fmt(state.playhead);$("durationLabel").textContent="مدت: "+shortTime(projectDuration());$("playhead").style.left=(state.playhead*state.pxPerSec)+"px";updateKeyframeInspector()}
@@ -557,7 +567,7 @@ async function play(){if(state.playing){stopPlayback();return}if(state.playhead>
 function stopPlayback(){state.playing=false;cancelAnimationFrame(state.raf);state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause()});$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");updateTimeUI();drawFrame()}
 function setPlayhead(t){state.playhead=Math.max(0,Math.min(projectDuration()||9999,t));syncMedia(true);drawFrame();updateTimeUI()}
 function splitSelected(){const c=selected();if(!c){toast("ابتدا یک کلیپ انتخاب کن.");return}const local=state.playhead-c.start,minFrame=1/Math.max(1,Number(state.project.fps)||30);if(local<minFrame-.0001||local>c.duration-minFrame+.0001){toast("نشانگر باید دست‌کم یک فریم از لبه‌های کلیپ فاصله داشته باشد.");return}pushHistory();const a=clone(c),b=clone(c);a.id=uid();b.id=uid();a.duration=local;a.sourceOut=a.sourceIn+(window.PLANStudioPro?window.PLANStudioPro.integrateSpeed(c.speedCurve,local,c.speed,c.duration):local*c.speed);b.start=c.start+local;b.sourceIn=a.sourceOut;b.duration=c.duration-local;splitClipKeyframes(c,a,b,local);if(window.PLANStudioPro){const curve=window.PLANStudioPro.splitSpeedCurve(c.speedCurve,local,c.duration,c.speed);a.speedCurve=curve.left;b.speedCurve=curve.right;}b.transitionIn="none";delete b.transitionPreviousId;delete b.transitionOverlap;delete b.transitionAddedDuration;deleteClipRaw(c.id);state.project.clips.push(a,b);state.selectedClip=b.id;renderAll();scheduleSave();toast("کلیپ از محل نشانگر جدا شد.")}
-function disposeClipMedia(id){const n=state.mediaNodes.get(id);if(!n)return;try{if(n.el&&typeof n.el.pause==="function")n.el.pause()}catch(e){}for(const part of ["source","filter","gate","compressor","gain","analyser"]){try{if(n[part]&&typeof n[part].disconnect==="function")n[part].disconnect()}catch(e){}}try{if(n.el.srcObject){n.el.srcObject.getTracks().forEach(t=>t.stop());n.el.srcObject=null}}catch(e){}try{n.el.removeAttribute("src");n.el.load();n.el.remove()}catch(e){}state.mediaNodes.delete(id)}
+function disposeClipMedia(id){const n=state.mediaNodes.get(id);if(!n)return;try{if(n.el&&typeof n.el.pause==="function")n.el.pause()}catch(e){}for(const part of ["source","filter","gate","compressor","gain","analyser"]){try{if(n[part]&&typeof n[part].disconnect==="function")n[part].disconnect()}catch(e){}}try{if(n.audioEl){n.audioEl.pause();n.audioEl.removeAttribute("src");n.audioEl.load();n.audioEl.remove()}}catch(e){}try{if(n.el.srcObject){n.el.srcObject.getTracks().forEach(t=>t.stop());n.el.srcObject=null}}catch(e){}try{n.el.removeAttribute("src");n.el.load();n.el.remove()}catch(e){}state.mediaNodes.delete(id)}
 function disposeAllMediaNodes(){for(const id of Array.from(state.mediaNodes.keys()))disposeClipMedia(id)}
 function disposeOrphanMediaNodes(){const live=new Set(state.project.clips.map(c=>c.id));for(const id of Array.from(state.mediaNodes.keys()))if(!live.has(id))disposeClipMedia(id)}
 function deleteClipRaw(id){state.project.clips=state.project.clips.filter(c=>c.id!==id);disposeClipMedia(id)}
