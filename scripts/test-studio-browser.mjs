@@ -67,11 +67,64 @@ try{
  await page.waitForFunction(()=>document.querySelectorAll("#trackRows .keyframe-marker").length>=2,{timeout:10000});
  assert.ok((await page.locator("#kfCount").textContent()).includes("2"),"two keyframes should be recorded");
 
+ // Import a real SVG image and verify that asynchronous image decoding reaches Canvas.
+ const svg=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#ff0055"/></svg>');
+ await page.locator("#mediaFiles").setInputFiles({name:"plan-test-frame.svg",mimeType:"image/svg+xml",buffer:svg});
+ await page.waitForFunction(()=>document.querySelectorAll("#mediaList .media-item").length===2,{timeout:10000});
+ await page.locator("#mediaList .media-item").nth(1).dblclick();
+ await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip").length>=3,{timeout:10000});
+ await page.locator("#toStart").click();
+ await page.waitForFunction(()=>{
+  const canvas=document.querySelector("#preview");if(!canvas)return false;
+  const p=canvas.getContext("2d").getImageData(12,12,1,1).data;
+  return p[0]>220&&p[1]<40&&p[2]>50&&p[2]<100;
+ },{timeout:10000});
+
+ // Generate a short WebM video in Chromium to exercise video metadata, playback and timeline rendering.
+ const generatedVideo=await page.evaluate(async()=>{
+  const canvas=document.createElement("canvas");canvas.width=160;canvas.height=90;
+  const ctx=canvas.getContext("2d"),stream=canvas.captureStream(12);
+  const mime=["video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));
+  if(!mime)throw new Error("Chromium has no WebM MediaRecorder codec");
+  const recorder=new MediaRecorder(stream,{mimeType:mime}),chunks=[];
+  const stopped=new Promise((resolve,reject)=>{
+   recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data)};
+   recorder.onstop=resolve;recorder.onerror=event=>reject(event.error||new Error("video recorder failed"));
+  });
+  recorder.start();
+  for(let frame=0;frame<18;frame++){
+   ctx.fillStyle=frame%2?"#16a085":"#f39c12";ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle="#ffffff";ctx.fillRect(frame*7,20,24,24);
+   await new Promise(resolve=>setTimeout(resolve,85));
+  }
+  recorder.stop();await stopped;stream.getTracks().forEach(track=>track.stop());
+  const blob=new Blob(chunks,{type:mime}),bytes=new Uint8Array(await blob.arrayBuffer());
+  let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return {base64:btoa(binary),mime,size:blob.size};
+ });
+ assert.ok(generatedVideo.size>1000,"generated video fixture must not be empty");
+ await page.locator("#mediaFiles").setInputFiles({name:"plan-test-motion.webm",mimeType:"video/webm",buffer:Buffer.from(generatedVideo.base64,"base64")});
+ await page.waitForFunction(()=>document.querySelectorAll("#mediaList .media-item").length===3,{timeout:10000});
+ await page.locator("#mediaList .media-item").nth(2).dblclick();
+ await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip").length>=4,{timeout:15000});
+ await page.locator("#toEnd").click();
+ await page.locator("#toStart").click();
+
  // Saving the edited project must still succeed after media, ripple and keyframe operations.
  await page.locator("#saveProject").click();
  await page.waitForFunction(()=>document.querySelector("#saveState")?.textContent.includes("ذخیره شد"),{timeout:10000});
+
+ // Exercise the real Canvas + MediaRecorder export path and verify a non-empty downloadable file.
+ const downloadPromise=page.waitForEvent("download",{timeout:30000});
+ await page.locator("#exportVideo").click();
+ const download=await downloadPromise;
+ const downloadPath=await download.path();
+ assert.ok(downloadPath,"export must produce a downloadable file");
+ const exported=await readFile(downloadPath);
+ assert.ok(exported.length>2000,"exported video file must contain encoded media data");
+ await page.waitForFunction(()=>!document.querySelector("#progress")?.classList.contains("open"),{timeout:10000});
  assert.deepEqual(pageErrors,[],"browser runtime must not throw uncaught page errors");
- console.log("PLAN Studio Chromium smoke test passed: audio import, waveform, copy/paste, ripple delete, keyframes and save.");
+ console.log("PLAN Studio Chromium E2E passed: WAV import/waveform, SVG preview, WebM video import, copy/paste, ripple delete, keyframes, save and real video export.");
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
