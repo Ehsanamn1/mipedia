@@ -6,7 +6,7 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   "use strict";
   const PROPERTIES=["opacity","scale","x","y","volume"];
-  const finite=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
+  const finite=(value,fallback)=>value===null||value===undefined||value===""?fallback:Number.isFinite(Number(value))?Number(value):fallback;
   function normalizeKeyframes(input,duration){
     const limit=Math.max(.05,finite(duration,.05)),result={};
     for(const property of PROPERTIES){
