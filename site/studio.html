@@ -895,6 +895,23 @@ window.PLAN_MUSIC_LIBRARY=function(host){
  if(assets.length){const own=document.createElement("div");own.className="library-group-title";own.textContent="فایل‌های صوتی واردشده";host.append(own);assets.forEach(a=>addLibraryCard(host,"♫",a.name,shortTime(a.duration||0)+" · "+niceSize(a.size),()=>addClip(a,"A2"),"فایل من","افزودن"))}
 };
 
+
+const proApi={
+ state,$,uid,clone,toast,pushHistory,renderAll,renderTimeline,renderFrame,drawFrame,
+ scheduleSave,selected,assetDuration,mediaElement,setPlayhead,ensureAudio,dbPut,
+ disposeAllMediaNodes,addText,projectDuration,downloadBlob,assetUrl,stopPlayback,play
+};
+const renderMediaBeforePro=renderMedia;
+renderMedia=function(){
+ if(state.activeTab==="pro"&&window.PLANStudioPro){window.PLANStudioPro.attach(proApi).renderTools($("mediaList"))}
+ else renderMediaBeforePro();
+};
+const renderInspectorBeforePro=renderInspector;
+renderInspector=function(){
+ renderInspectorBeforePro();
+ if(window.PLANStudioPro)window.PLANStudioPro.attach(proApi).renderInspector();
+};
+
 init();
 })();
 </script>
