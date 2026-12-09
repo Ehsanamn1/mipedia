@@ -224,7 +224,7 @@ async function saveProject(){try{if(!state.db)throw Error("ذخیره‌سازی
 function createClip(asset,trackId,start){const dur=asset.type==="image"?4:Math.max(.2,asset.duration||3);return {id:uid(),assetId:asset.id,trackId,start:Math.max(0,start),sourceIn:0,sourceOut:dur,duration:dur,speed:1,volume:1,muted:false,opacity:100,fit:"cover",x:0,y:0,scale:1,brightness:100,contrast:100,saturation:100,fadeIn:0,fadeOut:0,transition:"none",transitionIn:"none",transitionDuration:.65,effect:"none",effectStrength:1,audioEffect:"none",frame:false,text:"",fontSize:66,color:"#ffffff",fontFamily:"Vazirmatn",align:"center",textBg:true,stroke:true,position:"center",locked:false}}
 function trackFor(type){if(type==="audio")return "A1";if(type==="image")return "V1";return "V1"}
 function addClip(asset,trackId,start){if(!asset)return;const target=state.project.tracks.find(t=>t.id===trackId);if(target&&(asset.type==="audio"?target.kind!=="audio":target.kind!=="video"&&target.kind!=="image")){toast("این نوع رسانه را نمی‌توان روی این ترک قرار داد.");return}pushHistory();const same=state.project.clips.filter(c=>c.trackId===trackId);const pos=start==null?Math.max(0,...same.map(c=>c.start+c.duration)):start;const clip=createClip(asset,trackId||trackFor(asset.type),pos);state.project.clips.push(clip);state.selectedClip=clip.id;state.playhead=clip.start;renderAll();scheduleSave();toast("کلیپ به تایم‌لاین اضافه شد.")}
-async async function importFiles(files){
+async function importFiles(files){
  let count=0,failed=0;
  for(const file of Array.from(files||[])){
   if(!file||!file.size)continue;
