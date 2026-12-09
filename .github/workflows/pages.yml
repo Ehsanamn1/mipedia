@@ -26,6 +26,8 @@ jobs:
 
       - name: Validate PLAN application
         run: node scripts/validate-static.mjs
+      - name: Test editor core
+        run: node --test scripts/test-studio-core.mjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
