@@ -325,8 +325,8 @@ async function renderMusicPreset(spec){
   const step=(spec.id==="ambient"||spec.id==="cinema"||spec.id==="piano")?beat:beat/2;
   for(let n=0;n<Math.ceil(bar/step);n++){
    const arp=spec.arp[n%spec.arp.length],when=at+n*step;
-   addSynthNote(ctx,midiHz(spec.root+arp+24),when,step*.78,spec.id==="piano"?.035:.024,spec.id==="piano"?"sine":"triangle",(n%2?-.25:.25),.012,.18);
-   if(spec.id==="piano")addSynthNote(ctx,midiHz(spec.root+arp+36),when,step*.5,.009,"sine",n%2?.18:-.18,.006,.12);
+   addSynthNote(ctx,midiHz(spec.root+arp+24),when,step*.78,spec.id==="piano" ? .035 : .024,spec.id==="piano"?"sine":"triangle",(n%2?-.25:.25),.012,.18);
+   if(spec.id==="piano")addSynthNote(ctx,midiHz(spec.root+arp+36),when,step*.5,.009,"sine",n%2 ? .18 : -.18,.006,.12);
   }
   if(spec.drums){
    for(let q=0;q<4;q++){
