@@ -84,7 +84,7 @@
     const upper=Math.max(lower,duration-minimum);
     const delta=Math.max(lower,Math.min(upper,finite(requestedDelta,0)));
     return {
-      delta,
+      delta:Object.is(delta,-0)?0:delta,
       start:Math.max(0,start+delta),
       sourceIn:Math.max(0,sourceIn+delta*speed),
       duration:Math.max(minimum,duration-delta)
