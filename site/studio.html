@@ -425,7 +425,7 @@ function wrapText(ctx,text,maxWidth){const words=String(text).split(/\s+/),lines
 function drawText(ctx,clip,w,h,t){
  let alpha=fadeAlpha(clip,t);const tr=clip.transitionIn||"none",p=tr==="none"?1:transitionProgress(clip,t);
  if(tr==="fade"||tr==="dissolve"||tr==="crossfade")alpha*=p;
- ctx.save();ctx.globalAlpha=alpha;
+ ctx.save();ctx.globalAlpha=alpha;const transformScale=Math.max(.1,Number(clip.scale)||1);ctx.translate(w/2+(Number(clip.x)||0)*w/100,h/2+(Number(clip.y)||0)*h/100);ctx.scale(transformScale,transformScale);ctx.translate(-w/2,-h/2);
  if(tr==="wipe"||tr==="wipe-left"){ctx.beginPath();ctx.rect(0,0,Math.max(1,w*p),h);ctx.clip()}
  else if(tr==="wipe-right"){ctx.beginPath();ctx.rect(w*(1-p),0,Math.max(1,w*p),h);ctx.clip()}
  if(tr==="slide-left")ctx.translate((1-p)*w,0);
