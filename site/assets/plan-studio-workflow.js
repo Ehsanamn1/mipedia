@@ -129,10 +129,10 @@ async function createAssociationEventProject(){
   if(selectedTitle)A.state.selectedClip=selectedTitle.id;
   A.state.playhead=0;A.setCanvasSize();A.renderAll();A.scheduleSave();
   await refreshSnapshots();
-  if(status)status.textContent="قالب ساخته شد: ۶ عنوان، ۷ Marker، Shot List و شاتر. برای بازیابی پروژه قبلی از فهرست Snapshotها استفاده کن.";
+  if(q("wfAssociationStatus"))q("wfAssociationStatus").textContent="قالب ساخته شد: ۶ عنوان، ۷ Marker، Shot List و شاتر. برای بازیابی پروژه قبلی از فهرست Snapshotها استفاده کن.";
   A.toast("پروژه آماده گزارش مراسم انجمن ساخته شد؛ فوتیج‌های واقعی را وارد کن.");
  }catch(error){
-  if(status)status.textContent="ساخت قالب کامل نشد: "+error.message;
+  if(q("wfAssociationStatus"))q("wfAssociationStatus").textContent="ساخت قالب کامل نشد: "+error.message;
   A.toast("خطا در ساخت قالب گزارش مراسم: "+error.message);
   console.error("PLAN association template failed",error);
  }
