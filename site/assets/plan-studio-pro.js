@@ -353,8 +353,9 @@
    try{
     for(let i=0;i<count;i++){
      const t=i/fps;api.setPlayhead(t);
+     const pending=[...state.mediaNodes.values()].map(node=>node.el).filter(el=>el&&el.tagName==="VIDEO"&&el.seeking);
+     if(pending.length)await Promise.all(pending.map(el=>new Promise(resolve=>{const done=()=>resolve();el.addEventListener("seeked",done,{once:true});setTimeout(done,250)})));
      await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
-     await new Promise(resolve=>setTimeout(resolve,12));
      api.drawFrame();
      const blob=await new Promise(resolve=>$("preview").toBlob(resolve,"image/png"));
      if(!blob)throw Error("PNG frame encode failed");
