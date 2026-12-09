@@ -117,7 +117,7 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 .keyframe-marker{position:absolute;top:3px;width:7px;height:7px;background:#fff;border:1px solid #287fbf;transform:rotate(45deg);z-index:2;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 .clip.has-keyframes{border-bottom:2px solid #e6c46f}
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body>
 <div class="app">
 <header class="top">
@@ -137,7 +137,7 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 <div class="workspace">
   <aside class="panel left">
     <div class="panel-head"><span>رسانه‌های پروژه</span><span id="assetCount" class="muted">۰ فایل</span></div>
-    <div class="tabs"><button class="tab active" data-tab="media">رسانه</button><button class="tab" data-tab="music">موسیقی</button><button class="tab" data-tab="effects">افکت‌ها</button><button class="tab" data-tab="transitions">ترنزیشن</button></div>
+    <div class="tabs"><button class="tab active" data-tab="media">رسانه</button><button class="tab" data-tab="music">موسیقی</button><button class="tab" data-tab="effects">افکت‌ها</button><button class="tab" data-tab="transitions">ترنزیشن</button><button class="tab" data-tab="pro">ابزار حرفه‌ای</button></div>
     <div class="bin-actions"><button class="btn primary" id="importMedia">+ وارد کردن فایل</button><button class="btn" id="fromLibrary">کتابخانه PLAN</button></div>
     <input id="mediaFiles" type="file" accept="video/*,audio/*,image/*" multiple hidden>
     <div class="media-list" id="mediaList"></div>
@@ -200,7 +200,7 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 <div class="progress-wrap" id="progress"><div class="progress-card"><strong id="progressTitle">در حال خروجی گرفتن…</strong><div class="progress-track"><i id="progressBar"></i></div><div class="progress-caption" id="progressText">در حال آماده‌سازی</div><button class="btn" id="cancelExport" style="margin-top:12px">لغو خروجی</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="hidden-media" id="mediaBin"></div>
-<script src="./assets/plan-studio-core.js"></script>
+<script src="./assets/plan-studio-core.js"></script><script src="./assets/plan-studio-pro.js"></script>
 <script>
 (function(){
 "use strict";
@@ -220,7 +220,7 @@ function dbReq(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>reso
 async function dbPut(store,val){const tx=state.db.transaction(store,"readwrite");tx.objectStore(store).put(val);return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 async function dbGet(store,key){return dbReq(state.db.transaction(store,"readonly").objectStore(store).get(key))}
 async function dbAll(store){return dbReq(state.db.transaction(store,"readonly").objectStore(store).getAll())}
-function assetUrl(asset){if(!state.objectUrls.has(asset.id))state.objectUrls.set(asset.id,URL.createObjectURL(asset.blob));return state.objectUrls.get(asset.id)}
+function assetUrl(asset,forceOriginal){const useProxy=!forceOriginal&&!state.exporting&&!!state.project.useProxy&&asset.type==="video"&&!!asset.proxyBlob;const key=asset.id+(useProxy?":proxy":":original");if(!state.objectUrls.has(key))state.objectUrls.set(key,URL.createObjectURL(useProxy?asset.proxyBlob:asset.blob));return state.objectUrls.get(key)}
 function projectDuration(){return Math.max(0,...state.project.clips.map(c=>c.start+c.duration),state.project.duration||0)}
 function selected(){return state.project.clips.find(c=>c.id===state.selectedClip)||null}
 function pushHistory(){const snap=JSON.stringify(state.project);if(state.history[state.historyIndex]===snap)return;state.history=state.history.slice(0,state.historyIndex+1);state.history.push(snap);if(state.history.length>60)state.history.shift();state.historyIndex=state.history.length-1}
@@ -368,7 +368,7 @@ const trim=addSection("برش و زمان‌بندی",'<div class="field-row"><d
 trim.querySelector("#iIn").value=clip.sourceIn;trim.querySelector("#iOut").value=clip.sourceOut;trim.querySelector("#iSpeed").value=clip.speed;trim.querySelector("#speedVal").textContent=clip.speed.toFixed(2)+"×";trim.querySelector("#iDuration").value=clip.duration.toFixed(2)+" ثانیه";
 trim.querySelector("#iIn").onchange=()=>{pushHistory();clip.sourceIn=Math.max(0,Math.min(Number(trim.querySelector("#iIn").value),clip.sourceOut-.1));clip.duration=(clip.sourceOut-clip.sourceIn)/clip.speed;renderAll();scheduleSave()};
 trim.querySelector("#iOut").onchange=()=>{pushHistory();clip.sourceOut=Math.min(assetDuration(clip),Math.max(clip.sourceIn+.1,Number(trim.querySelector("#iOut").value)));clip.duration=(clip.sourceOut-clip.sourceIn)/clip.speed;renderAll();scheduleSave()};
-trim.querySelector("#iSpeed").onpointerdown=()=>pushHistory();trim.querySelector("#iSpeed").onkeydown=()=>pushHistory();trim.querySelector("#iSpeed").oninput=()=>{clip.speed=Number(trim.querySelector("#iSpeed").value);clip.duration=(clip.sourceOut-clip.sourceIn)/clip.speed;trim.querySelector("#speedVal").textContent=clip.speed.toFixed(2)+"×";trim.querySelector("#iDuration").value=clip.duration.toFixed(2)+" ثانیه";renderTimeline();renderFrame();scheduleSave()};
+trim.querySelector("#iSpeed").onpointerdown=()=>pushHistory();trim.querySelector("#iSpeed").onkeydown=()=>pushHistory();trim.querySelector("#iSpeed").oninput=()=>{clip.speed=Number(trim.querySelector("#iSpeed").value);clip.speedCurve=[];clip.duration=(clip.sourceOut-clip.sourceIn)/clip.speed;trim.querySelector("#speedVal").textContent=clip.speed.toFixed(2)+"×";trim.querySelector("#iDuration").value=clip.duration.toFixed(2)+" ثانیه";renderTimeline();renderFrame();scheduleSave()};
 trim.querySelector("#setIn").onclick=()=>{pushHistory();const delta=Math.max(0,state.playhead-clip.start)*clip.speed;clip.sourceIn=Math.min(clip.sourceOut-.1,clip.sourceIn+delta);clip.duration=(clip.sourceOut-clip.sourceIn)/clip.speed;renderAll();scheduleSave()};
 trim.querySelector("#setOut").onclick=()=>{pushHistory();const delta=Math.max(0,state.playhead-clip.start)*clip.speed;clip.sourceOut=Math.max(clip.sourceIn+.1,Math.min(assetDuration(clip),clip.sourceIn+delta));clip.duration=(clip.sourceOut-clip.sourceIn)/clip.speed;renderAll();scheduleSave()};
 const sound=addSection("صدا",'<div class="field"><label>بلندی صدا · <b id="volVal"></b></label><input id="iVolume" type="range" min="0" max="2" step=".05"></div><label class="field-check"><input id="iMute" type="checkbox"> بی‌صدا</label><div class="field-row"><div class="field"><label>Fade In</label><input id="iFadeIn" type="number" min="0" max="5" step=".1"></div><div class="field"><label>Fade Out</label><input id="iFadeOut" type="number" min="0" max="5" step=".1"></div></div>');
@@ -438,7 +438,17 @@ function seekKeyframe(direction){
  if(next)setPlayhead(clip.start+next.time);else toast("Keyframe دیگری در این جهت وجود ندارد.");
 }
 
-function drawCover(ctx,source,w,h,clip){const sw=source.videoWidth||source.naturalWidth||w,sh=source.videoHeight||source.naturalHeight||h;if(!sw||!sh)return;const scale=Math.max(w/sw,h/sh)*(clip.fit==="contain"?Math.min(w/sw,h/sh)/Math.max(w/sw,h/sh):1)*clip.scale;const dw=sw*scale,dh=sh*scale;const x=(w-dw)/2+(clip.x||0)*w/100,y=(h-dh)/2+(clip.y||0)*h/100;ctx.save();const looks={cinematic:"contrast(1.12) saturate(.88) sepia(.08)",warm:"sepia(.2) saturate(1.12)",mono:"grayscale(1) contrast(1.12)",vintage:"sepia(.32) contrast(.94) saturate(.82)",teal:"hue-rotate(155deg) saturate(1.16)",dream:"brightness(1.08) saturate(.82)",noir:"grayscale(1) contrast(1.34)",soft:"contrast(.92) saturate(.9)"};ctx.filter="brightness("+(clip.brightness||100)+"%) contrast("+(clip.contrast||100)+"%) saturate("+(clip.saturation||100)+"%) "+(looks[clip.effect]||"")+" blur("+(clip.transitionBlur||0)+"px)";ctx.drawImage(source,x,y,dw,dh);ctx.restore()}
+function drawCover(ctx,source,w,h,clip){
+ const drawBase=target=>{
+  const sw=source.videoWidth||source.naturalWidth||w,sh=source.videoHeight||source.naturalHeight||h;if(!sw||!sh)return;
+  const scale=Math.max(w/sw,h/sh)*(clip.fit==="contain"?Math.min(w/sw,h/sh)/Math.max(w/sw,h/sh):1)*clip.scale;
+  const dw=sw*scale,dh=sh*scale,x=(w-dw)/2+(clip.x||0)*w/100,y=(h-dh)/2+(clip.y||0)*h/100;
+  target.save();const looks={cinematic:"contrast(1.12) saturate(.88) sepia(.08)",warm:"sepia(.2) saturate(1.12)",mono:"grayscale(1) contrast(1.12)",vintage:"sepia(.32) contrast(.94) saturate(.82)",teal:"hue-rotate(155deg) saturate(1.16)",dream:"brightness(1.08) saturate(.82)",noir:"grayscale(1) contrast(1.34)",soft:"contrast(.92) saturate(.9)"};
+  target.filter="brightness("+(clip.brightness||100)+"%) contrast("+(clip.contrast||100)+"%) saturate("+(clip.saturation||100)+"%) "+(looks[clip.effect]||"")+" blur("+(clip.transitionBlur||0)+"px)";
+  target.drawImage(source,x,y,dw,dh);target.restore();
+ };
+ if(window.PLANStudioPro)window.PLANStudioPro.renderProcessed(ctx,source,w,h,clip,drawBase);else drawBase(ctx);
+}
 function wrapText(ctx,text,maxWidth){const words=String(text).split(/\s+/),lines=[];let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
 function drawText(ctx,clip,w,h,t){
  let alpha=fadeAlpha(clip,t);const tr=clip.transitionIn||"none",p=tr==="none"?1:transitionProgress(clip,t);
@@ -483,7 +493,7 @@ function mediaElement(clip,asset){
  return el;
 }
 function ensureAudio(){if(!state.audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("مرورگر از Web Audio پشتیبانی نمی‌کند");state.audioCtx=new C();state.master=state.audioCtx.createGain();state.master.gain.value=1;state.master.connect(state.audioCtx.destination);state.audioDestination=state.audioCtx.createMediaStreamDestination();state.master.connect(state.audioDestination)}return state.audioCtx}
-function wireAudio(node){try{const ctx=ensureAudio();node.source=ctx.createMediaElementSource(node.el);node.filter=ctx.createBiquadFilter();node.filter.type="peaking";node.filter.frequency.value=1200;node.filter.Q.value=.7;node.filter.gain.value=0;node.gain=ctx.createGain();node.source.connect(node.filter);node.filter.connect(node.gain);node.gain.connect(state.master)}catch(e){console.warn("Audio route",e)}}
+function wireAudio(node){try{const ctx=ensureAudio();node.source=ctx.createMediaElementSource(node.el);node.filter=ctx.createBiquadFilter();node.filter.type="peaking";node.filter.frequency.value=1200;node.filter.Q.value=.7;node.filter.gain.value=0;node.gate=ctx.createGain();node.gate.gain.value=1;node.compressor=ctx.createDynamicsCompressor();node.compressor.threshold.value=-24;node.compressor.knee.value=24;node.compressor.ratio.value=3;node.compressor.attack.value=.012;node.compressor.release.value=.22;node.gain=ctx.createGain();node.analyser=ctx.createAnalyser();node.analyser.fftSize=1024;node.source.connect(node.filter);node.filter.connect(node.gate);node.gate.connect(node.compressor);node.compressor.connect(node.gain);node.gain.connect(state.master);node.gain.connect(node.analyser)}catch(e){console.warn("Audio route",e)}}
 function syncMedia(forceSeek){
  const t=state.playhead;
  state.project.clips.forEach(c=>{
@@ -498,8 +508,8 @@ function syncMedia(forceSeek){
    return;
   }
   const el=mediaElement(c,asset);node=state.mediaNodes.get(c.id);if(!el||!node)return;
-  const sourceTime=c.sourceIn+Math.max(0,t-c.start)*c.speed;
-  if(el.playbackRate!==c.speed){try{el.playbackRate=c.speed;el.preservesPitch=true}catch(e){}}
+  const local=Math.max(0,t-c.start),speedCurve=window.PLANStudioPro?window.PLANStudioPro.speedAt(c.speedCurve,local,c.speed,c.duration):c.speed,sourceOffset=window.PLANStudioPro?window.PLANStudioPro.integrateSpeed(c.speedCurve,local,c.speed,c.duration):local*c.speed,sourceTime=Math.min(c.sourceOut||asset.duration||Infinity,c.sourceIn+sourceOffset);
+  if(el.playbackRate!==speedCurve){try{el.playbackRate=speedCurve;el.preservesPitch=true}catch(e){}}
   const current=Number(el.currentTime)||0;
   if(forceSeek||Math.abs(current-sourceTime)>.28){
    try{el.currentTime=Math.max(0,Math.min(sourceTime,Math.max(0,(asset.duration||sourceTime)-.03)))}catch(e){}
@@ -517,6 +527,24 @@ function syncMedia(forceSeek){
    let level=gain;
    if(c.fadeIn)level*=Math.min(1,local/c.fadeIn);
    if(c.fadeOut)level*=Math.min(1,(c.duration-local)/c.fadeOut);
+   if(node.analyser&&c.noiseGate>0&&node.gate){
+    const samples=new Float32Array(node.analyser.fftSize);node.analyser.getFloatTimeDomainData(samples);
+    let sum=0;for(let i=0;i<samples.length;i++)sum+=samples[i]*samples[i];const rms=Math.sqrt(sum/samples.length);
+    const gateLevel=rms<Number(c.noiseGate)?0.16:1;node.gate.gain.setTargetAtTime(gateLevel,state.audioCtx.currentTime,.045);
+   }else if(node.gate)node.gate.gain.setTargetAtTime(1,state.audioCtx.currentTime,.05);
+   if(node.compressor){
+    node.compressor.ratio.setTargetAtTime(c.compression?5:1,state.audioCtx.currentTime,.08);
+    node.compressor.threshold.setTargetAtTime(c.compression?-26:-6,state.audioCtx.currentTime,.08);
+   }
+   if(c.autoDuck){
+    const voiceActive=state.project.clips.some(other=>{
+     if(other.id===c.id||!other.voice||other.muted||t<other.start||t>=other.start+other.duration)return false;
+     const voiceNode=state.mediaNodes.get(other.id);if(!voiceNode||!voiceNode.analyser)return false;
+     const data=new Float32Array(voiceNode.analyser.fftSize);voiceNode.analyser.getFloatTimeDomainData(data);
+     let energy=0;for(let i=0;i<data.length;i++)energy+=data[i]*data[i];return Math.sqrt(energy/data.length)>.018;
+    });
+    if(voiceActive)level*=.24;
+   }
    node.gain.gain.setTargetAtTime(Math.max(0,level),state.audioCtx.currentTime,.025);
   }
   if(state.playing&&el.paused)el.play().catch(()=>{});
@@ -528,7 +556,7 @@ function loop(){if(!state.playing)return;const now=performance.now();state.playh
 async function play(){if(state.playing){stopPlayback();return}if(state.playhead>=projectDuration())state.playhead=0;try{await ensureAudio().resume()}catch(e){}state.playing=true;state.clockStart=state.playhead;state.clockAt=performance.now();$("playPause").textContent="Ⅱ";$("playPause").setAttribute("aria-label","توقف");syncMedia(true);state.raf=requestAnimationFrame(loop)}
 function stopPlayback(){state.playing=false;cancelAnimationFrame(state.raf);state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause()});$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");updateTimeUI();drawFrame()}
 function setPlayhead(t){state.playhead=Math.max(0,Math.min(projectDuration()||9999,t));syncMedia(true);drawFrame();updateTimeUI()}
-function splitSelected(){const c=selected();if(!c){toast("ابتدا یک کلیپ انتخاب کن.");return}const local=state.playhead-c.start,minFrame=1/Math.max(1,Number(state.project.fps)||30);if(local<minFrame-.0001||local>c.duration-minFrame+.0001){toast("نشانگر باید دست‌کم یک فریم از لبه‌های کلیپ فاصله داشته باشد.");return}pushHistory();const a=clone(c),b=clone(c);a.id=uid();b.id=uid();a.duration=local;a.sourceOut=a.sourceIn+local*a.speed;b.start=c.start+local;b.sourceIn=c.sourceIn+local*c.speed;b.duration=c.duration-local;splitClipKeyframes(c,a,b,local);b.transitionIn="none";delete b.transitionPreviousId;delete b.transitionOverlap;delete b.transitionAddedDuration;deleteClipRaw(c.id);state.project.clips.push(a,b);state.selectedClip=b.id;renderAll();scheduleSave();toast("کلیپ از محل نشانگر جدا شد.")}
+function splitSelected(){const c=selected();if(!c){toast("ابتدا یک کلیپ انتخاب کن.");return}const local=state.playhead-c.start,minFrame=1/Math.max(1,Number(state.project.fps)||30);if(local<minFrame-.0001||local>c.duration-minFrame+.0001){toast("نشانگر باید دست‌کم یک فریم از لبه‌های کلیپ فاصله داشته باشد.");return}pushHistory();const a=clone(c),b=clone(c);a.id=uid();b.id=uid();a.duration=local;a.sourceOut=a.sourceIn+(window.PLANStudioPro?window.PLANStudioPro.integrateSpeed(c.speedCurve,local,c.speed,c.duration):local*c.speed);b.start=c.start+local;b.sourceIn=a.sourceOut;b.duration=c.duration-local;splitClipKeyframes(c,a,b,local);if(window.PLANStudioPro){const curve=window.PLANStudioPro.splitSpeedCurve(c.speedCurve,local,c.duration,c.speed);a.speedCurve=curve.left;b.speedCurve=curve.right;}b.transitionIn="none";delete b.transitionPreviousId;delete b.transitionOverlap;delete b.transitionAddedDuration;deleteClipRaw(c.id);state.project.clips.push(a,b);state.selectedClip=b.id;renderAll();scheduleSave();toast("کلیپ از محل نشانگر جدا شد.")}
 function disposeClipMedia(id){const n=state.mediaNodes.get(id);if(!n)return;try{n.el.pause()}catch(e){}try{if(n.source)n.source.disconnect()}catch(e){}try{if(n.filter)n.filter.disconnect()}catch(e){}try{if(n.gain)n.gain.disconnect()}catch(e){}try{if(n.el.srcObject){n.el.srcObject.getTracks().forEach(t=>t.stop());n.el.srcObject=null}}catch(e){}try{n.el.removeAttribute("src");n.el.load();n.el.remove()}catch(e){}state.mediaNodes.delete(id)}
 function disposeAllMediaNodes(){for(const id of Array.from(state.mediaNodes.keys()))disposeClipMedia(id)}
 function disposeOrphanMediaNodes(){const live=new Set(state.project.clips.map(c=>c.id));for(const id of Array.from(state.mediaNodes.keys()))if(!live.has(id))disposeClipMedia(id)}
@@ -630,7 +658,7 @@ function normalizeLoadedProject(){
   clip.volume=Math.max(0,Math.min(2,Number(clip.volume==null?1:clip.volume)));
   clip.fadeIn=Math.max(0,Number(clip.fadeIn)||0);clip.fadeOut=Math.max(0,Number(clip.fadeOut)||0);
   clip.transitionIn=clip.transitionIn||clip.transition||"none";clip.transitionDuration=Math.max(.15,Math.min(2,Number(clip.transitionDuration)||.65));
-  clip.sourceIn=Math.max(0,Number(clip.sourceIn)||0);clip.sourceOut=Math.max(clip.sourceIn+.05,Number(clip.sourceOut)||clip.sourceIn+clip.duration*clip.speed);clip.brightness=Number(clip.brightness)||100;clip.contrast=Number(clip.contrast)||100;clip.saturation=Number(clip.saturation)||100;clip.scale=Math.max(.1,Number(clip.scale)||1);clip.x=Number(clip.x)||0;clip.y=Number(clip.y)||0;clip.fit=clip.fit==="contain"?"contain":"cover";clip.keyframes=normalizeKeyframes(clip.keyframes,clip.duration);clip.effect=clip.effect||"none";clip.audioEffect=clip.audioEffect||"none";
+  clip.sourceIn=Math.max(0,Number(clip.sourceIn)||0);clip.sourceOut=Math.max(clip.sourceIn+.05,Number(clip.sourceOut)||clip.sourceIn+clip.duration*clip.speed);clip.brightness=Number(clip.brightness)||100;clip.contrast=Number(clip.contrast)||100;clip.saturation=Number(clip.saturation)||100;clip.scale=Math.max(.1,Number(clip.scale)||1);clip.x=Number(clip.x)||0;clip.y=Number(clip.y)||0;clip.fit=clip.fit==="contain"?"contain":"cover";clip.keyframes=normalizeKeyframes(clip.keyframes,clip.duration);clip.speedCurve=window.PLANStudioPro?window.PLANStudioPro.normalizeSpeedCurve(clip.speedCurve,clip.duration,clip.speed):[];clip.grade=clip.grade||{exposure:0,temperature:0,tint:0,highlights:0,shadows:0,gamma:1,contrast:1,saturation:1};clip.mask=clip.mask||{enabled:false,type:"none",x:.5,y:.5,width:.78,height:.78,feather:0,invert:false};clip.chromaKey=clip.chromaKey||{enabled:false,color:"#00ff00",tolerance:45,softness:35,despill:.3};clip.noiseGate=Math.max(0,Math.min(.08,Number(clip.noiseGate)||0));clip.effect=clip.effect||"none";clip.audioEffect=clip.audioEffect||"none";
   return clip;
  });
  p.updatedAt=Number(p.updatedAt)||Date.now();state.project=p;
@@ -649,7 +677,7 @@ function decorateStudioControls(){
  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h2"/>',
  first:'<path d="M5 4v16M19 5 8 12l11 7z"/>',last:'<path d="M19 4v16M5 5l11 7-11 7z"/>',prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>'
  };
- const actions={importMedia:"add",fromLibrary:"library",newProject:"add",saveProject:"save",exportProject:"upload",importProject:"download",exportVideo:"download",addVideoTrack:"video",addAudioTrack:"music",addTitle:"text",splitClip:"scissors",duplicateClip:"copy",deleteClip:"trash",undo:"undo",redo:"redo",reelTemplate:"video",freezeFrame:"crop",setIn:"first",setOut:"last",moveNow:"crop",duplicateNow:"copy",deleteNow:"trash"};
+ const actions={importMedia:"add",fromLibrary:"library",newProject:"add",saveProject:"save",exportProject:"upload",importProject:"download",exportVideo:"download",addVideoTrack:"video",addAudioTrack:"music",addTitle:"text",splitClip:"scissors",duplicateClip:"copy",deleteClip:"trash",undo:"undo",redo:"redo",reelTemplate:"video",freezeFrame:"crop",setIn:"first",setOut:"last",moveNow:"crop",duplicateNow:"copy",deleteNow:"trash",rippleDelete:"trash"};
  Object.entries(actions).forEach(([id,name])=>{const el=$(id);if(!el||el.dataset.iconized)return;const label=el.textContent.trim();el.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg><span>'+label+'</span>';el.dataset.iconized="1"});
  const round={toStart:"first",stepBack:"prev",stepForward:"next",toEnd:"last"};
  Object.entries(round).forEach(([id,name])=>{const el=$(id);if(!el||el.dataset.iconized)return;el.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg>';el.dataset.iconized="1"});
