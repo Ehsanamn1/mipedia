@@ -100,6 +100,15 @@ new Script(proEngine,{filename:"site/assets/plan-studio-pro.js"});
 assert.ok(readFileSync("site/studio.html","utf8").includes("plan-studio-pro.js"),"Studio must load Pro engine");
 assert.ok(readFileSync("site/studio.html","utf8").includes("data-tab=\"pro\""),"Studio must expose Pro tools tab");
 assert.ok(readFileSync("site/studio.html","utf8").includes("plan-studio-pro.css"),"Studio must load Pro styles");
+assert.ok(readFileSync("site/studio.html","utf8").includes("mediabunny.bundle.js"),"Studio must load the offline MP4 bundle");
+assert.ok(existsSync("site/assets/plan-muxer-entry.js"));
+assert.ok(existsSync("site/assets/mediabunny.bundle.js"),"CI must bundle Mediabunny before validation");
+assert.ok(proEngine.includes("async function renderOfflineMp4("),"Pro engine must expose offline H.264 MP4 rendering");
+assert.ok(proEngine.includes("new Mp4OutputFormat()")&&proEngine.includes('codec:"avc"'),"Offline MP4 export must mux AVC video into MP4");
+assert.ok(proEngine.includes("getEncodableVideoCodecs"),"H.264 export must check runtime encoder support");
+assert.ok(proEngine.includes("new AudioBufferSource({codec:"), "Offline render must support an AAC audio source when available");
+assert.ok(pagesWorkflow.includes("mediabunny@1.66.5")&&pagesWorkflow.includes("mediabunny.bundle.js"),"Pages workflow must build the browser MP4 bundle");
+
 assert.ok(readFileSync(".github/workflows/pages.yml","utf8").includes("node --test scripts/test-studio-pro.mjs"),"Deploy must run Pro unit tests");
 
 const pagesWorkflow=readFileSync(".github/workflows/pages.yml","utf8");
