@@ -107,7 +107,8 @@ assert.ok(proEngine.includes("async function renderOfflineMp4("),"Pro engine mus
 assert.ok(proEngine.includes("new Mp4OutputFormat()")&&proEngine.includes('codec:"avc"'),"Offline MP4 export must mux AVC video into MP4");
 assert.ok(proEngine.includes("getEncodableVideoCodecs"),"H.264 export must check runtime encoder support");
 assert.ok(proEngine.includes("new AudioBufferSource({codec:"), "Offline render must support an AAC audio source when available");
-const workflowText=readFileSync(".github/workflows/pages.yml","utf8");\nassert.ok(workflowText.includes("mediabunny@1.66.5")&&workflowText.includes("mediabunny.bundle.js"),"Pages workflow must build the browser MP4 bundle");
+const workflowText=readFileSync(".github/workflows/pages.yml","utf8");
+assert.ok(workflowText.includes("mediabunny@1.66.5")&&workflowText.includes("mediabunny.bundle.js"),"Pages workflow must build the browser MP4 bundle");
 
 assert.ok(readFileSync(".github/workflows/pages.yml","utf8").includes("node --test scripts/test-studio-pro.mjs"),"Deploy must run Pro unit tests");
 
