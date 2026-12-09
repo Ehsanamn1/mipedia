@@ -2,7 +2,7 @@
  "use strict";
  const api=factory();
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
- if(root)root.PLANStudioPro=api;
+ if(root)globalThis.PLANStudioPro=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
  "use strict";
  const finite=(v,f=0)=>v===null||v===undefined||v===""?f:Number.isFinite(Number(v))?Number(v):f;
@@ -253,7 +253,7 @@
   function faNumber(n){return new Intl.NumberFormat("fa-IR").format(n)}
   function exportCaptions(){const data=buildSrt(captions());downloadText(data,(state.project.name||"PLAN")+".srt","text/srt;charset=utf-8");toast("فایل SRT ساخته شد.")}
   function startLiveSpeech(){
-   const Recognition=root.SpeechRecognition||root.webkitSpeechRecognition;
+   const Recognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
    if(!Recognition){toast("این مرورگر Speech Recognition را پشتیبانی نمی‌کند. از ورود SRT/VTT استفاده کن.");return}
    if(speech){try{speech.stop()}catch(e){}speech=null;toast("رونویسی زنده متوقف شد.");return}
    const rec=new Recognition();speech=rec;rec.lang="fa-IR";rec.continuous=true;rec.interimResults=true;
@@ -312,7 +312,7 @@
   async function createProxy(asset){
    if(proxyBusy){toast("یک ساخت Proxy در حال اجراست.");return}
    if(!asset||asset.type!=="video"){toast("Proxy فقط برای ویدئو ساخته می‌شود.");return}
-   if(!root.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast("این مرورگر از ساخت Proxy پشتیبانی نمی‌کند.");return}
+   if(!globalThis.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast("این مرورگر از ساخت Proxy پشتیبانی نمی‌کند.");return}
    proxyBusy=true;
    const video=document.createElement("video"),canvas=document.createElement("canvas");video.muted=true;video.preload="auto";video.src=api.assetUrl(asset,true);
    const waitEvent=(el,event)=>new Promise((resolve,reject)=>{const done=()=>{cleanup();resolve()},fail=()=>{cleanup();reject(el.error||Error("Media decode failed"))},cleanup=()=>{el.removeEventListener(event,done);el.removeEventListener("error",fail)};el.addEventListener(event,done,{once:true});el.addEventListener("error",fail,{once:true})});
@@ -340,7 +340,7 @@
   async function renderOfflineSequence(){
    if(!state.project.clips.length){toast("تایم‌لاین خالی است.");return}
    const fps=clamp(finite(state.project.fps,30),1,60),duration=api.projectDuration(),count=Math.ceil(duration*fps);
-   if(count>1800&&!root.confirm("این خروجی "+faNumber(count)+" فریم دارد و ممکن است فضای زیادی اشغال کند. ادامه می‌دهی؟"))return;
+   if(count>1800&&!globalThis.confirm("این خروجی "+faNumber(count)+" فریم دارد و ممکن است فضای زیادی اشغال کند. ادامه می‌دهی؟"))return;
    const files=[],oldTime=state.playhead,wasPlaying=state.playing,wasExporting=state.exporting;
    if(wasPlaying)api.stopPlayback();state.exporting=true;api.disposeAllMediaNodes();api.drawFrame();
    $("proOfflineProgress").textContent="در حال رندر فریم‌ها…";
@@ -382,9 +382,9 @@
    by("proCodecStatus").textContent=codecReport();
   }
   function codecReport(){
-   if(!root.MediaRecorder)return "MediaRecorder در این مرورگر در دسترس نیست.";
+   if(!globalThis.MediaRecorder)return "MediaRecorder در این مرورگر در دسترس نیست.";
    const mp4=MediaRecorder.isTypeSupported("video/mp4"),webm=MediaRecorder.isTypeSupported("video/webm");
-   const h264=typeof root.VideoEncoder!=="undefined";
+   const h264=typeof globalThis.VideoEncoder!=="undefined";
    return "MP4/MediaRecorder: "+(mp4?"پشتیبانی می‌شود":"در دسترس نیست؛ خروجی WebM استفاده می‌شود")+" · WebM: "+(webm?"پشتیبانی می‌شود":"خیر")+" · WebCodecs: "+(h264?"قابل بررسی":"در دسترس نیست")+". تضمین H.264 بین همهٔ دستگاه‌ها ممکن نیست.";
   }
   function renderInspector(){
