@@ -237,7 +237,9 @@
   const blob=new Blob([text],{type:mime||"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
  }
+ let attachedInstance=null;
  function attach(api){
+  if(attachedInstance&&attachedInstance.state===api.state)return attachedInstance.value;
   let silenceResult=null,speech=null,trackPick=false,trackTarget=null,proxyBusy=false;
   const $=api.$,state=api.state;
   const toast=api.toast;
@@ -493,7 +495,7 @@
    if(!trackPick)return;trackPick=false;const r=preview.getBoundingClientRect();trackTarget={x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1)};
    const status=$("proTrackStatus");if(status)status.textContent="نقطه انتخاب شد: "+Math.round(trackTarget.x*100)+"٪ / "+Math.round(trackTarget.y*100)+"٪";
   });
-  return {renderTools,renderInspector,exportCaptions,parseSubtitles,detectSilence,createProxy,renderOfflineSequence,getTrackTarget:()=>trackTarget};
+  const instance={renderTools,renderInspector,exportCaptions,parseSubtitles,detectSilence,createProxy,renderOfflineSequence,getTrackTarget:()=>trackTarget};attachedInstance={state:api.state,value:instance};return instance;
  }
  return Object.freeze({PROPERTIES,normalizeSpeedCurve,speedAt,integrateSpeed,splitSpeedCurve,parseTimestamp,parseSubtitles,timestampSrt,buildSrt,detectSilence,keptSegments,mapTimeThroughCuts,splitKeyframesAt,gradePixelData,chromaPixelData,maskPixelData,patchMatch,renderProcessed,createZip,attach});
 });
