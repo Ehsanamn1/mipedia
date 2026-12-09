@@ -39,17 +39,23 @@
   return finite(fallback,0);
  }
  function speedAt(curve,time,baseSpeed,duration){
-  const points=normalizeSpeedCurve(curve,duration||Math.max(.05,finite(time,.05)),baseSpeed);
+  const points=Array.isArray(curve)&&curve.length?curve:normalizeSpeedCurve([],duration||Math.max(.05,finite(time,.05)),baseSpeed);
   return clamp(evaluatePoints(points,time,baseSpeed),SPEED_MIN,SPEED_MAX);
  }
  function integrateSpeed(curve,time,baseSpeed,duration){
-  const t=Math.max(0,finite(time)),points=normalizeSpeedCurve(curve,duration||Math.max(.05,t),baseSpeed);
+  const t=Math.max(0,finite(time)),points=Array.isArray(curve)&&curve.length?curve:normalizeSpeedCurve([],duration||Math.max(.05,t),baseSpeed);
   if(t<=0)return 0;
   let total=0,prevT=0,prevV=speedAt(points,0,baseSpeed,duration),end=Math.min(t,duration||t);
   const breaks=points.filter(p=>p.time>0&&p.time<end).map(p=>p.time).concat([end]);
   for(const at of breaks){const v=speedAt(points,at,baseSpeed,duration);total+=(prevV+v)*.5*(at-prevT);prevT=at;prevV=v}
   if(t>end)total+=(t-end)*speedAt(points,end,baseSpeed,duration);
   return total;
+ }
+ function retimeSpeedCurve(curve,oldDuration,sourceSpan,baseSpeed){
+  const duration=Math.max(.05,finite(oldDuration,.05)),span=Math.max(.05,finite(sourceSpan,.05));
+  const points=normalizeSpeedCurve(curve,duration,baseSpeed),consumed=Math.max(.01,integrateSpeed(points,duration,baseSpeed,duration));
+  const nextDuration=clamp(duration*span/consumed,.05,Math.max(7200,duration*8)),factor=nextDuration/duration;
+  return {duration:nextDuration,curve:points.map(point=>({...point,time:point.time*factor})),averageSpeed:span/nextDuration};
  }
  function splitSpeedCurve(curve,splitTime,duration,baseSpeed){
   const points=normalizeSpeedCurve(curve,duration,baseSpeed),t=clamp(finite(splitTime),.001,Math.max(.002,duration-.001));
@@ -419,10 +425,8 @@
   function commitSpeedCurveDuration(clip){
    const oldDuration=Math.max(.05,finite(clip.duration,.05)),start=finite(clip.start),end=start+oldDuration;
    const sourceSpan=Math.max(.05,finite(clip.sourceOut,clip.sourceIn+oldDuration*clip.speed)-finite(clip.sourceIn));
-   const curve=normalizeSpeedCurve(clip.speedCurve,oldDuration,clip.speed),consumed=Math.max(.01,integrateSpeed(curve,oldDuration,clip.speed,oldDuration));
-   const newDuration=clamp(oldDuration*sourceSpan/consumed,.05,Math.max(7200,oldDuration*8)),factor=newDuration/oldDuration;
-   clip.speedCurve=curve.map(point=>({...point,time:point.time*factor}));
-   clip.duration=newDuration;
+   const retimed=retimeSpeedCurve(clip.speedCurve,oldDuration,sourceSpan,clip.speed),newDuration=retimed.duration;
+   clip.speedCurve=retimed.curve;clip.duration=newDuration;
    const delta=newDuration-oldDuration;
    if(Math.abs(delta)>.001){
     state.project.clips.forEach(other=>{if(other.id!==clip.id&&other.start>=end-.0001)other.start=Math.max(0,other.start+delta)});
@@ -512,5 +516,5 @@
   });
   const instance={renderTools,renderInspector,exportCaptions,parseSubtitles,detectSilence,createProxy,renderOfflineSequence,getTrackTarget:()=>trackTarget};attachedInstance={state:api.state,value:instance};return instance;
  }
- return Object.freeze({PROPERTIES,normalizeSpeedCurve,speedAt,integrateSpeed,splitSpeedCurve,parseTimestamp,parseSubtitles,timestampSrt,buildSrt,detectSilence,keptSegments,mapTimeThroughCuts,splitKeyframesAt,gradePixelData,chromaPixelData,maskPixelData,patchMatch,renderProcessed,createZip,attach});
+ return Object.freeze({PROPERTIES,normalizeSpeedCurve,speedAt,integrateSpeed,retimeSpeedCurve,splitSpeedCurve,parseTimestamp,parseSubtitles,timestampSrt,buildSrt,detectSilence,keptSegments,mapTimeThroughCuts,splitKeyframesAt,gradePixelData,chromaPixelData,maskPixelData,patchMatch,renderProcessed,createZip,attach});
 });
