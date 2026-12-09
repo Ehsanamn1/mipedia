@@ -100,7 +100,7 @@ new Script(proEngine,{filename:"site/assets/plan-studio-pro.js"});
 assert.ok(readFileSync("site/studio.html","utf8").includes("plan-studio-pro.js"),"Studio must load Pro engine");
 assert.ok(readFileSync("site/studio.html","utf8").includes("data-tab=\"pro\""),"Studio must expose Pro tools tab");
 assert.ok(readFileSync("site/studio.html","utf8").includes("plan-studio-pro.css"),"Studio must load Pro styles");
-assert.ok(pagesWorkflow.includes("node --test scripts/test-studio-pro.mjs"),"Deploy must run Pro unit tests");
+assert.ok(readFileSync(".github/workflows/pages.yml","utf8").includes("node --test scripts/test-studio-pro.mjs"),"Deploy must run Pro unit tests");
 
 const pagesWorkflow=readFileSync(".github/workflows/pages.yml","utf8");
 assert.ok(pagesWorkflow.includes("node --test scripts/test-studio-core.mjs"));
