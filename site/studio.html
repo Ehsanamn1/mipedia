@@ -609,9 +609,14 @@ async function startExport(){
  $("progressTitle").textContent="در حال خروجی گرفتن از پروژه";$("progressText").textContent="رندر محلی در مرورگر؛ فایل‌ها از دستگاه خارج نمی‌شوند.";
  try{
   stopPlayback();
+  disposeAllMediaNodes();drawFrame();
   canvasStream=$("preview").captureStream(30);
   let audioTracks=[];
-  try{await ensureAudio().resume();audioTracks=state.audioDestination.stream.getAudioTracks()}catch(audioError){console.warn("PLAN audio export unavailable",audioError)}
+  try{
+   const audioContext=ensureAudio();await audioContext.resume();
+   state.project.clips.filter(c=>{const a=state.assets.get(c.assetId);return a&&a.type==="audio"}).forEach(c=>mediaElement(c,state.assets.get(c.assetId)));
+   audioTracks=state.audioDestination.stream.getAudioTracks();
+  }catch(audioError){console.warn("PLAN audio export unavailable",audioError)}
   const stream=new MediaStream([...canvasStream.getVideoTracks(),...audioTracks]);
   recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000});state.exportRecorder=recorder;
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)state.exportChunks.push(e.data)};
@@ -637,7 +642,7 @@ async function startExport(){
   if(timer)clearInterval(timer);
   if(recorder&&recorder.state!=="inactive"){try{recorder.stop()}catch(e){}}
   if(canvasStream)canvasStream.getTracks().forEach(track=>track.stop());
-  stopPlayback();state.exporting=false;state.exportRecorder=null;
+  stopPlayback();state.exporting=false;state.exportRecorder=null;disposeAllMediaNodes();renderAll();
   $("exportVideo").disabled=false;$("progress").classList.remove("open");
  }
 }
