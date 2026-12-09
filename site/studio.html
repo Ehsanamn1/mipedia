@@ -17,7 +17,7 @@
 .btn.primary,.top-btn.primary{background:linear-gradient(110deg,#7897b8,#8eabc9);border-color:#9bb4cf}.round.play{background:#829fbe;border-color:#9ab4d0}
 html[data-plan-theme=light]{color-scheme:light;--bg:#eef1f5;--panel:#fff;--panel2:#f7f9fb;--line:#e1e7ee;--ink:#29384b;--muted:#77869a;--blue:#7898b9;--blue2:#6685a6}
 html[data-plan-theme=light] body{background:var(--bg);color:var(--ink)}html[data-plan-theme=light] .top,html[data-plan-theme=light] .panel{background:#fff;color:#34475e}html[data-plan-theme=light] .workspace{background:#e8edf3}html[data-plan-theme=light] .center,html[data-plan-theme=light] .timeline{background:#f8fafc}html[data-plan-theme=light] .preview-area{background:#edf1f5}html[data-plan-theme=light] .field input,html[data-plan-theme=light] .field select,html[data-plan-theme=light] .field textarea{background:#fff;color:#34475e;border-color:#dce4ec}html[data-plan-theme=light] .inspector-section{background:#f8fafc;border-color:#e3e8ef}html[data-plan-theme=light] .media-item{background:#f7f9fb}html[data-plan-theme=light] .track-labels,html[data-plan-theme=light] .ruler{background:#f1f4f8}html[data-plan-theme=light] .track-canvas{background:#f9fafc}html[data-plan-theme=light] .play-controls{background:#f4f7fa}html[data-plan-theme=light] .panel-head,html[data-plan-theme=light] .timeline-head{color:#42546a}html[data-plan-theme=light] .top-btn,html[data-plan-theme=light] .btn{background:#f4f7fa;color:#4a5e75;border-color:#dce4ec}html[data-plan-theme=light] .btn.primary{background:#829fbd;color:white}
-</style>
+.library-intro{padding:10px 11px 6px;color:var(--muted);font-size:10px;line-height:1.9}.library-group-title{margin:12px 10px 7px;font-size:10px;font-weight:800;color:var(--muted)}.library-card{margin:7px 9px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px}.library-icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(138,168,200,.18);color:var(--blue2);font-size:16px}.library-copy{min-width:0}.library-name{font-size:10px;font-weight:800}.library-desc{font-size:8px;color:var(--muted);line-height:1.8;margin-top:3px}.library-chip{font-size:8px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:2px 6px;margin-top:4px;display:inline-block}.library-card .btn{font-size:9px;padding:6px 8px;white-space:nowrap}html[data-plan-theme=light] .library-card{background:#f8fafc}html[data-plan-theme=light] .library-icon{background:#e9eff5;color:#6988a8}html[data-plan-theme=light] .library-name{color:#3c5068}</style>
 <link rel="stylesheet" href="./assets/plan-theme.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body>
 <div class="app">
@@ -205,6 +205,84 @@ function exportLoop(){if(!state.playing)return;state.playhead=state.clockStart+(
 function cancelExport(){state.cancelExport=true;if(state.exportRecorder&&state.exportRecorder.state!=="inactive")state.exportRecorder.stop();stopPlayback();$("progress").classList.remove("open");state.exporting=false}
 function bind(){ $("importMedia").onclick=()=>$("mediaFiles").click();$("mediaFiles").onchange=e=>importFiles(e.target.files);$("fromLibrary").onclick=addFromLibrary;$("playPause").onclick=play;$("toStart").onclick=()=>setPlayhead(0);$("toEnd").onclick=()=>setPlayhead(projectDuration());$("stepBack").onclick=()=>setPlayhead(state.playhead-FRAME);$("stepForward").onclick=()=>setPlayhead(state.playhead+FRAME);$("splitClip").onclick=splitSelected;$("duplicateClip").onclick=duplicateSelected;$("deleteClip").onclick=deleteSelected;$("addTitle").onclick=()=>addText("عنوان جدید",state.playhead,3);$("addVideoTrack").onclick=()=>addTrack("video");$("addAudioTrack").onclick=()=>addTrack("audio");$("undo").onclick=()=>restoreHistory(state.historyIndex-1);$("redo").onclick=()=>restoreHistory(state.historyIndex+1);$("zoom").oninput=e=>{state.pxPerSec=Number(e.target.value);renderTimeline()};$("aspect").onchange=e=>{state.project.aspect=e.target.value;setCanvasSize();renderAll();scheduleSave()};$("quality").onchange=e=>{state.project.quality=Number(e.target.value);setCanvasSize();renderFrame();scheduleSave()};$("reelTemplate").onclick=makeReelTemplate;$("freezeFrame").onclick=freezeFrame;$("newProject").onclick=()=>{if(!confirm("پروژه فعلی ذخیره شده است. پروژه تازه بسازیم؟"))return;stopPlayback();state.project={id:uid(),name:"پروژه جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()};state.selectedClip=null;state.playhead=0;pushHistory();setCanvasSize();renderAll();scheduleSave()};$("saveProject").onclick=saveProject;$("projectName").onchange=()=>{state.project.name=$("projectName").value; scheduleSave()};$("exportProject").onclick=exportProject;$("importProject").onclick=()=>$("projectFile").click();$("projectFile").onchange=async e=>{try{if(e.target.files[0])await importProjectFile(e.target.files[0])}catch(err){toast("ورود پروژه ناموفق بود: "+err.message)}e.target.value=""};$("exportVideo").onclick=startExport;$("cancelExport").onclick=cancelExport;document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.activeTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));renderMedia();if(b.dataset.tab==="titles")toast("از دکمه + عنوان در تایم‌لاین متن بساز؛ متن‌ها قابل تنظیم‌اند.")});document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();play()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();restoreHistory(state.historyIndex-1)}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();restoreHistory(state.historyIndex+1)}else if(e.key.toLowerCase()==="s"){e.preventDefault();splitSelected()}else if(e.key==="Delete")deleteSelected()});window.addEventListener("beforeunload",()=>{if(state.playing)stopPlayback()})}
 async function init(){try{state.db=await openDB();const assets=await dbAll("assets");assets.forEach(a=>state.assets.set(a.id,a));let projects=await dbAll("projects");if(projects.length){projects.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));state.project=projects[0]}pushHistory();$("projectName").value=state.project.name;setCanvasSize();bind();renderAll();toast("PLAN Studio آماده است؛ برای شروع، ویدئوها را وارد کن.")}catch(e){console.error(e);toast("فضای ذخیره‌سازی مرورگر در دسترس نیست.")}}
+
+const EFFECT_PRESETS=[
+{id:"none",name:"بدون افکت",desc:"تصویر طبیعی",icon:"◌"},
+{id:"cinematic",name:"سینمایی",desc:"کنتراست نرم و تون سینمایی",icon:"✦"},
+{id:"warm",name:"گرم",desc:"گرمای رنگ و حس صمیمی",icon:"☀"},
+{id:"mono",name:"سیاه و سفید",desc:"مونوکروم با کنتراست کنترل‌شده",icon:"◐"},
+{id:"vintage",name:"وینتیج",desc:"تون قدیمی و رنگ‌های محو",icon:"▧"},
+{id:"teal",name:"تیل و نارنجی",desc:"تون رنگی پرانرژی",icon:"◈"},
+{id:"dream",name:"رویایی",desc:"روشنایی بیشتر و رنگ ملایم",icon:"✧"},
+{id:"noir",name:"نوآر",desc:"مونوکروم با کنتراست قوی",icon:"◒"},
+{id:"soft",name:"سافت",desc:"تصویر لطیف و کم‌کنتراست",icon:"○"}
+];
+const TRANSITION_PRESETS=[
+{id:"fade",name:"Fade",desc:"ورود نرم از سیاهی",icon:"◒"},
+{id:"dissolve",name:"Dissolve",desc:"محو تدریجی تصویر",icon:"◌"},
+{id:"zoom",name:"Zoom",desc:"ورود با بزرگ‌نمایی نرم",icon:"⌕"},
+{id:"slide-left",name:"Slide Left",desc:"حرکت از سمت چپ",icon:"←"},
+{id:"slide-right",name:"Slide Right",desc:"حرکت از سمت راست",icon:"→"},
+{id:"wipe",name:"Wipe",desc:"بازشدن تدریجی قاب",icon:"▤"},
+{id:"blur",name:"Blur",desc:"ورود از حالت محو",icon:"≈"},
+{id:"flash",name:"Flash",desc:"فلاش سفید کوتاه",icon:"✧"},
+{id:"rotate",name:"Rotate",desc:"چرخش ملایم",icon:"↻"},
+{id:"flip",name:"Flip",desc:"ورود با تغییر عمق",icon:"◇"},
+{id:"slide-up",name:"Slide Up",desc:"ورود از پایین کادر",icon:"↑"}
+];
+function addLibraryCard(host,icon,name,desc,action,chip){
+ const card=document.createElement("div");card.className="library-card";
+ const ico=document.createElement("div");ico.className="library-icon";ico.textContent=icon;
+ const copy=document.createElement("div");copy.className="library-copy";
+ const title=document.createElement("div");title.className="library-name";title.textContent=name;
+ const sub=document.createElement("div");sub.className="library-desc";sub.textContent=desc;copy.append(title,sub);
+ if(chip){const tag=document.createElement("span");tag.className="library-chip";tag.textContent=chip;copy.append(tag)}
+ const btn=document.createElement("button");btn.className="btn primary";btn.textContent="اعمال";btn.onclick=action;
+ card.append(ico,copy,btn);host.append(card);
+}
+const renderMediaOriginal=renderMedia;
+function renderLibraryPanel(){
+ const host=$("mediaList"),actions=document.querySelector(".bin-actions");
+ if(state.activeTab==="media"){if(actions)actions.style.display="flex";renderMediaOriginal();return}
+ if(actions)actions.style.display="none";host.innerHTML="";
+ if(state.activeTab==="effects"){
+  const intro=document.createElement("div");intro.className="library-intro";intro.textContent="یک کلیپ ویدئویی یا تصویری از تایم‌لاین انتخاب کن و یکی از Color Lookها را روی آن اعمال کن.";host.append(intro);
+  EFFECT_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>applyEffectPreset(p),"Color Look"));
+ }else if(state.activeTab==="transitions"){
+  const intro=document.createElement("div");intro.className="library-intro";intro.textContent="ترنزیشن روی ابتدای کلیپ انتخاب‌شده اعمال می‌شود. مدت و نوع آن را بعداً از پنل تنظیمات تغییر بده.";host.append(intro);
+  TRANSITION_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>applyTransitionPreset(p),"ورود کلیپ"));
+ }else if(state.activeTab==="music"){
+  const intro=document.createElement("div");intro.className="library-intro";intro.textContent="کتابخانه موسیقی اورجینال PLAN. قطعه‌ها به‌صورت محلی ساخته می‌شوند و مستقیم روی ترک موسیقی قرار می‌گیرند.";host.append(intro);
+  const title=document.createElement("div");title.className="library-group-title";title.textContent="موسیقی پس‌زمینه";host.append(title);
+  if(window.PLAN_MUSIC_LIBRARY)window.PLAN_MUSIC_LIBRARY(host);
+ }
+}
+renderMedia=function(){renderLibraryPanel()};
+function applyEffectPreset(p){
+ const c=selected(),a=c&&state.assets.get(c.assetId);
+ if(!c||c.text||!a||a.type==="audio"){toast("برای اعمال افکت، یک کلیپ تصویری از تایم‌لاین انتخاب کن.");return}
+ pushHistory();c.effect=p.id;c.effectStrength=1;renderInspector();renderFrame();renderTimeline();scheduleSave();toast("افکت "+p.name+" اعمال شد.");
+}
+function applyTransitionPreset(p){
+ const c=selected();if(!c){toast("ابتدا یک کلیپ از تایم‌لاین انتخاب کن.");return}
+ pushHistory();c.transitionIn=p.id;c.transitionDuration=c.transitionDuration||.65;renderInspector();renderTimeline();renderFrame();scheduleSave();toast("ترنزیشن "+p.name+" روی ابتدای کلیپ تنظیم شد.");
+}
+const renderInspectorOriginal=renderInspector;
+renderInspector=function(){
+ renderInspectorOriginal();const c=selected();if(!c)return;
+ const host=$("inspector"),asset=state.assets.get(c.assetId),isAudio=(c.trackId||"").startsWith("A")||c.trackId==="SFX";
+ const section=document.createElement("section");section.className="inspector-section";
+ const transitionOptions=TRANSITION_PRESETS.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join("");
+ const effectOptions=EFFECT_PRESETS.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join("");
+ section.innerHTML='<div class="section-title">ترنزیشن و افکت‌ها</div><div class="field"><label>ترنزیشن ورودی کلیپ</label><select id="iTransition"><option value="none">بدون ترنزیشن</option>'+transitionOptions+'</select></div><div class="field"><label>مدت ترنزیشن · <b id="iTransitionValue"></b></label><input id="iTransitionDuration" type="range" min=".15" max="1.8" step=".05"></div><div class="field"><label>'+(isAudio?"پردازش صدا":"Color Look")+'</label><select id="iClipEffect">'+(isAudio?'<option value="none">بدون پردازش</option><option value="clarity">شفافیت گفتار</option><option value="warm">گرمی صدا</option><option value="bass">بیس بیشتر</option><option value="radio">حالت رادیویی</option>':effectOptions)+'</select></div>';
+ host.append(section);
+ const tr=section.querySelector("#iTransition"),dur=section.querySelector("#iTransitionDuration"),label=section.querySelector("#iTransitionValue"),fx=section.querySelector("#iClipEffect");
+ tr.value=c.transitionIn||"none";dur.value=c.transitionDuration||.65;label.textContent=Number(dur.value).toFixed(2)+" ثانیه";fx.value=isAudio?(c.audioEffect||"none"):(c.effect||"none");
+ tr.onchange=()=>{pushHistory();c.transitionIn=tr.value;renderTimeline();renderFrame();scheduleSave()};
+ dur.oninput=()=>{c.transitionDuration=Number(dur.value);label.textContent=c.transitionDuration.toFixed(2)+" ثانیه";renderFrame();scheduleSave()};
+ fx.onchange=()=>{pushHistory();if(isAudio)c.audioEffect=fx.value;else if(asset&&asset.type!=="audio")c.effect=fx.value;renderFrame();scheduleSave()};
+};
+
 init();
 })();
 </script>
