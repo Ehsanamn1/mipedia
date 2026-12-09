@@ -110,7 +110,64 @@ try{
  await page.locator("#toEnd").click();
  await page.locator("#toStart").click();
 
- // Saving the edited project must still succeed after media, ripple and keyframe operations.
+ // Analyze and ripple-remove actual silence from a second WAV clip.
+ const sr=16000,seconds=1.6,frames=Math.round(sr*seconds),silenceWav=Buffer.alloc(44+frames*2),dataStart=44;
+ silenceWav.write("RIFF",0);silenceWav.writeUInt32LE(36+frames*2,4);silenceWav.write("WAVE",8);silenceWav.write("fmt ",12);
+ silenceWav.writeUInt32LE(16,16);silenceWav.writeUInt16LE(1,20);silenceWav.writeUInt16LE(1,22);
+ silenceWav.writeUInt32LE(sr,24);silenceWav.writeUInt32LE(sr*2,28);silenceWav.writeUInt16LE(2,32);
+ silenceWav.writeUInt16LE(16,34);silenceWav.write("data",36);silenceWav.writeUInt32LE(frames*2,40);
+ for(let i=0;i<frames;i++){const t=i/sr,v=(t<.42||t>.98)?Math.sin(2*Math.PI*320*t)*.22:0;silenceWav.writeInt16LE(Math.round(v*32767),dataStart+i*2)}
+ await page.locator("#mediaFiles").setInputFiles({name:"plan-silence-test.wav",mimeType:"audio/wav",buffer:silenceWav});
+ await page.waitForFunction(()=>document.querySelectorAll("#mediaList .media-item").length===4,{timeout:10000});
+ await page.locator("#mediaList .media-item").nth(3).dblclick();
+ await page.locator('[data-tab="pro"]').click();
+ await page.locator("#proAnalyseSilence").waitFor({timeout:10000});
+ await page.locator("#proAnalyseSilence").click();
+ await page.waitForFunction(()=>document.querySelector("#proSilenceResult")?.textContent.includes("سکوت شناسایی شد"),{timeout:15000});
+ await page.locator("#proRemoveSilence").click();
+ await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip.audio").length>=3,{timeout:10000});
+
+ // Import and export a subtitle file through the transcript tools.
+ const srt=Buffer.from("1\\n00:00:00,250 --> 00:00:01,100\\nآزمایش زیرنویس اول\\n\\n2\\n00:00:01,300 --> 00:00:02,100\\nPLAN Pro Caption");
+ await page.locator("#proSubtitleFile").setInputFiles({name:"plan-captions.srt",mimeType:"application/x-subrip",buffer:srt});
+ await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip.text").length>=3,{timeout:10000});
+ const srtDownloadPromise=page.waitForEvent("download",{timeout:10000});
+ await page.locator("#proExportSubtitle").click();
+ const srtDownload=await srtDownloadPromise;
+ assert.ok((await readFile(await srtDownload.path())).length>40,"subtitle export should contain SRT cues");
+
+ // Speed ramp, professional grading, mask and chroma key must attach to the selected video clip.
+ const videoClip=page.locator("#trackRows .clip").filter({hasText:"plan-test-motion.webm"}).first();
+ await videoClip.click();
+ await page.locator("#proGraphProperty").selectOption("speed");
+ await page.locator("#proGraph").click({position:{x:250,y:100}});
+ await page.locator("#proExposure").evaluate(el=>{el.value="0.5";el.dispatchEvent(new Event("input",{bubbles:true}))});
+ await page.locator("#proMask").selectOption("ellipse");
+ await page.locator("#proMaskFeather").evaluate(el=>{el.value="12";el.dispatchEvent(new Event("input",{bubbles:true}))});
+ await page.locator("#proChromaEnabled").check();
+ await page.locator("#proChromaEnabled").uncheck();
+ await page.locator("#proMask").selectOption("none");
+
+ // Run point tracking against the locally imported WebM clip.
+ await page.locator("#proPickTrack").click();
+ await page.locator("#preview").click({position:{x:220,y:350}});
+ await page.locator("#proRunTrack").click();
+ await page.waitForFunction(()=>document.querySelector("#proTrackStatus")?.textContent.includes("رهگیری تمام شد"),{timeout:20000});
+
+ // Generate a reduced local preview proxy and verify that proxy mode can be enabled.
+ await page.locator("#proProxySelected").click();
+ await page.waitForFunction(()=>document.querySelector("#proProxyProgress")?.textContent.includes("Proxy آماده"),{timeout:20000});
+ await page.locator("#proUseProxy").check();
+
+ // Render a frame-by-frame offline PNG sequence and verify the resulting ZIP download.
+ const sequenceDownloadPromise=page.waitForEvent("download",{timeout:45000});
+ await page.locator("#proOfflineRender").click();
+ const sequenceDownload=await sequenceDownloadPromise;
+ const sequenceBytes=await readFile(await sequenceDownload.path());
+ assert.ok(sequenceBytes.length>1000,"offline frame sequence ZIP must not be empty");
+ assert.equal(sequenceBytes[0],0x50,"offline sequence should be a ZIP file");
+
+ // Saving the edited project must still succeed after Pro tools are used.
  await page.locator("#saveProject").click();
  await page.waitForFunction(()=>document.querySelector("#saveState")?.textContent.includes("ذخیره شد"),{timeout:10000});
 
