@@ -167,6 +167,27 @@ try{
  assert.ok(sequenceBytes.length>1000,"offline frame sequence ZIP must not be empty");
  assert.equal(sequenceBytes[0],0x50,"offline sequence should be a ZIP file");
 
+ // Check the separately bundled Mediabunny/WebCodecs MP4 path.
+ const mp4Capability=await page.evaluate(async()=>{
+  const media=window.PLANMediabunny;
+  if(!media)return {loaded:false,encodable:[]};
+  const codecs=await media.getEncodableVideoCodecs(["avc"],{width:320,height:180,frameRate:30,quality:new media.Quality({bitrate:2500000})});
+  return {loaded:true,encodable:codecs};
+ });
+ assert.equal(mp4Capability.loaded,true,"Mediabunny bundle must load in the browser");
+ if(mp4Capability.encodable.includes("avc")){
+  await page.waitForFunction(()=>document.querySelector("#proOfflineMp4")&&!document.querySelector("#proOfflineMp4").disabled,{timeout:10000});
+  const mp4DownloadPromise=page.waitForEvent("download",{timeout:120000});
+  await page.locator("#proOfflineMp4").click();
+  const mp4Download=await mp4DownloadPromise;
+  const mp4Bytes=await readFile(await mp4Download.path());
+  assert.ok(mp4Bytes.length>4000,"offline MP4 file must not be empty");
+  assert.equal(mp4Bytes.toString("ascii",4,8),"ftyp","offline output must be an ISO BMFF/MP4 file");
+ }else{
+  await page.waitForFunction(()=>document.querySelector("#proOfflineMp4")?.disabled===true,{timeout:10000});
+  assert.ok((await page.locator("#proOfflineMp4Progress").textContent()).includes("AVC"),"unsupported H.264 must be explained and leave PNG Sequence fallback available");
+ }
+
  // Saving the edited project must still succeed after Pro tools are used.
  await page.locator("#saveProject").click();
  await page.waitForFunction(()=>document.querySelector("#saveState")?.textContent.includes("ذخیره شد"),{timeout:10000});
