@@ -491,8 +491,9 @@ function syncMedia(forceSeek){
   const asset=state.assets.get(c.assetId);if(!asset)return;
   const active=t>=c.start&&t<c.start+c.duration;
   let node=state.mediaNodes.get(c.id);
-  if(!active||asset.type==="image"){
-   if(node&&node.el&&!node.el.paused)node.el.pause();
+  if(asset.type==="image")return;
+  if(!active){
+   if(node&&node.el&&typeof node.el.pause==="function"&&!node.el.paused)node.el.pause();
    if(node&&node.gain&&state.audioCtx)node.gain.gain.setTargetAtTime(0,state.audioCtx.currentTime,.02);
    return;
   }
