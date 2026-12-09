@@ -84,3 +84,17 @@ test("snap chooses the nearest point only inside tolerance",()=>{
 });
 
 console.log("PLAN Studio core tests: 6 suites passed.");
+
+test("ripple delete shifts later clips across tracks and removes marks inside the gap",()=>{
+ const clips=[
+  {id:"removed",trackId:"V1",start:4,duration:3},
+  {id:"before",trackId:"A1",start:1,duration:8},
+  {id:"later-video",trackId:"V1",start:8,duration:2},
+  {id:"later-audio",trackId:"A2",start:10,duration:1}
+ ];
+ const shifted=core.rippleShiftClips(clips.filter(c=>c.id!=="removed"),4,3);
+ assert.deepEqual(shifted.map(c=>c.start),[1,5,7]);
+ assert.deepEqual(clips.map(c=>c.start),[4,1,8,10],"ripple operation must not mutate project source data");
+ const markers=core.rippleShiftMarkers([{time:2,label:"A"},{time:5,label:"inside"},{time:9,label:"B"}],4,3);
+ assert.deepEqual(markers,[{time:2,label:"A"},{time:6,label:"B"}]);
+});
