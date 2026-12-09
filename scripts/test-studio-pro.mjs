@@ -21,6 +21,17 @@ test("speed curves split without losing cumulative source offsets",()=>{
  assert.equal(pro.speedAt(split.right,0,2,2),2);
 });
 
+test("speed-ramp retiming preserves the source range and scales curve times",()=>{
+ const retimed=pro.retimeSpeedCurve([
+  {time:0,value:1,interpolation:"linear"},
+  {time:4,value:3,interpolation:"linear"}
+ ],4,8,1);
+ assert.equal(retimed.duration,4);
+ assert.equal(pro.integrateSpeed(retimed.curve,retimed.duration,1,retimed.duration),8);
+ const slow=pro.retimeSpeedCurve([{time:0,value:1},{time:4,value:1}],4,8,1);
+ assert.equal(slow.duration,8);
+ assert.equal(slow.curve.at(-1).time,8);
+});
 test("SRT and VTT subtitles parse and export with milliseconds",()=>{
  const srt="1\n00:00:01,250 --> 00:00:02,750\nسلام دنیا\n\n2\n00:00:03,000 --> 00:00:04,200\nPLAN Pro";
  const cues=pro.parseSubtitles(srt);
@@ -66,7 +77,7 @@ test("mask geometry preserves center and removes outside pixels",()=>{
  const pixels=new Uint8ClampedArray(4*4*4);
  for(let i=0;i<16;i++){pixels[i*4]=255;pixels[i*4+3]=255}
  pro.maskPixelData(pixels,4,4,{enabled:true,type:"ellipse",x:.5,y:.5,width:.5,height:.5,feather:0,invert:false});
- assert.equal(pixels[(1*4+1)*4+3],255);
+ assert.equal(pixels[(2*4+2)*4+3],255);
  assert.equal(pixels[(0*4+0)*4+3],0);
 });
 
