@@ -722,3 +722,175 @@ html[data-plan-theme="light"] .app .modal-card,html[data-plan-theme="light"] .ap
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* Final cascade layer: outrank legacy page-specific theme rules */
+html[data-plan-theme="dark"] body .sidebar{
+  background:linear-gradient(165deg,rgba(23,31,56,.96),rgba(12,19,37,.97))!important;
+  border-color:rgba(165,180,255,.16)!important;
+}
+html[data-plan-theme="dark"] body .topbar{
+  background:rgba(13,20,39,.76)!important;
+  border-color:rgba(165,180,255,.16)!important;
+}
+html[data-plan-theme="dark"] body .identity-banner{
+  background:
+    radial-gradient(ellipse at 10% 110%,rgba(64,217,232,.19),transparent 38%),
+    radial-gradient(ellipse at 91% 0,rgba(155,123,255,.3),transparent 42%),
+    linear-gradient(115deg,rgba(27,25,61,.96),rgba(13,43,69,.95) 53%,rgba(20,26,54,.96))!important;
+}
+html[data-plan-theme="dark"] body .media-card{
+  background:linear-gradient(145deg,rgba(25,34,60,.94),rgba(14,22,42,.96))!important;
+  border-color:rgba(165,180,255,.17)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.055)!important;
+}
+html[data-plan-theme="dark"] body .media-card:hover{
+  border-color:rgba(64,217,232,.35)!important;
+  box-shadow:0 24px 48px rgba(0,0,0,.27),0 0 28px rgba(124,92,230,.1),inset 0 1px rgba(255,255,255,.09)!important;
+}
+html[data-plan-theme="dark"] body .media-preview{
+  background:radial-gradient(ellipse at 50% 20%,rgba(124,92,230,.24),transparent 60%),linear-gradient(145deg,#101a31,#0b1222)!important;
+}
+html[data-plan-theme="dark"] body .empty-state{
+  background:linear-gradient(145deg,rgba(22,31,57,.76),rgba(12,20,39,.82))!important;
+  border-color:rgba(165,180,255,.3)!important;
+}
+html[data-plan-theme="dark"] body .brand-card{
+  background:
+    radial-gradient(ellipse at 90% 0,rgba(64,217,232,.15),transparent 50%),
+    linear-gradient(145deg,rgba(63,47,114,.34),rgba(18,36,64,.82))!important;
+  border-color:rgba(155,123,255,.25)!important;
+}
+html[data-plan-theme="dark"] body .wrap,
+html[data-plan-theme="dark"] body .card{
+  background:
+    radial-gradient(ellipse at 92% 0,rgba(124,92,230,.21),transparent 42%),
+    radial-gradient(ellipse at 0 100%,rgba(39,184,201,.12),transparent 42%),
+    linear-gradient(145deg,rgba(24,33,60,.95),rgba(11,19,39,.97))!important;
+  border-color:rgba(165,180,255,.24)!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.34),0 0 38px rgba(124,92,230,.1),inset 0 1px rgba(255,255,255,.1)!important;
+}
+html[data-plan-theme="dark"] body .space,
+html[data-plan-theme="dark"] body .item,
+html[data-plan-theme="dark"] body .media,
+html[data-plan-theme="dark"] body .drop,
+html[data-plan-theme="dark"] body .result{
+  background:
+    radial-gradient(ellipse at 80% 0,rgba(124,92,230,.12),transparent 50%),
+    linear-gradient(145deg,rgba(28,39,68,.86),rgba(13,22,43,.94))!important;
+  border-color:rgba(165,180,255,.18)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.06)!important;
+}
+html[data-plan-theme="dark"] body .drop{
+  border:1.5px dashed rgba(64,217,232,.48)!important;
+}
+html[data-plan-theme="dark"] body .bar{
+  background:rgba(122,145,192,.18)!important;
+}
+html[data-plan-theme="dark"] body .bar i{
+  background:linear-gradient(90deg,#8b5cf6,#35d2de)!important;
+  box-shadow:0 0 14px rgba(64,217,232,.35)!important;
+}
+html[data-plan-theme="dark"] body .wrap .field input,
+html[data-plan-theme="dark"] body .wrap .field textarea,
+html[data-plan-theme="dark"] body .wrap .field select,
+html[data-plan-theme="dark"] body .card .field input,
+html[data-plan-theme="dark"] body .card .field textarea,
+html[data-plan-theme="dark"] body .card .field select{
+  background:rgba(7,14,30,.76)!important;
+  border-color:rgba(157,174,232,.22)!important;
+  color:#eff2ff!important;
+}
+html[data-plan-theme="dark"] body .wrap .btn:not(.btn-primary),
+html[data-plan-theme="dark"] body .card .btn:not(.btn-primary){
+  background:linear-gradient(145deg,rgba(44,55,88,.92),rgba(20,31,55,.96))!important;
+  border-color:rgba(165,180,255,.2)!important;
+  color:#dce4ff!important;
+}
+html[data-plan-theme="dark"] body .wrap .btn.btn-primary,
+html[data-plan-theme="dark"] body .card .btn.btn-primary,
+html[data-plan-theme="dark"] body .download{
+  background:linear-gradient(115deg,#7954e8,#5964d6 54%,#168ca5)!important;
+  border-color:rgba(194,178,255,.38)!important;
+  color:#fff!important;
+  box-shadow:0 9px 24px rgba(103,77,211,.25),inset 0 1px rgba(255,255,255,.17)!important;
+}
+html[data-plan-theme="dark"] body .wrap h1,
+html[data-plan-theme="dark"] body .card h1,
+html[data-plan-theme="dark"] body .space h3,
+html[data-plan-theme="dark"] body .item strong{color:#f0efff!important}
+html[data-plan-theme="dark"] body .wrap .muted,
+html[data-plan-theme="dark"] body .card .muted,
+html[data-plan-theme="dark"] body .foot{color:#a3b1d1!important}
+html[data-plan-theme="dark"] body .link,
+html[data-plan-theme="dark"] body .result a{color:#8ce7f1!important}
+html[data-plan-theme="dark"] body .app .panel{
+  background:linear-gradient(150deg,rgba(22,31,57,.96),rgba(12,20,40,.97))!important;
+  border-color:rgba(165,180,255,.18)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.27),inset 0 1px rgba(255,255,255,.07)!important;
+}
+html[data-plan-theme="dark"] body .app .inspector-section,
+html[data-plan-theme="dark"] body .app .library-card,
+html[data-plan-theme="dark"] body .app .media-item{
+  background:linear-gradient(145deg,rgba(31,42,75,.9),rgba(17,27,52,.95))!important;
+  border-color:rgba(165,180,255,.17)!important;
+}
+html[data-plan-theme="dark"] body .app .preview-area{
+  background:
+    radial-gradient(ellipse at 50% 16%,rgba(124,92,230,.21),transparent 40%),
+    radial-gradient(ellipse at 82% 83%,rgba(31,177,195,.09),transparent 40%),
+    linear-gradient(145deg,#0b1124,#080e1d)!important;
+}
+html[data-plan-theme="dark"] body .app .top{
+  background:linear-gradient(115deg,rgba(19,26,51,.96),rgba(13,31,54,.9))!important;
+}
+
+/* High-specificity light palette also wins over old inline page overrides */
+html[data-plan-theme="light"] body .wrap,
+html[data-plan-theme="light"] body .card{
+  background:
+    radial-gradient(ellipse at 92% 0,rgba(143,118,219,.15),transparent 42%),
+    radial-gradient(ellipse at 0 100%,rgba(53,158,178,.09),transparent 42%),
+    linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,243,250,.98))!important;
+  border-color:rgba(99,119,158,.2)!important;
+  box-shadow:0 30px 80px rgba(41,57,84,.13),inset 0 1px #fff!important;
+}
+html[data-plan-theme="light"] body .space,
+html[data-plan-theme="light"] body .item,
+html[data-plan-theme="light"] body .media,
+html[data-plan-theme="light"] body .drop,
+html[data-plan-theme="light"] body .result{
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(238,242,249,.95))!important;
+  border-color:rgba(99,119,158,.18)!important;
+  box-shadow:0 12px 28px rgba(48,64,94,.07),inset 0 1px #fff!important;
+}
+html[data-plan-theme="light"] body .wrap .field input,
+html[data-plan-theme="light"] body .wrap .field textarea,
+html[data-plan-theme="light"] body .wrap .field select,
+html[data-plan-theme="light"] body .card .field input,
+html[data-plan-theme="light"] body .card .field textarea,
+html[data-plan-theme="light"] body .card .field select{
+  background:rgba(255,255,255,.9)!important;
+  border-color:#dce3ee!important;
+  color:#34475c!important;
+}
+html[data-plan-theme="light"] body .wrap .btn:not(.btn-primary),
+html[data-plan-theme="light"] body .card .btn:not(.btn-primary){
+  background:linear-gradient(145deg,#fff,#edf1f7)!important;
+  border-color:rgba(99,119,158,.19)!important;
+  color:#42536d!important;
+}
+html[data-plan-theme="light"] body .wrap h1,
+html[data-plan-theme="light"] body .card h1,
+html[data-plan-theme="light"] body .space h3,
+html[data-plan-theme="light"] body .item strong{color:#34445f!important}
+html[data-plan-theme="light"] body .wrap .muted,
+html[data-plan-theme="light"] body .card .muted,
+html[data-plan-theme="light"] body .foot{color:#7889a1!important}
+html[data-plan-theme="light"] body .link,
+html[data-plan-theme="light"] body .result a{color:#3f7f8e!important}
+html[data-plan-theme="light"] body .app .panel{
+  background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(239,243,250,.98))!important;
+  border-color:rgba(99,119,158,.18)!important;
+  box-shadow:0 18px 42px rgba(48,64,94,.09),inset 0 1px #fff!important;
+}
