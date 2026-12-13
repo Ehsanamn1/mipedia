@@ -116,9 +116,66 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
 .clip-name,.clip-sub{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .keyframe-marker{position:absolute;top:3px;width:7px;height:7px;background:#fff;border:1px solid #287fbf;transform:rotate(45deg);z-index:2;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 .clip.has-keyframes{border-bottom:2px solid #e6c46f}
+
+/* PLAN Studio Next — cinematic 3D workspace skin; editing engine remains unchanged */
+:root{
+ --bg:#070b18;--panel:#10172b;--panel2:#151e36;--panel3:#1d2947;
+ --line:rgba(143,164,255,.18);--ink:#f4f6ff;--muted:#9ba9c9;
+ --blue:#8b5cf6;--blue2:#22d3ee;--accent:#a78bfa;
+ --panel-card:rgba(23,31,57,.82);--border:rgba(156,174,255,.2);
+}
+html{background:#070b18}
+body{background:
+ radial-gradient(ellipse at 12% 0%,rgba(124,58,237,.22),transparent 34%),
+ radial-gradient(ellipse at 90% 12%,rgba(6,182,212,.14),transparent 30%),
+ linear-gradient(145deg,#070b18 0%,#0b1022 48%,#080d1b 100%);
+ background-attachment:fixed;color:var(--ink)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.13;
+ background-image:linear-gradient(rgba(155,170,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(155,170,255,.13) 1px,transparent 1px);
+ background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 82%)}
+.app{position:relative;z-index:1;gap:12px;padding:12px;perspective:1600px}
+.top{position:relative;overflow:hidden;border:1px solid rgba(167,139,250,.25)!important;
+ background:linear-gradient(115deg,rgba(20,25,48,.94),rgba(14,26,48,.88))!important;
+ box-shadow:0 16px 50px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.08)!important;
+ backdrop-filter:blur(22px);border-radius:18px!important}
+.top:after{content:"";position:absolute;inset:0 auto 0 -45%;width:35%;pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+ transform:skewX(-22deg);animation:planTopSheen 9s ease-in-out infinite}
+.brand img{filter:drop-shadow(0 0 12px rgba(139,92,246,.7))}
+.brand strong{letter-spacing:.14em;text-shadow:0 0 20px rgba(167,139,250,.4)}
+.top-btn,.btn,.round,.tab{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease!important}
+.top-btn,.btn{border-color:rgba(167,139,250,.22)!important;background:linear-gradient(145deg,rgba(37,48,82,.85),rgba(17,26,49,.92))!important;box-shadow:0 5px 14px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06)}
+.top-btn:hover,.btn:hover,.round:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.55)!important;box-shadow:0 9px 24px rgba(34,211,238,.12),0 4px 12px rgba(0,0,0,.25)}
+.top-btn.export,.btn.primary,.round.play{background:linear-gradient(120deg,#7c3aed,#4f46e5 55%,#0891b2)!important;border-color:rgba(196,181,253,.5)!important;box-shadow:0 7px 25px rgba(124,58,237,.28),inset 0 1px rgba(255,255,255,.2)}
+.workspace{gap:12px}
+.panel{position:relative;overflow:hidden;border:1px solid rgba(143,164,255,.18)!important;
+ border-radius:17px!important;background:linear-gradient(150deg,rgba(20,28,52,.94),rgba(11,18,37,.96))!important;
+ box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.055)!important;
+ backdrop-filter:blur(18px);transition:border-color .25s ease,box-shadow .25s ease}
+.panel:hover{border-color:rgba(139,92,246,.34)!important;box-shadow:0 20px 48px rgba(0,0,0,.32),0 0 28px rgba(124,58,237,.07),inset 0 1px rgba(255,255,255,.07)!important}
+.panel-head,.timeline-head,.preview-toolbar{border-color:rgba(143,164,255,.14)!important}
+.panel-head{background:linear-gradient(90deg,rgba(124,58,237,.12),transparent)!important}
+.tab{border:1px solid transparent!important;border-radius:10px!important}
+.tab.active{background:linear-gradient(130deg,rgba(124,58,237,.3),rgba(8,145,178,.18))!important;border-color:rgba(167,139,250,.35)!important;box-shadow:0 5px 18px rgba(124,58,237,.13),inset 0 1px rgba(255,255,255,.08)}
+.monitor-wrap{border:1px solid rgba(167,139,250,.3)!important;border-radius:16px!important;
+ background:radial-gradient(ellipse at 50% 20%,rgba(124,58,237,.18),transparent 58%),linear-gradient(145deg,#080d1d,#111a31)!important;
+ box-shadow:0 20px 50px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.06),0 0 35px rgba(34,211,238,.06)!important;transform:translateZ(18px)}
+.monitor{filter:drop-shadow(0 12px 25px rgba(0,0,0,.38))}
+.timeline{box-shadow:0 -8px 40px rgba(0,0,0,.22),0 18px 42px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)!important}
+.track,.clip,.timeline-ruler{border-color:rgba(143,164,255,.14)!important}
+.clip{box-shadow:0 5px 14px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.15)!important;transition:filter .18s ease,transform .18s ease}
+.clip:hover{filter:brightness(1.16);transform:translateY(-1px)}
+input,select,textarea{accent-color:#a78bfa}
+input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!important;box-shadow:0 0 0 3px rgba(34,211,238,.1)!important}
+@keyframes planTopSheen{0%,55%{left:-45%;opacity:0}65%{opacity:1}90%,100%{left:130%;opacity:0}}
+@keyframes planPanelFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(min-width:1100px){.panel.left,.panel.right{transform:translateZ(7px)}.panel.center{transform:translateZ(15px)}}
+@media(max-width:850px){.app{padding:7px;gap:8px}.panel{border-radius:13px!important}.top{border-radius:13px!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style>
 <link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><script src="./assets/plan-theme.js" defer></script></head>
-<body>
+<body class="plan-next-skin">
 <div class="app">
 <header class="top">
   <a class="brand" href="./index.html" style="text-decoration:none"><img src="./assets/plan-mark.svg" alt="PLAN"><span><strong>PLAN</strong><small>STUDIO · EDITOR</small></span></a>
@@ -126,6 +183,7 @@ html,body{background:var(--bg);color:var(--ink)}body{font-family:var(--font);fon
   <input id="projectName" class="project-name" value="پروژه تدوین جدید" aria-label="نام پروژه">
   <span class="status"><i></i><span id="saveState">ذخیره محلی</span></span>
   <div class="top-spacer"></div>
+  <span class="top-btn" aria-label="PLAN Studio Next 3D edition" style="border-color:rgba(34,211,238,.45)!important;color:#c4b5fd;cursor:default">✦ NEXT 3D</span>
   <button class="top-btn" id="newProject">پروژه جدید</button>
   <button class="top-btn" id="saveProject">ذخیره</button>
   <button class="top-btn" id="exportProject">خروجی پروژه</button>
