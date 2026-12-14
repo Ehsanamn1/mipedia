@@ -47,6 +47,7 @@ try{
  assert.equal(imported.licenseCode,"cc0");
  assert.equal(imported.sourceUrl,"https://openverse.org/image/plan-qa-cc0");
  assert.equal(imported.source,"Openverse");
+ assert.equal(await page.locator(".stock-result").count(),1,"search results should remain visible after importing an asset");
  await page.locator("#planStockKind").selectOption("video");
  await page.locator("#planStockQuery").fill("university");
  await page.locator("#planStockSearch").click();
