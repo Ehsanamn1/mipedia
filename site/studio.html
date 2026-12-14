@@ -792,7 +792,7 @@ function decorateStudioControls(){
   download:'<path d="M12 4v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/>'
  };
  const actions={
-  newProject:"plusCircle",saveProject:"save",exportProject:"folderUp",importProject:"folderDown",exportVideo:"imageStack",
+  newProject:"plusCircle",saveProject:"save",exportProject:"folderUp",importProject:"folderDown",exportVideo:"download",
   importMedia:"filePlus",fromLibrary:"library",reelTemplate:"video",freezeFrame:"aperture",
   addVideoTrack:"videoPlus",addAudioTrack:"audioPlus",addTitle:"type",splitClip:"scissors",
   duplicateClip:"copy",deleteClip:"trash",rippleDelete:"scissorsMinus",undo:"undo",redo:"redo",
@@ -805,7 +805,7 @@ function decorateStudioControls(){
   wfAddTitle:"type",wfApplyCaption:"captions",wfNormalize:"sliders",wfCreateSnapshot:"camera",
   wfRefreshSnapshots:"refresh",wfRestoreSnapshot:"history",cancelExport:"close"
  };
- const compact=new Set(["undo","redo","kfPrev","kfNext","cancelExport","toStart","stepBack","stepForward","toEnd","playPause"]);
+ const compact=new Set(["undo","redo","kfPrev","kfNext","toStart","stepBack","stepForward","toEnd","playPause"]);
  function mountIcon(el,name){
   if(!el||!paths[name])return;
   const isPlay=el.id==="playPause";
