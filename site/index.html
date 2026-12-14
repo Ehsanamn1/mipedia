@@ -533,7 +533,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./config.js"></script>
-  <script src="./assets/plan-library-catalog.js"></script>
+  <script src="./assets/plan-library-catalog.js"></script><script src="./assets/plan-legacy-studio-migration.js"></script>
 <script>
   (function(){
     "use strict";
@@ -864,6 +864,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     async function init(){
       try{
         db=await openDatabase();
+        if(window.PLANLegacyStudioMigration)await window.PLANLegacyStudioMigration.run(db);
         bindEvents();
         await refreshData();
       }catch(error){
