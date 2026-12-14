@@ -1,0 +1,131 @@
+/* PLAN Studio premium tactile controls — editor-only visual layer */
+:root{
+ --plan-control-radius:12px;
+ --plan-control-edge:rgba(172,164,255,.34);
+ --plan-control-top:rgba(255,255,255,.17);
+ --plan-control-shadow:rgba(0,0,0,.38);
+}
+.app .top .brand{gap:10px;min-width:124px}
+.app .top .brand img{width:39px;height:39px;filter:drop-shadow(0 0 13px rgba(157,123,255,.6)) drop-shadow(0 5px 8px rgba(0,0,0,.35));transform:translateZ(8px)}
+.app .top .brand strong{
+ font-family:Arial,sans-serif;font-size:19px;font-weight:900;letter-spacing:.2em;
+ background:linear-gradient(110deg,#fff 0%,#d9d4ff 38%,#70e9ee 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent!important;
+ text-shadow:0 0 22px rgba(157,123,255,.22);
+}
+.app .top .brand small{font-size:8px;letter-spacing:.22em;color:#aeb8dc;margin-top:1px}
+.app .top .top-btn,.app .workspace .btn,.app .modal-card button,.app .progress-card button{
+ position:relative;isolation:isolate;overflow:hidden;min-height:32px;
+ border:1px solid var(--plan-control-edge)!important;border-radius:var(--plan-control-radius)!important;
+ background:linear-gradient(155deg,rgba(49,57,96,.98),rgba(24,31,58,.98))!important;
+ color:#e9eaff!important;
+ box-shadow:0 4px 0 rgba(7,10,26,.64),0 8px 17px rgba(0,0,0,.24),inset 0 1px 0 var(--plan-control-top),inset 0 -1px 0 rgba(0,0,0,.24)!important;
+ text-shadow:0 1px 1px rgba(0,0,0,.22);
+ transition:transform .18s ease,box-shadow .18s ease,filter .18s ease,border-color .18s ease!important;
+}
+.app .top .top-btn:before,.app .workspace .btn:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.12) 48%,transparent 74%);
+ opacity:.38;transform:translateX(-110%);transition:transform .55s ease;
+}
+.app .top .top-btn:hover:before,.app .workspace .btn:hover:before{transform:translateX(110%)}
+.app .top .top-btn:hover,.app .workspace .btn:hover,.app .modal-card button:hover,.app .progress-card button:hover{
+ transform:translateY(-2px);filter:brightness(1.11);
+ border-color:rgba(64,217,232,.58)!important;
+ box-shadow:0 6px 0 rgba(7,10,26,.62),0 13px 24px rgba(93,73,188,.23),0 0 18px rgba(64,217,232,.1),inset 0 1px rgba(255,255,255,.2)!important;
+}
+.app .top .top-btn:active,.app .workspace .btn:active,.app .round:active{
+ transform:translateY(2px) scale(.985);
+ box-shadow:0 1px 0 rgba(7,10,26,.65),0 3px 8px rgba(0,0,0,.22),inset 0 2px 5px rgba(0,0,0,.22)!important;
+}
+.app .top .top-btn.primary,.app .workspace .btn.primary,.app .top .top-btn.export,.app .round.play{
+ background:linear-gradient(125deg,#8b5cf6 0%,#6655e8 48%,#089db5 100%)!important;
+ border-color:rgba(208,195,255,.65)!important;color:#fff!important;
+ box-shadow:0 5px 0 #31266e,0 10px 24px rgba(112,75,220,.3),inset 0 1px rgba(255,255,255,.32),inset 0 -1px rgba(0,0,0,.2)!important;
+}
+.app .top .top-btn.export{background:linear-gradient(125deg,#b58b45,#92713d 48%,#167e9c)!important;border-color:rgba(239,211,153,.65)!important}
+.app #deleteClip,.app #rippleDelete,.app #deleteNow{
+ background:linear-gradient(150deg,rgba(126,48,77,.96),rgba(65,30,54,.98))!important;
+ border-color:rgba(248,133,165,.4)!important;color:#ffdce6!important;
+}
+.app .top .top-btn:focus-visible,.app .workspace .btn:focus-visible,.app .round:focus-visible,.app .tab:focus-visible{
+ outline:2px solid #59e2ee!important;outline-offset:3px;
+}
+.app .top .top-btn:disabled,.app .workspace .btn:disabled{opacity:.38;filter:saturate(.4);transform:none;box-shadow:none!important}
+.app .ui-icon{
+ width:15px;height:15px;display:block;flex:none;overflow:visible;
+ stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+ filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));
+ transition:transform .18s ease,filter .18s ease;
+}
+.app .round .ui-icon{width:18px;height:18px}
+.app .top-btn:hover .ui-icon,.app .btn:hover .ui-icon,.app .tab:hover .ui-icon{transform:translateY(-1px) scale(1.07);filter:drop-shadow(0 0 5px rgba(64,217,232,.38))}
+.app .plan-control-label{line-height:1.2;white-space:nowrap}
+.app .top .top-btn{padding:7px 11px;gap:8px;font-size:10px;font-weight:750}
+.app .workspace .btn{padding:6px 9px;gap:7px;font-size:9px;font-weight:700;min-height:30px}
+.app .preview-toolbar .btn{min-height:29px;padding:5px 8px}
+.app .timeline-head .btn{min-height:28px;padding:4px 8px;border-radius:9px!important}
+.app .timeline-head #undo,.app .timeline-head #redo{width:32px;min-width:32px;padding:4px}
+.app .round{
+ width:36px;height:36px;border-radius:13px!important;display:grid;place-items:center;
+ border:1px solid rgba(167,157,255,.4)!important;
+ background:linear-gradient(150deg,#2a355d,#171f3c)!important;color:#dce5ff!important;
+ box-shadow:0 4px 0 #090f23,0 8px 15px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.16)!important;
+ transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+.app .round:hover{transform:translateY(-2px);border-color:rgba(64,217,232,.65)!important;filter:brightness(1.12);box-shadow:0 6px 0 #090f23,0 12px 21px rgba(86,70,172,.24),inset 0 1px rgba(255,255,255,.2)!important}
+.app .round.play{width:43px;height:43px;border-radius:15px!important}
+.app .tabs .tab{
+ min-height:36px;display:flex;align-items:center;justify-content:center;gap:7px;
+ border:1px solid rgba(161,151,235,.12)!important;border-radius:11px!important;
+ background:linear-gradient(150deg,rgba(34,44,77,.64),rgba(16,24,48,.8))!important;
+ color:#aeb9da!important;box-shadow:0 3px 0 rgba(5,9,24,.46),inset 0 1px rgba(255,255,255,.055);
+ font-size:9px;font-weight:700;
+}
+.app .tabs .tab.active{
+ background:linear-gradient(125deg,rgba(121,83,221,.42),rgba(12,128,153,.22))!important;
+ color:#f0edff!important;border-color:rgba(177,155,255,.46)!important;
+ box-shadow:0 4px 0 rgba(39,34,85,.65),0 7px 16px rgba(104,76,190,.18),inset 0 1px rgba(255,255,255,.16)!important;
+}
+.app .tabs .tab .ui-icon{width:14px;height:14px}
+.app .top>span.top-btn[aria-label="PLAN Studio Next 3D edition"]{background:linear-gradient(115deg,rgba(125,88,219,.26),rgba(23,167,181,.2))!important;color:#e3dcff!important;border-color:rgba(80,216,228,.4)!important;box-shadow:inset 0 1px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.18)!important}
+.app .play-controls{gap:12px}
+.app .timeline-head #zoom{accent-color:#9b7bff}
+.app .field input[type=range],.app input[type=range]{accent-color:#9b7bff}
+.app .timeline-head #deleteClip,.app .timeline-head #rippleDelete{min-width:max-content}
+html[data-plan-theme="light"] .app .top .top-btn,
+html[data-plan-theme="light"] .app .workspace .btn,
+html[data-plan-theme="light"] .app .modal-card button,
+html[data-plan-theme="light"] .app .progress-card button{
+ background:linear-gradient(155deg,#fff,#e9edf7)!important;color:#42516f!important;
+ border-color:rgba(116,103,174,.27)!important;
+ box-shadow:0 4px 0 #ccd2e2,0 8px 16px rgba(56,70,105,.11),inset 0 1px #fff!important;
+ text-shadow:none;
+}
+html[data-plan-theme="light"] .app .top .top-btn:hover,
+html[data-plan-theme="light"] .app .workspace .btn:hover{
+ border-color:rgba(94,171,187,.6)!important;box-shadow:0 6px 0 #c6ccdd,0 12px 22px rgba(93,103,154,.16),inset 0 1px #fff!important;
+}
+html[data-plan-theme="light"] .app .top .top-btn.primary,
+html[data-plan-theme="light"] .app .workspace .btn.primary,
+html[data-plan-theme="light"] .app .top .top-btn.export,
+html[data-plan-theme="light"] .app .round.play{
+ background:linear-gradient(125deg,#8160d7,#665fd0 48%,#248fa6)!important;color:#fff!important;
+ border-color:#9b8bdd!important;box-shadow:0 5px 0 #4d438d,0 10px 20px rgba(104,83,184,.2),inset 0 1px #ffffff65!important;
+}
+html[data-plan-theme="light"] .app .top .top-btn.export{background:linear-gradient(125deg,#b18a4c,#957443 48%,#24899c)!important}
+html[data-plan-theme="light"] .app #deleteClip,html[data-plan-theme="light"] .app #rippleDelete,html[data-plan-theme="light"] .app #deleteNow{background:linear-gradient(150deg,#fff0f4,#f7dfe8)!important;border-color:#edb7c9!important;color:#a04a69!important}
+html[data-plan-theme="light"] .app .round{background:linear-gradient(150deg,#fff,#e8edf7)!important;color:#5d6088!important;border-color:#c8cce3!important;box-shadow:0 4px 0 #cbd1df,0 8px 15px rgba(56,70,105,.12),inset 0 1px #fff!important}
+html[data-plan-theme="light"] .app .tabs .tab{background:linear-gradient(150deg,#fff,#edf0f8)!important;color:#6d7895!important;box-shadow:0 3px 0 #d2d7e6,inset 0 1px #fff}
+html[data-plan-theme="light"] .app .tabs .tab.active{background:linear-gradient(125deg,#e9e4fb,#dff1f4)!important;color:#60549b!important;border-color:#c4b5f3!important;box-shadow:0 4px 0 #c7c2df,0 7px 16px rgba(93,83,145,.12),inset 0 1px #fff!important}
+html[data-plan-theme="light"] .app .top .brand strong{background:linear-gradient(110deg,#453a7a,#6551a6 52%,#267e91);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html[data-plan-theme="light"] .app .top .brand small{color:#7c7d9e}
+@media(max-width:560px){
+ .app .top .brand img{width:34px;height:34px}
+ .app .top .top-btn,.app .workspace .btn{min-height:28px;padding:5px 7px}
+ .app .tabs .tab{min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app .top .top-btn,.app .workspace .btn,.app .round,.app .tabs .tab{transition:none!important}
+ .app .top .top-btn:before,.app .workspace .btn:before{display:none!important}
+}
