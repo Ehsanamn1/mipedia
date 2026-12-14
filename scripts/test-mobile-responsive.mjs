@@ -70,6 +70,15 @@ try{
     "Escape must close the mobile navigation and reset aria-expanded");
 
   await page.setViewportSize({width:390,height:844});
+  await page.goto("http://127.0.0.1:4177/site/agent.html",{waitUntil:"domcontentloaded"});
+  await page.locator(".plan-theme-toggle").waitFor({state:"visible"});
+  assert.equal(await page.locator("html").getAttribute("data-plan-theme"),"dark","Agent must initialize the shared dark theme");
+  await page.locator(".plan-theme-toggle").click();
+  await page.waitForFunction(()=>document.documentElement.dataset.planTheme==="light");
+  await page.locator(".plan-theme-toggle").click();
+  await page.waitForFunction(()=>document.documentElement.dataset.planTheme==="dark");
+
+  await page.setViewportSize({width:390,height:844});
   await page.goto("http://127.0.0.1:4177/site/studio.html",{waitUntil:"domcontentloaded"});
   const studioLayout=await page.evaluate(()=>({
     app:document.querySelector(".app")?.getBoundingClientRect().width,
