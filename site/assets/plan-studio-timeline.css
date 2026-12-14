@@ -128,3 +128,11 @@ html[data-plan-theme="light"] .app .timeline-foot{background:#f3f7fa;color:#7386
 
 /* Keep programmatic scroll-to-selection below the sticky time ruler. */
 .app #trackRows .clip{scroll-margin-top:42px;}
+
+/* Mobile touch model: keep the timeline navigable while clips remain draggable. */
+@media(max-width:920px){
+ .app .track-row{touch-action:pan-x pan-y}
+ .app .clip{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ .app .trim-handle{width:18px;touch-action:pan-y}
+ .app .clip.is-dragging{cursor:grabbing;z-index:12;filter:brightness(1.16)}
+}
