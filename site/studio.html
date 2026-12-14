@@ -793,6 +793,7 @@ function decorateStudioControls(){
  };
  const actions={
   newProject:"plusCircle",saveProject:"save",exportProject:"folderUp",importProject:"folderDown",exportVideo:"download",
+  toStart:"first",stepBack:"prev",stepForward:"next",toEnd:"last",playPause:"play",
   importMedia:"filePlus",fromLibrary:"library",reelTemplate:"video",freezeFrame:"aperture",
   addVideoTrack:"videoPlus",addAudioTrack:"audioPlus",addTitle:"type",splitClip:"scissors",
   duplicateClip:"copy",deleteClip:"trash",rippleDelete:"scissorsMinus",undo:"undo",redo:"redo",
@@ -824,8 +825,9 @@ function decorateStudioControls(){
    el.replaceChildren(svg,span);el.classList.add("has-plan-icon");
   }
   el.dataset.planIcon=name;
-  if(label&&!el.getAttribute("aria-label"))el.setAttribute("aria-label",label);
-  if(compactMode&&!el.title)el.title=el.getAttribute("aria-label")||el.id;
+  const a11y={undo:"واگرد",redo:"بازانجام",kfPrev:"Keyframe قبلی",kfNext:"Keyframe بعدی",toStart:"ابتدای پروژه",stepBack:"یک فریم عقب",stepForward:"یک فریم جلو",toEnd:"انتهای پروژه",playPause:"پخش"};
+  if(!el.getAttribute("aria-label"))el.setAttribute("aria-label",label||a11y[el.id]||el.id);
+  if(compactMode)el.title=el.getAttribute("aria-label")||a11y[el.id]||el.id;
  }
  Object.entries(actions).forEach(([id,name])=>mountIcon($(id),name));
  const tabIcons={media:"imageStack",music:"music",effects:"sparkle",transitions:"layers",pro:"sliders",workflow:"shield"};
