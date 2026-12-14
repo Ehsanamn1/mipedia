@@ -808,3 +808,33 @@ body.plan-agent-page{
 .plan-agent-page .preflight-result.error strong{background:#f5eaea;color:#ad6d6d}
 .plan-agent-page .preflight-result.success strong{background:#eaf1eb;color:#718d78}
 .plan-agent-page .preflight-chip{border:1px solid var(--plan-border);border-radius:4px;color:#79858c}
+
+
+/* Tablet Agent layout: stack the three workspace areas before fixed desktop rails can force overflow. */
+@media(max-width:930px){
+  .plan-agent-page .agent-shell{width:100%;max-width:100%;min-width:0;padding:18px 14px 28px}
+  .plan-agent-page .workspace-grid{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  .plan-agent-page .workspace-grid>*,
+  .plan-agent-page .left-rail,
+  .plan-agent-page .main-stage,
+  .plan-agent-page .agent-rail{
+    flex:0 1 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    grid-column:auto!important;grid-row:auto!important;
+  }
+  .plan-agent-page .left-rail,.plan-agent-page .agent-rail{min-height:0!important}
+  .plan-agent-page .agent-intro,.plan-agent-page .agent-head,
+  .plan-agent-page .chat-log,.plan-agent-page .quick-prompts,
+  .plan-agent-page .command-form,.plan-agent-page .command-actions,
+  .plan-agent-page .agent-disclaimer,.plan-agent-page .transcript-panel,
+  .plan-agent-page .timeline-panel{min-width:0!important;width:100%;max-width:100%}
+  .plan-agent-page .agent-intro p,
+  .plan-agent-page .chat-message p,
+  .plan-agent-page .command-note{overflow-wrap:anywhere;word-break:normal}
+  .plan-agent-page .command-form textarea{width:100%;min-width:0;max-width:100%}
+  .plan-agent-page .command-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+  .plan-agent-page .command-actions>*{min-width:0;max-width:100%}
+  .plan-agent-page .command-note{flex:1 1 190px}
+}
