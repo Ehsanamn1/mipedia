@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { chromium } from "playwright";
+const root=process.cwd();
+const mimeFor=file=>file.endsWith(".html")?"text/html; charset=utf-8":file.endsWith(".js")?"text/javascript; charset=utf-8":file.endsWith(".css")?"text/css; charset=utf-8":file.endsWith(".svg")?"image/svg+xml":"application/octet-stream";
+const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url||"/","http://127.0.0.1").pathname),target=path.resolve(root,"."+pathname);if(!target.startsWith(root+path.sep)){res.writeHead(403);res.end("Forbidden");return;}const data=await readFile(target);res.writeHead(200,{"content-type":mimeFor(target),"cache-control":"no-store"});res.end(data);}catch{res.writeHead(404);res.end("Not found");}});
+await new Promise(resolve=>server.listen(4174,"127.0.0.1",resolve));let browser;
+try{
+ browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--autoplay-policy=no-user-gesture-required"]});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on("pageerror",error=>errors.push(error.message));
+ await page.goto("http://127.0.0.1:4174/site/agent.html",{waitUntil:"domcontentloaded"});
+ await page.locator("#makeDemo").click();
+ await page.waitForFunction(()=>document.querySelector("#sourceVideo").readyState>=1&&document.querySelector("#metricDuration").textContent!=="—",{timeout:30000});
+ assert.ok((await page.locator("#sourceName").textContent()).includes("plan-demo-footage"));
+ await page.locator("#analyzeBtn").click();
+ await page.waitForFunction(()=>document.querySelector("#analysisState").textContent.includes("تغییر صحنه"),{timeout:30000});
+ assert.ok(await page.locator("#sceneList .scene-item").count()>=2,"demo footage should produce multiple scene boundaries");
+ await page.locator("#commandInput").fill("این ویدیو را برای ریلز عمودی آماده کن و به ۳ ثانیه کوتاه کن");
+ await page.locator("#sendCommand").click();
+ assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"9:16");
+ assert.ok((await page.locator("#sequenceDuration").textContent()).includes("00:03"));
+ await page.locator("#transcriptInput").fill("به PLAN خوش آمدید\nاز ایده تا انتشار، همراه شما\nتدوین هوشمند برای همه");
+ await page.locator("#buildCaptions").click();
+ assert.equal(await page.locator(".caption-segment").count(),3);
+ await page.locator("#renderBtn").click();
+ await page.waitForFunction(()=>!document.querySelector("#downloadOutput").classList.contains("hidden"),{timeout:45000});
+ assert.equal(await page.locator("#renderPercent").textContent(),"100%");
+ assert.ok((await page.locator("#downloadOutput").getAttribute("href")).startsWith("blob:"));
+ assert.deepEqual(errors,[],"PLAN Agent must not throw browser runtime errors");
+ console.log("PLAN Agent Chromium E2E passed: demo footage, metadata, scene detection, prompt operations, captions and WebM render.");
+}finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
