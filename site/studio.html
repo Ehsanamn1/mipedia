@@ -1081,6 +1081,139 @@ function addLibraryCard(host,icon,name,desc,action,chip,buttonText){
  const btn=document.createElement("button");btn.className="btn primary";btn.textContent=buttonText||"اعمال";btn.onclick=action;
  card.append(ico,copy,btn);host.append(card);
 }
+
+let transitionSampleRAF=0;
+function drawTransitionSample(canvas,id,progress){
+ const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,p=Math.max(0,Math.min(1,progress));
+ ctx.clearRect(0,0,w,h);
+ const base=ctx.createLinearGradient(0,0,w,h);base.addColorStop(0,"#10263d");base.addColorStop(1,"#172039");ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle="#286287";ctx.beginPath();ctx.arc(w*.2,h*.45,h*.34,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#70a9bd";ctx.fillRect(w*.08,h*.72,w*.48,h*.06);
+ ctx.fillStyle="#8d7dc0";ctx.fillRect(w*.55,h*.14,w*.34,h*.72);
+ ctx.fillStyle="#e9bd7a";ctx.beginPath();ctx.arc(w*.72,h*.42,h*.16,0,Math.PI*2);ctx.fill();
+ ctx.save();
+ if(id==="fade"||id==="dissolve")ctx.globalAlpha=p;
+ if(id==="wipe"||id==="wipe-left"){ctx.beginPath();ctx.rect(0,0,Math.max(1,w*p),h);ctx.clip()}
+ if(id==="slide-left")ctx.translate((1-p)*w,0);
+ else if(id==="slide-right")ctx.translate(-(1-p)*w,0);
+ else if(id==="slide-up")ctx.translate(0,(1-p)*h);
+ if(id==="zoom"||id==="flip"){const sc=id==="flip"?.15+.85*p:.78+.22*p;ctx.translate(w/2,h/2);ctx.scale(sc,sc);ctx.translate(-w/2,-h/2)}
+ if(id==="rotate"){ctx.translate(w/2,h/2);ctx.rotate((1-p)*.12);ctx.translate(-w/2,-h/2)}
+ if(id==="blur")ctx.filter="blur("+(1-p)*12+"px)";
+ const incoming=ctx.createLinearGradient(0,0,w,h);incoming.addColorStop(0,"#357db3");incoming.addColorStop(.55,"#6658a7");incoming.addColorStop(1,"#b46e64");
+ ctx.fillStyle=incoming;ctx.fillRect(w*.08,h*.08,w*.84,h*.84);
+ ctx.fillStyle="#f1f7ff";ctx.beginPath();ctx.arc(w*.67,h*.48,h*.19,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#10243a";ctx.font="700 "+Math.round(h*.13)+"px Arial";ctx.textAlign="left";ctx.fillText("PLAN",w*.16,h*.3);
+ ctx.fillStyle="#d6eafa";ctx.font="600 "+Math.round(h*.055)+"px Arial";ctx.fillText("SCENE B",w*.16,h*.82);
+ if(id==="flash"&&p<1){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=(1-p)*.62;ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.restore()}
+ ctx.restore();
+}
+function animateTransitionSample(canvas,id){
+ if(transitionSampleRAF)cancelAnimationFrame(transitionSampleRAF);
+ const start=performance.now(),duration=1050;
+ const frame=now=>{const p=Math.min(1,(now-start)/duration);drawTransitionSample(canvas,id,p);if(p<1)transitionSampleRAF=requestAnimationFrame(frame);else transitionSampleRAF=0};
+ transitionSampleRAF=requestAnimationFrame(frame);
+}
+function renderTransitionLibrary(host){
+ const intro=document.createElement("div");intro.className="library-intro";intro.textContent="ابتدا یک کلیپ ورودی را انتخاب کن. هر کارت نمونهٔ متحرک دارد؛ «پیش‌نمایش روی کلیپ» همان ویدئو/تصویر را در مانیتور اصلی با ترنزیشن واقعی نشان می‌دهد.";host.append(intro);
+ const stage=document.createElement("section");stage.className="transition-stage-wrap";
+ stage.innerHTML='<div class="transition-stage-head"><div><b>مانیتور نمونه ترنزیشن</b><span id="transitionStageLabel">Fade · نمونه آماده</span></div><button class="btn primary" id="transitionPlayOnClip">▶ پیش‌نمایش روی کلیپ انتخاب‌شده</button></div><canvas id="transitionStage" class="transition-stage" width="480" height="270"></canvas><div class="transition-stage-foot">نمونه‌های زیر برای مقایسه حرکت هستند؛ پیش‌نمایش روی کلیپ، محتوای واقعی پروژه را نشان می‌دهد.</div>';
+ host.append(stage);
+ const mainCanvas=stage.querySelector("#transitionStage");drawTransitionSample(mainCanvas,"fade",1);
+ stage.querySelector("#transitionPlayOnClip").onclick=()=>{const clip=selected();if(clip){const item=TRANSITION_PRESETS.find(p=>p.id===clip.transitionIn)||TRANSITION_PRESETS[0];previewTransitionOnClip(item)}else toast("برای پیش‌نمایش واقعی ابتدا یک کلیپ را در تایم‌لاین انتخاب کن.")};
+ const grid=document.createElement("div");grid.className="transition-card-grid";
+ TRANSITION_PRESETS.forEach(p=>{
+  const card=document.createElement("article");card.className="transition-card";
+  const canvas=document.createElement("canvas");canvas.width=240;canvas.height=135;canvas.className="transition-card-canvas";canvas.setAttribute("aria-label","نمونه "+p.name);drawTransitionSample(canvas,p.id,.72);
+  const title=document.createElement("b");title.textContent=p.name;
+  const desc=document.createElement("span");desc.textContent=p.desc;
+  const actions=document.createElement("div");actions.className="transition-card-actions";
+  const sample=document.createElement("button");sample.className="btn";sample.textContent="▶ نمونه";sample.onclick=()=>animateTransitionSample(canvas,p.id);
+  const apply=document.createElement("button");apply.className="btn primary";apply.textContent="اعمال";
+  apply.onclick=()=>applyTransitionPreset(p);
+  card.append(canvas,title,desc,actions);actions.append(sample,apply);grid.append(card);
+ });
+ host.append(grid);
+}
+function previewTransitionOnClip(p){
+ const clip=selected();if(!clip){toast("ابتدا یک کلیپ از تایم‌لاین انتخاب کن.");return}
+ if(clip.trackId.startsWith("A")||clip.trackId==="SFX"){toast("ترنزیشن تصویری روی ترک صوتی اجرا نمی‌شود.");return}
+ if(state.transitionPreviewRAF)cancelAnimationFrame(state.transitionPreviewRAF);
+ if(state.playing)stopPlayback();
+ const saved=state.project.clips.map(c=>({ref:c,duration:c.duration,sourceOut:c.sourceOut,transitionIn:c.transitionIn,transitionDuration:c.transitionDuration,transitionPreviousId:c.transitionPreviousId,transitionOverlap:c.transitionOverlap,transitionAddedDuration:c.transitionAddedDuration}));
+ const oldTime=state.playhead;
+ configureTransitionOverlap(clip,p.id,clip.transitionDuration||.7);
+ const previewStart=Math.max(0,clip.start-.02),duration=Math.max(.35,Math.min(1.8,Number(clip.transitionDuration)||.7));
+ setPlayhead(previewStart);
+ const asset=state.assets.get(clip.assetId),video=asset?.type==="video"?mediaElement(clip,asset):null;
+ if(video){try{video.play().catch(()=>{})}catch(error){}}
+ const began=performance.now();
+ const restore=()=>{
+  if(state.transitionPreviewRAF)cancelAnimationFrame(state.transitionPreviewRAF);
+  state.transitionPreviewRAF=0;
+  if(video){try{video.pause()}catch(error){}}
+  saved.forEach(snap=>{const c=snap.ref;c.duration=snap.duration;c.sourceOut=snap.sourceOut;c.transitionIn=snap.transitionIn;c.transitionDuration=snap.transitionDuration;c.transitionPreviousId=snap.transitionPreviousId;c.transitionOverlap=snap.transitionOverlap;c.transitionAddedDuration=snap.transitionAddedDuration});
+  setPlayhead(oldTime);renderTimeline();renderInspector();
+ };
+ const tick=now=>{
+  const elapsed=(now-began)/1000;
+  state.playhead=previewStart+elapsed;syncMedia();drawFrame();updateTimeUI();
+  if(elapsed>=duration+.12){restore();return}
+  state.transitionPreviewRAF=requestAnimationFrame(tick);
+ };
+ state.transitionPreviewRAF=requestAnimationFrame(tick);
+ toast("پیش‌نمایش "+p.name+" روی مانیتور اصلی");
+}
+function renderEffectLibrary(host){
+ const intro=document.createElement("div");intro.className="library-intro";intro.textContent="Color Lookها را با نمونه ببین؛ «پیش‌نمایش روی کلیپ» افکت را موقتاً روی محتوای واقعی مانیتور اعمال می‌کند و بعد به حالت قبلی برمی‌گردد.";host.append(intro);
+ const grid=document.createElement("div");grid.className="effect-card-grid";
+ EFFECT_PRESETS.forEach(p=>{
+  const card=document.createElement("article");card.className="effect-card";
+  const sample=document.createElement("div");sample.className="effect-swatch effect-"+p.id;sample.innerHTML='<span>PLAN</span><i></i>';
+  const copy=document.createElement("div");copy.className="effect-card-copy";const title=document.createElement("b");title.textContent=p.name;const desc=document.createElement("span");desc.textContent=p.desc;copy.append(title,desc);
+  const actions=document.createElement("div");actions.className="effect-card-actions";
+  const preview=document.createElement("button");preview.className="btn";preview.textContent="◉ پیش‌نمایش";preview.onclick=()=>previewEffectPreset(p);
+  const apply=document.createElement("button");apply.className="btn primary";apply.textContent="اعمال";apply.onclick=()=>applyEffectPreset(p);
+  actions.append(preview,apply);card.append(sample,copy,actions);grid.append(card);
+ });
+ host.append(grid);
+}
+function previewEffectPreset(p){
+ const c=selected(),a=c&&state.assets.get(c.assetId);
+ if(!c||c.text||!a||a.type==="audio"){toast("برای پیش‌نمایش Color Look، یک کلیپ تصویری/ویدئویی انتخاب کن.");return}
+ const old=c.effect,oldTime=state.playhead,wasPlaying=state.playing;
+ if(wasPlaying)stopPlayback();
+ c.effect=p.id;const t=Math.max(c.start,Math.min(c.start+c.duration-.05,state.playhead));
+ setPlayhead(t);renderTimeline();toast("پیش‌نمایش موقت "+p.name+" · برای ذخیره روی «اعمال» بزن");
+ setTimeout(()=>{if(state.selectedClip!==c.id)return;c.effect=old;setPlayhead(oldTime);renderTimeline();renderInspector()},1500);
+}
+function previewClipAudioEffect(p){
+ const c=selected(),a=c&&state.assets.get(c.assetId);
+ if(!c||!a||a.type!=="audio"){toast("برای پیش‌نمایش پردازش صدا یک کلیپ صوتی انتخاب کن.");return}
+ const old=c.audioEffect,oldTime=state.playhead,wasPlaying=state.playing;
+ if(wasPlaying)stopPlayback();
+ c.audioEffect=p.id;setPlayhead(Math.max(c.start,Math.min(c.start+c.duration-.05,state.playhead)));
+ toast("پیش‌نمایش تنظیم صدای "+p.name+" · برای ذخیره روی «اعمال» بزن");
+ setTimeout(()=>{if(state.selectedClip!==c.id)return;c.audioEffect=old;setPlayhead(oldTime);renderInspector()},1500);
+}
+function stopLibraryAudioPreview(){
+ const player=state.libraryPreviewAudio;
+ if(player){try{player.pause();player.currentTime=0}catch(error){}}
+ if(state.libraryPreviewUrl)URL.revokeObjectURL(state.libraryPreviewUrl);
+ state.libraryPreviewAudio=null;state.libraryPreviewUrl=null;
+}
+async function previewAudioPreset(spec,type){
+ stopLibraryAudioPreview();
+ try{
+  toast("در حال ساخت نمونه صوتی "+spec.name+"…");
+  const blob=type==="music"?await renderMusicPreset(spec,10):await renderSfxPreset(spec);
+  state.libraryPreviewUrl=URL.createObjectURL(blob);
+  const audio=new Audio(state.libraryPreviewUrl);audio.volume=.9;state.libraryPreviewAudio=audio;
+  audio.onended=()=>stopLibraryAudioPreview();await audio.play();
+  toast("در حال پخش نمونه "+spec.name);
+ }catch(error){console.error(error);stopLibraryAudioPreview();toast("پیش‌نمایش صوتی در این مرورگر در دسترس نیست.")}
+}
+
 const renderMediaOriginal=renderMedia;
 function renderLibraryPanel(){
  const host=$("mediaList"),actions=document.querySelector(".bin-actions");$("assetCount").textContent=fa(state.assets.size)+" فایل";
