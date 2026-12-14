@@ -9,9 +9,8 @@ const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent
 await new Promise(resolve=>server.listen(4174,"127.0.0.1",resolve));let browser;
 try{
  browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--autoplay-policy=no-user-gesture-required"]});
- const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on("pageerror",error=>errors.push(error.message));
+ const context=await browser.newContext({acceptDownloads:true}),page=await context.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on("pageerror",error=>errors.push(error.message));
  await page.goto("http://127.0.0.1:4174/site/agent.html",{waitUntil:"domcontentloaded"});
- // Build a short, real WebM test clip with three distinct visual scenes.
  const encoded=await page.evaluate(async()=>{
   const canvas=document.createElement("canvas");canvas.width=320;canvas.height=180;
   const c=canvas.getContext("2d"),stream=canvas.captureStream(15),mime="video/webm";
@@ -25,23 +24,44 @@ try{
  await page.locator("#fileInput").setInputFiles({name:"plan-scenes.webm",mimeType:"video/webm",buffer:Buffer.from(encoded,"base64")});
  await page.waitForFunction(()=>document.querySelector("#sourceVideo").readyState>=1&&document.querySelector("#metricDuration").textContent!=="—",{timeout:15000});
  assert.ok((await page.locator("#sourceName").textContent()).includes("plan-scenes"));
- console.log("Agent test: source video loaded");
  await page.locator("#analyzeBtn").click();
  await page.waitForFunction(()=>document.querySelector("#analysisState").textContent.includes("تغییر صحنه"),{timeout:20000});
  assert.ok(await page.locator("#sceneList .scene-item").count()>=1,"scene detector should find at least one visual cut");
- console.log("Agent test: scene detection complete");
- await page.locator("#commandInput").fill("از ثانیه ۰ تا ۱ را نگه دار و قاب عمودی بساز");
+ await page.locator("#commandInput").fill("از ثانیه ۰ تا ۱ را نگه دار، قاب افقی بساز و بی‌صدا کن");
  await page.locator("#sendCommand").click();
- assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"9:16");
+ assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"16:9");
  assert.ok((await page.locator("#sequenceDuration").textContent()).includes("00:01"));
- await page.locator("#transcriptInput").fill("به PLAN خوش آمدید\nاز ایده تا انتشار");
- await page.locator("#buildCaptions").click();
+ await page.locator("#undoEdit").click();
+ assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"9:16","undo should restore the previous ratio");
+ assert.ok((await page.locator("#sequenceDuration").textContent()).includes("00:03"),"undo should restore the full source range");
+ await page.locator("#redoEdit").click();
+ assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"16:9");
+ console.log("Agent test: Persian command execution and undo/redo passed");
+ const srt="1\\n00:00:00,000 --> 00:00:00,450\\nبه PLAN خوش آمدید\\n\\n2\\n00:00:00,500 --> 00:00:01,000\\nاز ایده تا انتشار";
+ await page.locator("#srtFileInput").setInputFiles({name:"captions.srt",mimeType:"text/plain",buffer:Buffer.from(srt)});
+ await page.waitForFunction(()=>document.querySelectorAll(".caption-segment").length===2);
+ const srtDownloadPromise=page.waitForEvent("download");await page.locator("#exportSrt").click();const srtDownload=await srtDownloadPromise;
+ assert.equal(srtDownload.suggestedFilename(),"PLAN-subtitles.srt");
+ const projectDownloadPromise=page.waitForEvent("download");await page.locator("#exportProject").click();const projectDownload=await projectDownloadPromise;
+ assert.ok(projectDownload.suggestedFilename().endsWith(".planproj"));
+ const projectPath=await projectDownload.path();const projectText=await readFile(projectPath,"utf8");assert.equal(JSON.parse(projectText).format,"planproj");
+ await page.locator("#projectFileInput").setInputFiles({name:"test.planproj",mimeType:"application/json",buffer:Buffer.from(projectText)});
+ await page.waitForFunction(()=>document.querySelector("#projectState").textContent.includes("پروژه بارگذاری شد"));
+ await page.locator("#saveProject").click();
+ await page.waitForFunction(()=>document.querySelector("#projectState").textContent.includes("ذخیره شد"),{timeout:10000});
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.locator("#openSavedProject").click();
+ await page.waitForFunction(()=>document.querySelector("#sourceVideo").readyState>=1&&document.querySelector("#projectState").textContent.includes("پروژه بارگذاری شد"),{timeout:15000});
+ assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"16:9");
  assert.equal(await page.locator(".caption-segment").count(),2);
- console.log("Agent test: command parser and captions complete");
+ console.log("Agent test: SRT import/export, portable project manifest and IndexedDB media restore passed");
+ await page.locator("#preflightBtn").click();
+ assert.equal(await page.locator("#preflightPanel").isVisible(),true);
+ assert.ok((await page.locator("#preflightResults").textContent()).includes("بررسی اولیه کامل شد"));
  await page.locator("#renderBtn").click();
  await page.waitForFunction(()=>!document.querySelector("#downloadOutput").classList.contains("hidden"),{timeout:25000});
  assert.equal(await page.locator("#renderPercent").textContent(),"100%");
  assert.ok((await page.locator("#downloadOutput").getAttribute("href")).startsWith("blob:"));
  assert.deepEqual(errors,[],"PLAN Agent must not throw browser runtime errors");
- console.log("PLAN Agent Chromium E2E passed: video import, scene analysis, Persian command execution, captions and WebM render.");
+ console.log("PLAN Agent Chromium E2E passed: video import, scene analysis, Persian edits, undo/redo, SRT, project persistence, preflight and WebM render.");
 }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
