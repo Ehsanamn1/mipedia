@@ -47,7 +47,7 @@
 .app #trackRows{position:relative}
 .app .track-row{height:60px;min-height:60px;position:relative;border-bottom:1px solid rgba(134,164,199,.12);background-color:#0f1b29;background-image:linear-gradient(90deg,rgba(120,157,198,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(120,157,198,.16) 1px,transparent 1px);background-size:var(--plan-sec,70px) 100%,calc(var(--plan-sec,70px)*5) 100%;touch-action:pan-x}
 .app .track-row.audio-track{background-color:#0e2028}
-.app .clip{top:6px;height:48px;min-width:24px;border-radius:8px;overflow:hidden;border:1px solid rgba(179,216,248,.58);box-shadow:0 5px 12px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.17);cursor:grab;touch-action:none;transition:filter .12s,box-shadow .12s}
+.app .clip{top:6px;height:48px;min-width:24px;scroll-margin-block-start:40px;border-radius:8px;overflow:hidden;border:1px solid rgba(179,216,248,.58);box-shadow:0 5px 12px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.17);cursor:grab;touch-action:none;transition:filter .12s,box-shadow .12s}
 .app .clip.video{background:linear-gradient(120deg,#25699e,#1b3d60)}
 .app .clip.audio{background:linear-gradient(120deg,#15776f,#174b50);border-color:#3ba99d}
 .app .clip.image{background:linear-gradient(120deg,#7257a5,#44386f);border-color:#a890e1}
@@ -125,3 +125,6 @@ html[data-plan-theme="light"] .app .timeline-foot{background:#f3f7fa;color:#7386
 .app .thumb img,.app .thumb video{display:block;width:100%;height:100%;object-fit:cover;background:#09121d}
 .app .thumb video{pointer-events:none}
 .app .audio-thumb-mark{display:grid;place-items:center;width:100%;height:100%;font-size:23px;color:#b9f1e8;background:radial-gradient(circle at 30% 25%,#52d3b044,transparent 35%),linear-gradient(145deg,#173e54,#1d6572 56%,#524c83)}
+
+/* Keep programmatic scroll-to-selection below the sticky time ruler. */
+.app #trackRows .clip{scroll-margin-top:42px;}
