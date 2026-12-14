@@ -56,6 +56,7 @@ assert.ok(existsSync("scripts/test-studio-stock.mjs"));
 const sharedCatalog=readFileSync("site/assets/plan-library-catalog.js","utf8");
 new Script(sharedCatalog,{filename:"site/assets/plan-library-catalog.js"});
 assert.ok(sharedCatalog.includes("transitions")&&sharedCatalog.includes("music")&&sharedCatalog.includes("sfx"));
+assert.ok(sharedCatalog.includes("renderMediaSvg")&&sharedCatalog.includes("id:\"aurora\""));
 const legacyMigration=readFileSync("site/assets/plan-legacy-studio-migration.js","utf8");
 new Script(legacyMigration,{filename:"site/assets/plan-legacy-studio-migration.js"});
 assert.ok(existsSync("site/assets/plan-dashboard-library.css"));
@@ -70,6 +71,8 @@ assert.ok(dashboard.includes("plan-library-catalog.js")&&dashboard.includes("pla
 assert.ok(dashboard.includes("const DB_VERSION = 3"));
 assert.ok(dashboard.includes("PLANLegacyStudioMigration.run(db)"));
 assert.ok(dashboard.includes("function renderLibraryCatalog"));
+assert.ok(dashboard.includes("function seedDashboardBuiltinMedia"));
+assert.ok(dashboard.includes("await seedDashboardBuiltinMedia(state.spaces[0].id)"));
 assert.ok(dashboard.includes('asset.type==="audio"'));
 const dashboardPagesWorkflow=readFileSync(".github/workflows/pages.yml","utf8");
 assert.ok(dashboardPagesWorkflow.includes("node scripts/test-dashboard-library.mjs"));
