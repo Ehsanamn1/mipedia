@@ -415,8 +415,8 @@ async function importFiles(files){
 function probeDuration(file){return new Promise((resolve,reject)=>{const el=document.createElement(file.type.startsWith("audio/")?"audio":"video");const url=URL.createObjectURL(file);el.preload="metadata";el.onloadedmetadata=()=>{URL.revokeObjectURL(url);resolve(Number.isFinite(el.duration)?el.duration:0)};el.onerror=()=>{URL.revokeObjectURL(url);reject(Error("metadata"))};el.src=url})}
 function renderMedia(){const host=$("mediaList");const list=[...state.assets.values()].filter(a=>state.activeTab==="media"&&!a.builtin||state.activeTab==="audio"&&a.type==="audio"||state.activeTab==="titles"&&a.type==="image");$("assetCount").textContent=fa(state.assets.size)+" فایل";host.innerHTML="";list.forEach(asset=>{const el=document.createElement("div");el.className="media-item"+(state.selectedAsset===asset.id?" selected":"");el.draggable=true;el.dataset.asset=asset.id;const thumb=document.createElement("div");thumb.className="thumb";if(asset.type==="image"){const im=document.createElement("img");im.src=assetUrl(asset);thumb.append(im)}else thumb.textContent=asset.type==="video"?"▶":"♫";const meta=document.createElement("div");meta.innerHTML='<div class="media-name"></div><div class="media-meta"></div><span class="media-type">'+(asset.type==="video"?"ویدئو":asset.type==="audio"?"صوت":"تصویر")+'</span>';meta.querySelector(".media-name").textContent=asset.name;meta.querySelector(".media-meta").textContent=(asset.duration?shortTime(asset.duration):"تصویر")+" · "+niceSize(asset.size);if(asset.importedFromStock){const rights=document.createElement("div");rights.className="media-meta";rights.textContent=(asset.license||"مجوز ثبت نشده")+" · "+(asset.source||"منبع نامشخص");meta.append(rights)}el.append(thumb,meta);el.onclick=()=>{state.selectedAsset=asset.id;renderMedia()};el.ondblclick=()=>addClip(asset,trackFor(asset.type));el.ondragstart=e=>{e.dataTransfer.setData("text/plan-asset",asset.id);e.dataTransfer.effectAllowed="copy"};host.append(el)})}
 function renderTimeline(){
-  const px=state.pxPerSec,dur=Math.max(45,projectDuration()+8),scroll=$("timelineScroll");
-  const width=Math.max(900,dur*px,scroll.clientWidth||0),height=28+state.project.tracks.length*54;
+  const px=state.pxPerSec,dur=Math.max(15,projectDuration()+8,state.playhead+5),scroll=$("timelineScroll");
+  const width=Math.max(900,dur*px,scroll.clientWidth||0),height=32+state.project.tracks.length*60;
   const inner=$("timelineInner"),ruler=$("ruler"),rows=$("trackRows"),labels=$("trackLabels");
   inner.style.width=width+"px";inner.style.height=height+"px";inner.style.setProperty("--plan-sec",px+"px");
   ruler.innerHTML="";ruler.style.width=width+"px";
@@ -747,9 +747,9 @@ function updateTimeUI(){$("timecode").textContent=fmt(state.playhead);$("preview
 function loop(){if(!state.playing)return;const now=performance.now();state.playhead=state.clockStart+(now-state.clockAt)/1000;const end=projectDuration();if(state.playhead>=end){state.playhead=end;stopPlayback()}syncMedia();drawFrame();updateTimeUI();state.raf=requestAnimationFrame(loop)}
 async function play(){if(state.playing){stopPlayback();return}if(state.playhead>=projectDuration())state.playhead=0;try{await ensureAudio().resume()}catch(e){}state.playing=true;state.clockStart=state.playhead;state.clockAt=performance.now();$("playPause").textContent="Ⅱ";$("playPause").setAttribute("aria-label","توقف");syncMedia(true);state.raf=requestAnimationFrame(loop)}
 function stopPlayback(){state.playing=false;cancelAnimationFrame(state.raf);state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause()});$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");const cleanup=state.transitionPreviewCleanup;if(cleanup){state.transitionPreviewCleanup=null;cleanup()}updateTimeUI();drawFrame()}
-function setPlayhead(t){const limit=Math.max(45,projectDuration()+10);state.playhead=Math.max(0,Math.min(limit,Number(t)||0));syncMedia(true);drawFrame();updateTimeUI()}
+function setPlayhead(t){const limit=Math.max(45,projectDuration()+10);state.playhead=Math.max(0,Math.min(limit,Number(t)||0));const inner=$("timelineInner"),required=state.playhead+5;if(inner&&required>parseFloat(inner.style.width||"0")/Math.max(1,state.pxPerSec))renderTimeline();syncMedia(true);drawFrame();updateTimeUI()}
 function focusPlayhead(){const scroll=$("timelineScroll"),x=state.playhead*state.pxPerSec;if(!scroll)return;if(x<scroll.scrollLeft+30)scroll.scrollLeft=Math.max(0,x-30);else if(x>scroll.scrollLeft+scroll.clientWidth-80)scroll.scrollLeft=Math.max(0,x-scroll.clientWidth*.55)}
-function fitTimeline(){const scroll=$("timelineScroll"),duration=Math.max(8,projectDuration()+2),available=Math.max(240,(scroll.clientWidth||600)-36);state.pxPerSec=Math.max(18,Math.min(180,available/duration));$("zoom").value=state.pxPerSec;renderTimeline();focusPlayhead()}
+function fitTimeline(){const scroll=$("timelineScroll"),duration=Math.max(15,projectDuration()+8,state.playhead+5),available=Math.max(240,(scroll.clientWidth||600)-36);state.pxPerSec=Math.max(18,Math.min(180,available/duration));$("zoom").value=state.pxPerSec;renderTimeline();focusPlayhead()}
 function splitSelected(){const c=selected();if(!c){toast("ابتدا یک کلیپ انتخاب کن.");return}const local=state.playhead-c.start,minFrame=1/Math.max(1,Number(state.project.fps)||30);if(local<minFrame-.0001||local>c.duration-minFrame+.0001){toast("نشانگر باید دست‌کم یک فریم از لبه‌های کلیپ فاصله داشته باشد.");return}pushHistory();const a=clone(c),b=clone(c);a.id=uid();b.id=uid();a.duration=local;a.sourceOut=a.sourceIn+(window.PLANStudioPro?window.PLANStudioPro.integrateSpeed(c.speedCurve,local,c.speed,c.duration):local*c.speed);b.start=c.start+local;b.sourceIn=a.sourceOut;b.duration=c.duration-local;splitClipKeyframes(c,a,b,local);if(window.PLANStudioPro){const curve=window.PLANStudioPro.splitSpeedCurve(c.speedCurve,local,c.duration,c.speed);a.speedCurve=curve.left;b.speedCurve=curve.right;}b.transitionIn="none";delete b.transitionPreviousId;delete b.transitionOverlap;delete b.transitionAddedDuration;deleteClipRaw(c.id);state.project.clips.push(a,b);state.selectedClip=b.id;renderAll();scheduleSave();toast("کلیپ از محل نشانگر جدا شد.")}
 function disposeClipMedia(id){const n=state.mediaNodes.get(id);if(!n)return;try{if(n.el&&typeof n.el.pause==="function")n.el.pause()}catch(e){}for(const part of ["source","filter","gate","compressor","gain","analyser"]){try{if(n[part]&&typeof n[part].disconnect==="function")n[part].disconnect()}catch(e){}}try{if(n.audioEl){n.audioEl.pause();n.audioEl.removeAttribute("src");n.audioEl.load();n.audioEl.remove()}}catch(e){}try{if(n.el.srcObject){n.el.srcObject.getTracks().forEach(t=>t.stop());n.el.srcObject=null}}catch(e){}try{n.el.removeAttribute("src");n.el.load();n.el.remove()}catch(e){}state.mediaNodes.delete(id)}
 function disposeAllMediaNodes(){for(const id of Array.from(state.mediaNodes.keys()))disposeClipMedia(id)}
@@ -1221,18 +1221,24 @@ function previewClipAudioEffect(p){
 }
 function stopLibraryAudioPreview(){
  const player=state.libraryPreviewAudio;
- if(player){try{player.pause();player.currentTime=0}catch(error){}}
+ if(player){try{player.pause();player.currentTime=0;player.removeAttribute("src");player.load()}catch(error){}}
  if(state.libraryPreviewUrl)URL.revokeObjectURL(state.libraryPreviewUrl);
  state.libraryPreviewAudio=null;state.libraryPreviewUrl=null;
+ const panel=$("libraryAudioPreview");if(panel)panel.remove();
 }
 async function previewAudioPreset(spec,type){
  stopLibraryAudioPreview();
  try{
   toast("در حال ساخت نمونه صوتی "+spec.name+"…");
   const blob=type==="music"?await renderMusicPreset(spec,10):type==="sfx"?await renderSfxPreset(spec):spec.blob;
+  if(!blob)throw new Error("audio preview blob unavailable");
   state.libraryPreviewUrl=URL.createObjectURL(blob);
-  const audio=new Audio(state.libraryPreviewUrl);audio.volume=.9;state.libraryPreviewAudio=audio;
-  audio.onended=()=>stopLibraryAudioPreview();await audio.play();
+  const panel=document.createElement("section");panel.id="libraryAudioPreview";panel.className="library-audio-preview";
+  const heading=document.createElement("strong");heading.textContent="پیش‌نمایش صوتی · "+spec.name;
+  const note=document.createElement("span");note.textContent="می‌توانی پخش را متوقف کنی یا دوباره گوش بدهی؛ برای افزودن به پروژه از دکمهٔ افزودن استفاده کن.";
+  const audio=document.createElement("audio");audio.controls=true;audio.preload="auto";audio.src=state.libraryPreviewUrl;audio.volume=.9;
+  panel.append(heading,note,audio);$("mediaList").prepend(panel);state.libraryPreviewAudio=audio;
+  audio.onended=()=>{audio.currentTime=0};await audio.play();
   toast("در حال پخش نمونه "+spec.name);
  }catch(error){console.error(error);stopLibraryAudioPreview();toast("پیش‌نمایش صوتی در این مرورگر در دسترس نیست.")}
 }
