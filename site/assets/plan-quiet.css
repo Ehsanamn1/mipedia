@@ -742,3 +742,19 @@ body.plan-agent-page{
 .plan-agent-page .demo-link{color:#66849a!important}
 .plan-agent-page .eyebrow{color:var(--plan-brass)!important;letter-spacing:0;font:650 9px Vazirmatn,Tahoma,sans-serif}
 .plan-agent-page .agent-footer{border-color:var(--plan-border)!important}
+
+
+.plan-agent-page .hero-status{
+  padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+  color:#76858c;gap:8px;
+}
+.plan-agent-page .hero-status b{font-size:10px;font-weight:650;color:#5a6d78}
+.plan-agent-page .hero-status small{font-size:9px;color:#89959b}
+.plan-agent-page .preflight-panel{
+  border:1px solid var(--plan-border)!important;border-radius:8px!important;
+  background:var(--plan-surface)!important;color:var(--plan-ink)!important;
+  box-shadow:0 12px 30px rgba(25,35,45,.12)!important;backdrop-filter:none!important;
+}
+.plan-agent-page .preflight-panel h3,
+.plan-agent-page .preflight-panel strong{color:var(--plan-ink)!important}
+.plan-agent-page .preflight-panel button{box-shadow:none!important}
