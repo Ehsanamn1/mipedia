@@ -746,7 +746,7 @@ function syncMedia(forceSeek){
 function updateTimeUI(){$("timecode").textContent=fmt(state.playhead);$("previewTime").textContent=fmt(state.playhead);$("durationLabel").textContent="مدت: "+shortTime(projectDuration());$("playhead").style.left=(state.playhead*state.pxPerSec)+"px";const seek=$("timelineSeekSeconds");if(seek&&document.activeElement!==seek)seek.value=state.playhead.toFixed(2);updateKeyframeInspector()}
 function loop(){if(!state.playing)return;const now=performance.now();state.playhead=state.clockStart+(now-state.clockAt)/1000;const end=projectDuration();if(state.playhead>=end){state.playhead=end;stopPlayback()}syncMedia();drawFrame();updateTimeUI();state.raf=requestAnimationFrame(loop)}
 async function play(){if(state.playing){stopPlayback();return}if(state.playhead>=projectDuration())state.playhead=0;try{await ensureAudio().resume()}catch(e){}state.playing=true;state.clockStart=state.playhead;state.clockAt=performance.now();$("playPause").textContent="Ⅱ";$("playPause").setAttribute("aria-label","توقف");syncMedia(true);state.raf=requestAnimationFrame(loop)}
-function stopPlayback(){state.playing=false;cancelAnimationFrame(state.raf);state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause()});$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");updateTimeUI();drawFrame()}
+function stopPlayback(){state.playing=false;cancelAnimationFrame(state.raf);state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause()});$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");const cleanup=state.transitionPreviewCleanup;if(cleanup){state.transitionPreviewCleanup=null;cleanup()}updateTimeUI();drawFrame()}
 function setPlayhead(t){const limit=Math.max(45,projectDuration()+10);state.playhead=Math.max(0,Math.min(limit,Number(t)||0));syncMedia(true);drawFrame();updateTimeUI()}
 function focusPlayhead(){const scroll=$("timelineScroll"),x=state.playhead*state.pxPerSec;if(!scroll)return;if(x<scroll.scrollLeft+30)scroll.scrollLeft=Math.max(0,x-30);else if(x>scroll.scrollLeft+scroll.clientWidth-80)scroll.scrollLeft=Math.max(0,x-scroll.clientWidth*.55)}
 function fitTimeline(){const scroll=$("timelineScroll"),duration=Math.max(8,projectDuration()+2),available=Math.max(240,(scroll.clientWidth||600)-36);state.pxPerSec=Math.max(18,Math.min(180,available/duration));$("zoom").value=state.pxPerSec;renderTimeline();focusPlayhead()}
@@ -1138,23 +1138,29 @@ function renderTransitionLibrary(host){
 function previewTransitionOnClip(p){
  const clip=selected();if(!clip){toast("ابتدا یک کلیپ از تایم‌لاین انتخاب کن.");return}
  if(clip.trackId.startsWith("A")||clip.trackId==="SFX"){toast("ترنزیشن تصویری روی ترک صوتی اجرا نمی‌شود.");return}
- if(state.transitionPreviewRAF)cancelAnimationFrame(state.transitionPreviewRAF);
+ if(state.transitionPreviewCleanup)stopPlayback();
  if(state.playing)stopPlayback();
+ if(state.transitionPreviewRAF)cancelAnimationFrame(state.transitionPreviewRAF);
  const saved=state.project.clips.map(c=>({ref:c,duration:c.duration,sourceOut:c.sourceOut,transitionIn:c.transitionIn,transitionDuration:c.transitionDuration,transitionPreviousId:c.transitionPreviousId,transitionOverlap:c.transitionOverlap,transitionAddedDuration:c.transitionAddedDuration}));
  const oldTime=state.playhead;
- configureTransitionOverlap(clip,p.id,clip.transitionDuration||.7);
- const previewStart=Math.max(0,clip.start-.02),duration=Math.max(.35,Math.min(1.8,Number(clip.transitionDuration)||.7));
+ const requested=Math.max(.2,Math.min(1.8,Number(clip.transitionDuration)||.7));
+ configureTransitionOverlap(clip,p.id,requested);
+ const duration=Math.max(.15,Math.min(requested,Number(clip.transitionDuration)||requested));
+ const previewStart=Math.max(0,clip.start);
  setPlayhead(previewStart);
+ state.playing=true;$("playPause").textContent="Ⅱ";$("playPause").setAttribute("aria-label","توقف");
  const asset=state.assets.get(clip.assetId),video=asset?.type==="video"?mediaElement(clip,asset):null;
  if(video){try{video.play().catch(()=>{})}catch(error){}}
  const began=performance.now();
  const restore=()=>{
   if(state.transitionPreviewRAF)cancelAnimationFrame(state.transitionPreviewRAF);
-  state.transitionPreviewRAF=0;
-  if(video){try{video.pause()}catch(error){}}
+  state.transitionPreviewRAF=0;state.playing=false;
+  state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause()});
   saved.forEach(snap=>{const c=snap.ref;c.duration=snap.duration;c.sourceOut=snap.sourceOut;c.transitionIn=snap.transitionIn;c.transitionDuration=snap.transitionDuration;c.transitionPreviousId=snap.transitionPreviousId;c.transitionOverlap=snap.transitionOverlap;c.transitionAddedDuration=snap.transitionAddedDuration});
+  state.transitionPreviewCleanup=null;$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");
   setPlayhead(oldTime);renderTimeline();renderInspector();
  };
+ state.transitionPreviewCleanup=restore;
  const tick=now=>{
   const elapsed=(now-began)/1000;
   state.playhead=previewStart+elapsed;syncMedia();drawFrame();updateTimeUI();
@@ -1181,11 +1187,15 @@ function renderEffectLibrary(host){
 function previewEffectPreset(p){
  const c=selected(),a=c&&state.assets.get(c.assetId);
  if(!c||c.text||!a||a.type==="audio"){toast("برای پیش‌نمایش Color Look، یک کلیپ تصویری/ویدئویی انتخاب کن.");return}
- const old=c.effect,oldTime=state.playhead,wasPlaying=state.playing;
- if(wasPlaying)stopPlayback();
+ if(state.effectPreviewCleanup)state.effectPreviewCleanup();
+ const wasPlaying=state.playing;if(wasPlaying)stopPlayback();
+ const old=c.effect,oldTime=state.playhead;
  c.effect=p.id;const t=Math.max(c.start,Math.min(c.start+c.duration-.05,state.playhead));
+ let timer=0;
+ const restore=()=>{clearTimeout(timer);state.effectPreviewCleanup=null;c.effect=old;setPlayhead(oldTime);renderTimeline();renderInspector()};
+ state.effectPreviewCleanup=restore;
  setPlayhead(t);renderTimeline();toast("پیش‌نمایش موقت "+p.name+" · برای ذخیره روی «اعمال» بزن");
- setTimeout(()=>{if(state.selectedClip!==c.id)return;c.effect=old;setPlayhead(oldTime);renderTimeline();renderInspector()},1500);
+ timer=setTimeout(()=>{if(state.effectPreviewCleanup===restore)restore()},1800);
 }
 function previewClipAudioEffect(p){
  const c=selected(),a=c&&state.assets.get(c.assetId);
