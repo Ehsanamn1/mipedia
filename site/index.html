@@ -331,7 +331,8 @@ html[data-plan-theme="dark"] .field input,html[data-plan-theme="dark"] .field te
 html[data-plan-theme="dark"] .btn-danger{background:#3a2b2e;border-color:#604247;color:#dfafb2}
 html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-dashboard-library.css"><link rel="stylesheet" href="./assets/plan-visual-system.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-dashboard-library.css"><link rel="stylesheet" href="./assets/plan-visual-system.css"><link rel="stylesheet" href="./assets/plan-design-system.css"><script src="./assets/plan-theme.js" defer></script><link rel="stylesheet" href="./assets/plan-classic-responsive.css">
+</head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -391,7 +392,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     <main class="main-panel">
       <header class="topbar">
         <div class="top-left">
-          <div class="mobile-brand"><img src="./assets/plan-mark.svg" alt=""><span>PLAN</span></div>
+          <button class="mobile-brand" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منوی ناوبری"><img src="./assets/plan-mark.svg" alt=""><span>PLAN</span><span class="mobile-menu-glyph" aria-hidden="true">☰</span></button>
           <div class="crumb">فضای کاری <span aria-hidden="true">/</span> <strong id="breadcrumb">همه رسانه‌ها</strong></div>
         </div>
         <div class="top-actions">
@@ -400,7 +401,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
             <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
             <input id="searchInput" class="search-input" type="search" placeholder="جست‌وجو در نام فایل‌ها..." autocomplete="off">
           </label>
-          <div class="device-status"><span class="pulse"></span><span>محیط کار بدون ثبت‌نام</span></div>
+          <div class="device-status"><span class="pulse"></span><span>محیط کار بدون ثبت‌نام</span></div><button type="button" class="plan-guide-trigger" id="planGuideBtn"><span aria-hidden="true">✦</span>راهنمای شروع</button>
         </div>
       </header>
 
@@ -434,6 +435,8 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
             <input id="fileInput" type="file" accept="image/*,video/*,audio/*" multiple hidden>
           </div>
         </div>
+
+        <div id="planAnalytics" aria-live="polite"></div>
 
         <div class="notice" id="storageNotice">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
@@ -534,6 +537,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./config.js"></script>
+  <script src="./assets/plan-icons.js"></script><script src="./assets/plan-dashboard.js"></script><script src="./assets/plan-onboarding.js"></script>
   <script src="./assets/plan-library-catalog.js"></script><script src="./assets/plan-legacy-studio-migration.js"></script>
 <script>
   (function(){
@@ -674,6 +678,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       $("visibleCount").textContent=faNum(visibleAssets().length)+" فایل";
       const total=state.assets.reduce((sum,a)=>sum+(a.size||0),0);
       $("storageSummary").textContent="رسانه‌های ذخیره‌شده در این مرورگر: "+prettySize(total);
+      if(window.PLANDashboard) window.PLANDashboard.render({assets:state.assets,spaces:state.spaces});
     }
     function makeCard(asset){
       const url=URL.createObjectURL(asset.blob);
@@ -759,7 +764,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       $("pageTitle").textContent=state.filter==="all" ? "کتابخانه رسانه" : activeTitle();
       renderSpaces();setFilterChips();renderCounts();renderGrid();
     }
-    function closeMobileSidebar(){$("sidebar").classList.remove("open");}
+    function setMobileSidebar(open){const sidebar=$("sidebar"),button=document.querySelector(".mobile-brand"),backdrop=document.querySelector(".sidebar-backdrop");if(!sidebar)return;const visible=!!open,mobile=window.matchMedia("(max-width:650px)").matches;sidebar.classList.toggle("open",visible);document.body.classList.toggle("plan-menu-open",visible&&mobile);if(mobile){sidebar.setAttribute("aria-hidden",String(!visible));sidebar.inert=!visible;}else{sidebar.removeAttribute("aria-hidden");sidebar.inert=false;}if(button)button.setAttribute("aria-expanded",String(visible));if(backdrop)backdrop.classList.toggle("visible",visible);if(visible&&mobile){const first=sidebar.querySelector("a,button:not([disabled])");if(first)first.focus();}else if(!visible&&mobile&&button){button.focus();}}function closeMobileSidebar(){setMobileSidebar(false);}
     function openSpaceDialog(){
       $("spaceForm").reset();
       $("spaceDialog").showModal();
@@ -943,7 +948,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       $("searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCounts();renderGrid();});
       $("sortSelect").addEventListener("change",e=>{state.sort=e.target.value;renderGrid();});
       $("closeNotice").addEventListener("click",()=>$("storageNotice").remove());
-      document.querySelector(".mobile-brand").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+      const mobileMenu=document.querySelector(".mobile-brand");if(mobileMenu){const backdrop=document.createElement("button");backdrop.type="button";backdrop.className="sidebar-backdrop";backdrop.setAttribute("aria-label","بستن منوی ناوبری");backdrop.tabIndex=-1;document.body.append(backdrop);backdrop.addEventListener("click",closeMobileSidebar);mobileMenu.addEventListener("click",()=>setMobileSidebar(!$("sidebar").classList.contains("open")));document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMobileSidebar();});$("sidebar").querySelectorAll("a").forEach(link=>link.addEventListener("click",closeMobileSidebar));setMobileSidebar(false);}
       window.addEventListener("dragenter",e=>{if(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes("Files")){dragDepth++;$("dropLayer").classList.add("visible");}});
       window.addEventListener("dragleave",e=>{if(e.relatedTarget===null){dragDepth=0;$("dropLayer").classList.remove("visible");}else{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$("dropLayer").classList.remove("visible");}});
       window.addEventListener("dragover",e=>{if(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes("Files"))e.preventDefault();});

@@ -30,6 +30,8 @@ new Script(agentCore,{filename:"site/assets/plan-agent-core.js"});
 const agentRuntime=readFileSync("site/assets/plan-agent.js","utf8");
 new Script(agentRuntime,{filename:"site/assets/plan-agent.js"});
 assert.ok(readFileSync("site/agent.html","utf8").includes("PLAN Agent"));
+const cloudHtml=readFileSync("site/cloud.html","utf8");
+assert.ok(cloudHtml.includes("location.pathname.replace(/cloud\\.html$/,\"\")"),"Cloud share links must remove only the cloud.html page suffix");
 assert.ok(agentRuntime.includes("captureStream(30)")&&agentRuntime.includes("MediaRecorder"));
 assert.ok(agentCore.includes("detectCuts")&&agentCore.includes("buildCaptions"));
 assert.ok(agentCore.includes("validateProject")&&agentCore.includes("parseSrt")&&agentCore.includes("preflight"),"Agent core must expose project, SRT and preflight APIs");
@@ -179,7 +181,7 @@ const themeJs=readFileSync("site/assets/plan-theme.js","utf8");
 assert.ok(themeCss.includes('html[data-plan-theme="light"]'));
 assert.ok(themeCss.includes('html[data-plan-theme="dark"]'));
 new Script(themeJs,{filename:"site/assets/plan-theme.js"});
-for(const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html"]){
+for(const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html","site/agent.html"]){
   const source=readFileSync(page,"utf8");
   assert.ok(source.includes("./assets/plan-theme.css"),page+" must load shared theme CSS");
   assert.ok(source.includes("./assets/plan-theme.js"),page+" must load shared theme JS");
