@@ -331,7 +331,7 @@ html[data-plan-theme="dark"] .field input,html[data-plan-theme="dark"] .field te
 html[data-plan-theme="dark"] .btn-danger{background:#3a2b2e;border-color:#604247;color:#dfafb2}
 html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-dashboard-library.css"><link rel="stylesheet" href="./assets/plan-visual-system.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-dashboard-library.css"><link rel="stylesheet" href="./assets/plan-visual-system.css"><link rel="stylesheet" href="./assets/plan-design-system.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -400,7 +400,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
             <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
             <input id="searchInput" class="search-input" type="search" placeholder="جست‌وجو در نام فایل‌ها..." autocomplete="off">
           </label>
-          <div class="device-status"><span class="pulse"></span><span>محیط کار بدون ثبت‌نام</span></div>
+          <div class="device-status"><span class="pulse"></span><span>محیط کار بدون ثبت‌نام</span></div><button type="button" class="plan-guide-trigger" id="planGuideBtn"><span aria-hidden="true">✦</span>راهنمای شروع</button>
         </div>
       </header>
 
@@ -434,6 +434,8 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
             <input id="fileInput" type="file" accept="image/*,video/*,audio/*" multiple hidden>
           </div>
         </div>
+
+        <div id="planAnalytics" aria-live="polite"></div>
 
         <div class="notice" id="storageNotice">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
@@ -534,6 +536,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./config.js"></script>
+  <script src="./assets/plan-icons.js"></script><script src="./assets/plan-dashboard.js"></script><script src="./assets/plan-onboarding.js"></script>
   <script src="./assets/plan-library-catalog.js"></script><script src="./assets/plan-legacy-studio-migration.js"></script>
 <script>
   (function(){
@@ -674,6 +677,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       $("visibleCount").textContent=faNum(visibleAssets().length)+" فایل";
       const total=state.assets.reduce((sum,a)=>sum+(a.size||0),0);
       $("storageSummary").textContent="رسانه‌های ذخیره‌شده در این مرورگر: "+prettySize(total);
+      if(window.PLANDashboard) window.PLANDashboard.render({assets:state.assets,spaces:state.spaces});
     }
     function makeCard(asset){
       const url=URL.createObjectURL(asset.blob);
