@@ -602,3 +602,33 @@ html[data-plan-theme="dark"] body .wrap h1,
 html[data-plan-theme="dark"] body .card h1{color:#e9e5dc!important}
 html[data-plan-theme="light"] body .wrap h1,
 html[data-plan-theme="light"] body .card h1{color:#26364a!important}
+
+
+/* Tablet identity banner: replace the old fixed-width flex row before it can overflow. */
+@media(max-width:930px){
+  .app-shell{width:100%;min-width:0;grid-template-columns:225px minmax(0,1fr)}
+  .sidebar{min-width:0}
+  .identity-banner{
+    display:grid!important;grid-template-columns:minmax(0,auto) minmax(0,1fr);
+    gap:12px!important;margin:12px 13px 0!important;padding:16px!important;
+    min-width:0;width:auto
+  }
+  .identity-brand{min-width:0!important;gap:10px!important}
+  .identity-brand img{width:56px!important;height:56px!important}
+  .identity-divider{display:none!important}
+  .identity-copy{min-width:0!important;max-width:none!important}
+  .identity-copy strong,.identity-copy span{overflow-wrap:anywhere}
+  .identity-motto{grid-column:1/-1;margin:0!important;max-width:none!important}
+}
+@media(max-width:650px){
+  .app-shell{display:block;width:100%;min-width:0}
+  .identity-banner{
+    grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+    margin:10px 13px 0!important;padding:13px!important;border-radius:16px!important
+  }
+  .identity-brand img{width:48px!important;height:48px!important}
+  .identity-wordmark{font-size:28px!important}
+  .identity-copy strong{font-size:13px!important}
+  .identity-copy span{font-size:10px!important}
+  .identity-motto{grid-column:1!important;font-size:11px!important}
+}
