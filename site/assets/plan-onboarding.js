@@ -6,9 +6,9 @@ const steps=[
 {eyebrow:"02 · UPLOAD",title:"رسانه‌ها را وارد کن",body:"چند عکس، ویدئو یا فایل صوتی را با هم انتخاب کن یا آن‌ها را روی کتابخانه بکش و رها کن. فایل اصلی بدون فشرده‌سازی در مرورگر ذخیره می‌شود.",action:"بعدی",icon:"upload"},
 {eyebrow:"03 · CREATE",title:"برای تدوین وارد Studio شو",body:"رسانه‌های آماده را در PLAN Studio به تایم‌لاین ببر، تدوین کن و خروجی بگیر. پروژه و فایل‌ها در این نسخه روی همین دستگاه باقی می‌مانند.",action:"بازکردن Studio",target:"studio",icon:"play"}
 ];
-let index=0,root=null;
+let index=0,root=null,lastFocus=null;
 function done(){try{localStorage.setItem(KEY,"done")}catch(e){}}
-function close(mark){if(!root)return;root.classList.remove("is-visible");root.setAttribute("aria-hidden","true");if(mark)done()}
+function close(mark){if(!root)return;root.classList.remove("is-visible");root.setAttribute("aria-hidden","true");if(mark)done();if(lastFocus&&typeof lastFocus.focus==="function")lastFocus.focus()}
 function render(){
  const s=steps[index],dots=steps.map((_,i)=>'<i class="'+(i===index?"active":i<index?"done":"")+'"></i>').join("");
  root.innerHTML='<div class="plan-guide-backdrop" data-guide-close></div><section class="plan-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="planGuideTitle" aria-describedby="planGuideBody">'+
@@ -25,12 +25,12 @@ function render(){
  });
  root.querySelectorAll("[data-guide-close],[data-guide-skip]").forEach(el=>el.addEventListener("click",()=>close(true)));
 }
-function open(){index=0;render();root.classList.add("is-visible");root.setAttribute("aria-hidden","false");const btn=root.querySelector("[data-guide-next]");if(btn)btn.focus()}
+function open(){lastFocus=document.activeElement;index=0;render();root.classList.add("is-visible");root.setAttribute("aria-hidden","false");const btn=root.querySelector("[data-guide-next]");if(btn)btn.focus()}
 function mount(){
  if(document.getElementById("planGuideRoot"))return;
  root=document.createElement("div");root.id="planGuideRoot";root.className="plan-guide-root";root.setAttribute("aria-hidden","true");document.body.appendChild(root);
  const trigger=document.getElementById("planGuideBtn");if(trigger)trigger.addEventListener("click",open);
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&root.classList.contains("is-visible"))close(false)});
+ document.addEventListener("keydown",e=>{if(!root.classList.contains("is-visible"))return;if(e.key==="Escape"){e.preventDefault();close(false);return}if(e.key==="Tab"){const focusable=[...root.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
  let seen=false;try{seen=localStorage.getItem(KEY)==="done"}catch(e){}
  if(!seen)window.setTimeout(open,650);
 }
