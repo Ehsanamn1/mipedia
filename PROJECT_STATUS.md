@@ -38,6 +38,16 @@
 - امکانات حرفه‌ای هنوز باقی است: keyframe، waveform، transitions پیشرفته، caption transcription، proxy/render worker، MP4/H.264 تضمینی و تست روی فایل‌های بزرگ.
 - تست مرورگر واقعی روی فایل‌های واقعی انجمن، دستگاه‌های مختلف و فایل‌های بزرگ هنوز کامل نشده است.
 
+## PLAN AI Agent MVP
+- [x] صفحه مستقل AI Studio با ورود ویدیو و پردازش محلی
+- [x] ساخت ویدیوی نمونه در مرورگر برای نمایش بدون فایل آماده
+- [x] تشخیص تغییرات بصری صحنه و ساخت rough-cut timeline
+- [x] parser محلی فرمان‌های فارسی/انگلیسی برای نسبت تصویر، بازه، کوتاه‌سازی، سرعت و صدا
+- [x] ساخت زیرنویس زمان‌بندی‌شده از متن واردشده
+- [x] رندر خروجی WebM در مرورگر با MediaRecorder
+- [x] تست واحد هسته فرمان و تست Chromium در CI
+- [ ] اتصال LLM سمت سرور و ASR فایل‌محور فارسی؛ در این MVP هنوز فعال نیست
+
 ## انتشار
 - Repository: https://github.com/Ehsanamn1/mipedia
 - Pages: https://ehsanamn1.github.io/mipedia/

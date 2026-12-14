@@ -33,6 +33,9 @@ jobs:
 
       - name: Validate PLAN application
         run: node scripts/validate-static.mjs
+      - name: Test PLAN Agent command core
+        run: node --test scripts/test-agent-core.mjs
+
       - name: Test editor core
         run: node --test scripts/test-studio-core.mjs
       - name: Test Pro editing engines
@@ -43,6 +46,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node scripts/test-studio-browser.mjs
+          node scripts/test-agent-browser.mjs
           node scripts/test-studio-stock.mjs
           node scripts/test-dashboard-library.mjs
 
