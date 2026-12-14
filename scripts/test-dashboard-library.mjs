@@ -116,6 +116,8 @@ try{
  await page.locator("#timelineSeekSeconds").press("Enter");
  await page.locator("#mediaList .media-item").filter({hasText:"plan-timeline-b.svg"}).dblclick();
  await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip").length===2,{timeout:10000});
+ const starts=await page.evaluate(()=>window.PLANStudioStockAPI.state.project.clips.filter(c=>c.trackId==="V1").map(c=>c.start).sort((a,b)=>a-b));
+ assert.deepEqual(starts,[0,4],"media added from the bin must be placed at the exact playhead second");
  assert.equal(await page.locator("#timelineSeekSeconds").inputValue(),"4.00","timeline time input must seek by exact seconds");
  await page.locator('[data-tab="transitions"]').click();
  await page.locator(".transition-card-actions button").nth(1).click();
