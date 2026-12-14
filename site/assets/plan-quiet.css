@@ -541,6 +541,7 @@ body.plan-agent-page{
   }
   body:not(.plan-agent-page):not(.plan-next-skin) .mobile-brand img{width:27px;height:27px}
   body:not(.plan-agent-page):not(.plan-next-skin) .mobile-menu-glyph{color:var(--plan-muted);font-size:15px}
+/* Drawer backdrop is hidden by default and only participates in the mobile layout. */
 .sidebar-backdrop{display:none}
 @media(max-width:650px){
   .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:60;width:100%;height:100%;padding:0;border:0;border-radius:0;background:rgba(22,31,40,.34);backdrop-filter:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility 0s linear .18s}
