@@ -12,7 +12,7 @@ try{
  const context=await browser.newContext({acceptDownloads:true}),page=await context.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on("pageerror",error=>errors.push(error.message));
  await page.goto("http://127.0.0.1:4174/site/agent.html",{waitUntil:"domcontentloaded"});
  const encoded=await page.evaluate(async()=>{
-  const canvas=document.createElement("canvas");canvas.width=320;canvas.height=180;
+  const canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;
   const c=canvas.getContext("2d"),stream=canvas.captureStream(15),mime="video/webm";
   if(!MediaRecorder.isTypeSupported(mime))throw new Error("WebM MediaRecorder unavailable");
   const rec=new MediaRecorder(stream,{mimeType:mime}),chunks=[];
