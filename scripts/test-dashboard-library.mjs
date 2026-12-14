@@ -85,7 +85,7 @@ try{
  const before=await sampleCanvas.evaluate(c=>Array.from(c.getContext("2d").getImageData(60,60,1,1).data));
  await page.locator(".transition-card-actions button").first().click();
  await page.waitForTimeout(180);
- const after=await sampleCanvas.evaluate(c=>Array.from(c.getContext("2d").getImageData(20,20,1,1).data));
+ const after=await sampleCanvas.evaluate(c=>Array.from(c.getContext("2d").getImageData(60,60,1,1).data));
  assert.notDeepEqual(after,before,"transition sample animation should update canvas pixels");
 
  // Import two local stills, place them at exact points on the timeline and
