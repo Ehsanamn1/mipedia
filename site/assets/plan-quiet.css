@@ -38,6 +38,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid rgba(85,116,141,.55)!important;outline-offset:2px}
 ::selection{background:rgba(85,116,141,.18);color:inherit}
 img,video,canvas,svg{max-width:100%}
+.sidebar-backdrop{display:none}
 
 /* Library shell */
 body:not(.plan-agent-page):not(.plan-next-skin) .app-shell{
