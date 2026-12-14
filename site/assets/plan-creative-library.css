@@ -1,0 +1,16 @@
+
+/* PLAN Creative Library — native assets, templates and media cards */
+.app .plan-asset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.app .plan-asset-card{overflow:hidden;border:1px solid rgba(154,145,230,.22);border-radius:14px;background:linear-gradient(145deg,rgba(36,43,76,.94),rgba(17,24,46,.98));box-shadow:0 5px 0 rgba(5,9,24,.36),0 12px 24px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.1);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.app .plan-asset-card:hover{transform:translateY(-3px);border-color:rgba(78,215,230,.48);box-shadow:0 7px 0 rgba(5,9,24,.32),0 16px 27px rgba(0,0,0,.25),0 0 18px rgba(80,188,220,.1)}
+.app .plan-asset-card>img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#11182d}
+.app .plan-asset-meta{padding:9px;display:grid;gap:6px}
+.app .plan-asset-meta strong{font-size:11px;color:#f2f1ff}
+.app .plan-asset-meta span{font-size:9px;line-height:1.6;color:#aab6d4;min-height:28px}
+.app .plan-asset-meta .btn{width:100%;justify-content:center}
+.app [data-tab="templates"]{border-color:rgba(183,153,255,.28)}
+.app .library-group-title{margin:14px 0 8px}
+html[data-plan-theme="light"] .app .plan-asset-card{background:linear-gradient(145deg,#fff,#edf0f8);border-color:#d6d5e8;box-shadow:0 4px 0 #d5d9e7,0 10px 18px rgba(50,62,95,.1),inset 0 1px #fff}
+html[data-plan-theme="light"] .app .plan-asset-meta strong{color:#343b60}
+html[data-plan-theme="light"] .app .plan-asset-meta span{color:#727d98}
+@media(max-width:620px){.app .plan-asset-grid{grid-template-columns:1fr}}

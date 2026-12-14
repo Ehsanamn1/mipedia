@@ -174,7 +174,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!im
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><link rel="stylesheet" href="./assets/plan-studio-premium.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><link rel="stylesheet" href="./assets/plan-studio-premium.css"><link rel="stylesheet" href="./assets/plan-creative-library.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body class="plan-next-skin">
 <div class="app">
 <header class="top">
@@ -195,7 +195,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!im
 <div class="workspace">
   <aside class="panel left">
     <div class="panel-head"><span>رسانه‌های پروژه</span><span id="assetCount" class="muted">۰ فایل</span></div>
-    <div class="tabs"><button class="tab active" data-tab="media">رسانه</button><button class="tab" data-tab="music">موسیقی</button><button class="tab" data-tab="effects">افکت‌ها</button><button class="tab" data-tab="transitions">ترنزیشن</button><button class="tab" data-tab="pro">ابزار حرفه‌ای</button><button class="tab" data-tab="workflow">ابزار تولید و QC</button></div>
+    <div class="tabs"><button class="tab active" data-tab="media">رسانه</button><button class="tab" data-tab="templates">قالب‌ها</button><button class="tab" data-tab="music">موسیقی</button><button class="tab" data-tab="effects">افکت‌ها</button><button class="tab" data-tab="transitions">ترنزیشن</button><button class="tab" data-tab="pro">ابزار حرفه‌ای</button><button class="tab" data-tab="workflow">ابزار تولید و QC</button></div>
     <div class="bin-actions"><button class="btn primary" id="importMedia">+ وارد کردن فایل</button><button class="btn" id="fromLibrary">کتابخانه PLAN</button></div>
     <input id="mediaFiles" type="file" accept="video/*,audio/*,image/*" multiple hidden>
     <div class="media-list" id="mediaList"></div>
@@ -860,7 +860,7 @@ if(controlObserverRoot&&window.MutationObserver){
  controlObserver.observe(controlObserverRoot,{childList:true,subtree:true});
 }
 
-async function init(){try{state.db=await openDB();const assets=await dbAll("assets");assets.forEach(a=>state.assets.set(a.id,a));let projects=await dbAll("projects");if(projects.length){projects.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));state.project=projects[0]}normalizeLoadedProject();pushHistory();$("projectName").value=state.project.name;setCanvasSize();bind();renderAll();assets.filter(asset=>asset.type==="audio").forEach(scheduleWaveform);toast("PLAN Studio آماده است؛ برای شروع، ویدئوها را وارد کن.")}catch(e){console.error(e);toast("فضای ذخیره‌سازی مرورگر در دسترس نیست.")}}
+async function init(){try{state.db=await openDB();await seedBuiltInMedia();const assets=await dbAll("assets");assets.forEach(a=>state.assets.set(a.id,a));let projects=await dbAll("projects");if(projects.length){projects.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));state.project=projects[0]}normalizeLoadedProject();pushHistory();$("projectName").value=state.project.name;setCanvasSize();bind();renderAll();assets.filter(asset=>asset.type==="audio").forEach(scheduleWaveform);toast("PLAN Studio آماده است؛ برای شروع، ویدئوها را وارد کن.")}catch(e){console.error(e);toast("فضای ذخیره‌سازی مرورگر در دسترس نیست.")}}
 
 const EFFECT_PRESETS=[
 {id:"none",name:"بدون افکت",desc:"تصویر طبیعی",icon:"◌"},
@@ -886,6 +886,88 @@ const TRANSITION_PRESETS=[
 {id:"flip",name:"Flip",desc:"ورود با تغییر عمق",icon:"◇"},
 {id:"slide-up",name:"Slide Up",desc:"ورود از پایین کادر",icon:"↑"}
 ];
+
+const BUILTIN_MEDIA=[
+ {id:"aurora",name:"Aurora Gradient",category:"Background",desc:"پس‌زمینه گرادیانی سینمایی",colors:["#11152f","#5d4db7","#20b6c4"],kind:"aurora"},
+ {id:"noir",name:"Noir Frame",category:"Overlay",desc:"قاب تیره و مینیمال برای عنوان",colors:["#080b12","#292d39","#a4a8b8"],kind:"noir"},
+ {id:"sunset",name:"Golden Hour",category:"Background",desc:"پس‌زمینه گرم و طلایی",colors:["#321b43","#d36d54","#f3bd72"],kind:"sunset"},
+ {id:"tech",name:"Tech Grid",category:"Background",desc:"شبکه تکنولوژیک آبی",colors:["#07182c","#126c88","#56d9e8"],kind:"tech"},
+ {id:"paper",name:"Editorial Paper",category:"Background",desc:"بافت کاغذی ادیتوریال",colors:["#e8e1d3","#b9aa91","#554b43"],kind:"paper"},
+ {id:"emerald",name:"Emerald Glass",category:"Background",desc:"شیشه سبز لوکس",colors:["#092d2b","#16877a","#a7d7bd"],kind:"emerald"},
+ {id:"violet",name:"Violet Motion",category:"Background",desc:"نورهای بنفش برای ریلز",colors:["#1a1038","#7b45ce","#e18aff"],kind:"violet"},
+ {id:"minimal",name:"Minimal Shapes",category:"Overlay",desc:"اشکال هندسی برای موشن",colors:["#121c2d","#e9efff","#64c8d6"],kind:"minimal"},
+ {id:"university",name:"Academic Blue",category:"Background",desc:"هویت آکادمیک برای گزارش و رویداد",colors:["#101d39","#315a91","#d8b979"],kind:"university"},
+ {id:"grain",name:"Film Grain",category:"Overlay",desc:"فریم سینمایی با حس فیلم",colors:["#151515","#77716b","#d8c6a9"],kind:"grain"}
+];
+const TEMPLATE_PRESETS=[
+ {id:"tiktok-hook",name:"TikTok Hook",desc:"ویدیوی عمودی ۹:۱۶ با هوک، متن درشت و ریتم سریع",badge:"9:16 · 15s",assets:["tech","violet","aurora"],titles:["۳ ثانیه اول تعیین‌کننده است","این نکته را از دست نده","حالا نوبت توست"],transition:"zoom"},
+ {id:"reel-product",name:"Product Reel",desc:"قالب معرفی محصول با قاب لوکس و پایان دعوت به اقدام",badge:"9:16 · 18s",assets:["noir","sunset","minimal"],titles:["معرفی محصول","جزئیات، تفاوت را می‌سازند","همین حالا بیشتر ببین"],transition:"slide-left"},
+ {id:"event-recap",name:"Event Recap",desc:"خلاصه رویداد دانشگاهی با تیتر، بخش‌های کوتاه و پایان‌بندی",badge:"9:16 · 24s",assets:["university","paper","aurora"],titles:["گزارش یک رویداد","لحظه‌ها و ایده‌های مهم","انجمن علمی مدیریت صنعتی"],transition:"dissolve"},
+ {id:"talking-head",name:"Talking Head",desc:"قالب ویدئوی سخنرانی با تیتر و کادرهای کمکی",badge:"9:16 · 20s",assets:["minimal","tech","noir"],titles:["موضوع امروز","سه نکته کلیدی","جمع‌بندی"],transition:"fade"},
+ {id:"quote-story",name:"Quote Story",desc:"استوری نقل‌قول با تایپوگرافی و بک‌گراند مینیمال",badge:"9:16 · 12s",assets:["paper","violet"],titles:["یک ایده می‌تواند مسیر را عوض کند","فکر کن، بساز، تغییر بده"],transition:"blur"},
+ {id:"youtube-intro",name:"YouTube Intro",desc:"اینتروی افقی با فضای برند و عنوان برنامه",badge:"16:9 · 8s",assets:["aurora","tech"],titles:["نام برنامه","یک شروع متفاوت"],transition:"flash"}
+];
+function builtinSvg(item){
+ const [a,b,c]=item.colors;
+ const title=item.name.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+ let art="";
+ if(item.kind==="aurora"||item.kind==="violet"||item.kind==="sunset")art='<circle cx="780" cy="170" r="220" fill="'+c+'" opacity=".22" filter="url(#blur)"/><path d="M-50 660 C180 300 380 820 700 430S1050 250 1320 80" fill="none" stroke="'+c+'" stroke-width="150" opacity=".23" filter="url(#blur)"/><path d="M-20 720 C220 390 450 780 760 470S1100 280 1320 160" fill="none" stroke="'+b+'" stroke-width="2" opacity=".8"/>';
+ else if(item.kind==="tech"||item.kind==="university")art='<path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M0 480H1200M0 560H1200M0 640H1200M80 0V720M160 0V720M240 0V720M320 0V720M400 0V720M480 0V720M560 0V720M640 0V720M720 0V720M800 0V720M880 0V720M960 0V720M1040 0V720M1120 0V720" stroke="'+c+'" stroke-opacity=".15"/><circle cx="930" cy="270" r="150" fill="none" stroke="'+b+'" stroke-width="2" opacity=".7"/><circle cx="930" cy="270" r="105" fill="none" stroke="'+c+'" stroke-width="1" opacity=".5"/>';
+ else if(item.kind==="noir"||item.kind==="grain")art='<rect x="70" y="70" width="1060" height="580" rx="26" fill="none" stroke="'+c+'" stroke-opacity=".45" stroke-width="2"/><path d="M100 560H1100" stroke="'+c+'" stroke-opacity=".3"/><circle cx="1000" cy="170" r="110" fill="'+b+'" opacity=".16"/>';
+ else if(item.kind==="paper")art='<path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M0 600H1200" stroke="'+c+'" stroke-opacity=".2"/><path d="M80 80V640M1120 80V640" stroke="'+c+'" stroke-opacity=".25"/><circle cx="920" cy="240" r="150" fill="'+b+'" opacity=".12"/>';
+ else if(item.kind==="emerald")art='<rect x="620" y="70" width="440" height="580" rx="48" fill="'+c+'" opacity=".12" stroke="'+c+'" stroke-width="2"/><circle cx="840" cy="360" r="180" fill="none" stroke="'+b+'" stroke-width="2" opacity=".5"/>';
+ else art='<circle cx="900" cy="200" r="160" fill="'+c+'" opacity=".2"/><path d="M150 570 440 210 700 570Z" fill="'+b+'" opacity=".16"/><rect x="700" y="420" width="300" height="150" rx="24" fill="'+c+'" opacity=".12"/>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset=".58" stop-color="'+b+'"/><stop offset="1" stop-color="'+a+'"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="55"/></filter><pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="'+c+'" opacity=".3"/></pattern></defs><rect width="1200" height="720" fill="url(#g)"/><rect width="1200" height="720" fill="url(#dots)"/>'+art+'<path d="M80 590H1120" stroke="#fff" stroke-opacity=".13"/><text x="88" y="635" fill="#fff" fill-opacity=".72" font-family="Arial,sans-serif" font-size="24" letter-spacing="7">'+title.toUpperCase()+'</text><text x="1110" y="635" fill="#fff" fill-opacity=".48" text-anchor="end" font-family="Arial" font-size="16">PLAN CREATIVE LIBRARY</text></svg>';
+}
+async function seedBuiltInMedia(){
+ for(const item of BUILTIN_MEDIA){
+  const id="plan-builtin-"+item.id;
+  const existing=await dbGet("assets",id);
+  if(existing){state.assets.set(id,existing);continue}
+  const blob=new Blob([builtinSvg(item)],{type:"image/svg+xml"});
+  const asset={id,name:item.name+" · PLAN",type:"image",mime:"image/svg+xml",size:blob.size,duration:5,blob,addedAt:Date.now(),builtin:true,category:item.category,license:"Original PLAN-generated graphic"};
+  await dbPut("assets",asset);state.assets.set(id,asset);
+ }
+}
+function renderBuiltInMedia(host){
+ const title=document.createElement("div");title.className="library-group-title";title.textContent="کتابخانه آماده PLAN · ۱۰ رسانه";host.append(title);
+ const note=document.createElement("div");note.className="library-intro";note.textContent="۱۰ بک‌گراند و گرافیک اورجینال، آماده استفاده در پروژه. برای افزودن به تایم‌لاین روی «افزودن» بزن.";host.append(note);
+ const grid=document.createElement("div");grid.className="plan-asset-grid";
+ BUILTIN_MEDIA.forEach(item=>{
+  const asset=state.assets.get("plan-builtin-"+item.id);if(!asset)return;
+  const card=document.createElement("article");card.className="plan-asset-card";
+  const thumb=document.createElement("img");thumb.src=assetUrl(asset);thumb.alt=item.name;
+  const meta=document.createElement("div");meta.className="plan-asset-meta";
+  const name=document.createElement("strong");name.textContent=item.name;
+  const desc=document.createElement("span");desc.textContent=item.desc;
+  const btn=document.createElement("button");btn.className="btn primary";btn.textContent="＋ افزودن به تایم‌لاین";btn.onclick=()=>addClip(asset,"V1");
+  meta.append(name,desc,btn);card.append(thumb,meta);grid.append(card);
+ });
+ host.append(grid);
+ const userTitle=document.createElement("div");userTitle.className="library-group-title";userTitle.textContent="رسانه‌های پروژه شما";host.append(userTitle);
+}
+function applyTemplatePreset(template){
+ const ids=template.assets.map(id=>"plan-builtin-"+id),assets=ids.map(id=>state.assets.get(id)).filter(Boolean);
+ if(!assets.length){toast("رسانه‌های قالب هنوز آماده نیستند.");return}
+ pushHistory();
+ const isWide=template.id==="youtube-intro";state.project.aspect=isWide?"16:9":"9:16";$("aspect").value=state.project.aspect;setCanvasSize();
+ const start=Math.max(state.playhead,...state.project.clips.filter(c=>c.trackId==="V1").map(c=>c.start+c.duration));
+ let cursor=start;
+ assets.forEach((asset,i)=>{
+  const clip=createClip(asset,"V1",cursor);clip.duration=i===0?3.2:Math.max(2.4,template.id==="event-recap"?4:3);clip.sourceOut=clip.duration;
+  state.project.clips.push(clip);cursor+=clip.duration;
+  if(i>0)configureTransitionOverlap(clip,template.transition,.55);
+  if(template.titles[i])addText(template.titles[i],clip.start,clip.duration*.72,"T1");
+ });
+ const first=state.project.clips.filter(c=>c.trackId==="V1"&&c.start>=start).sort((a,b)=>a.start-b.start)[0];
+ if(first){first.transitionIn=template.transition;first.transitionDuration=.55}
+ state.selectedClip=first?.id||null;state.playhead=start;renderAll();scheduleSave();toast("قالب "+template.name+" به تایم‌لاین اضافه شد؛ متن‌ها را ویرایش و رسانه‌ها را جایگزین کن.");
+}
+function renderTemplateLibrary(host){
+ const intro=document.createElement("div");intro.className="library-intro";intro.textContent="قالب‌های شروع سریع برای شبکه‌های اجتماعی و تولید محتوای انجمن. با یک کلیک، سکانس، بک‌گراند و تیترهای قابل‌ویرایش به تایم‌لاین اضافه می‌شوند.";host.append(intro);
+ TEMPLATE_PRESETS.forEach(p=>addLibraryCard(host,"✦",p.name,p.desc,()=>applyTemplatePreset(p),p.badge,"＋ استفاده از قالب"));
+}
+
 function addLibraryCard(host,icon,name,desc,action,chip,buttonText){
  const card=document.createElement("div");card.className="library-card";
  const ico=document.createElement("div");ico.className="library-icon";ico.textContent=icon;
@@ -899,9 +981,9 @@ function addLibraryCard(host,icon,name,desc,action,chip,buttonText){
 const renderMediaOriginal=renderMedia;
 function renderLibraryPanel(){
  const host=$("mediaList"),actions=document.querySelector(".bin-actions");$("assetCount").textContent=fa(state.assets.size)+" فایل";
- if(state.activeTab==="media"){if(actions)actions.style.display="flex";renderMediaOriginal();return}
+ if(state.activeTab==="media"){if(actions)actions.style.display="flex";renderMediaOriginal();renderBuiltInMedia(host);return}
  if(actions)actions.style.display="none";host.innerHTML="";
- if(state.activeTab==="effects"){
+ if(state.activeTab==="templates"){renderTemplateLibrary(host)}else if(state.activeTab==="effects"){
   const intro=document.createElement("div");intro.className="library-intro";intro.textContent="یک کلیپ ویدئویی یا تصویری از تایم‌لاین انتخاب کن و یکی از Color Lookها را روی آن اعمال کن.";host.append(intro);
   EFFECT_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>applyEffectPreset(p),"Color Look"));
  }else if(state.activeTab==="transitions"){
