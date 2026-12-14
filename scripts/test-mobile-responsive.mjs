@@ -62,12 +62,18 @@ try{
   await page.locator("#sidebar.open").waitFor({state:"attached"});
   assert.equal(await page.locator(".mobile-brand").getAttribute("aria-expanded"),"true",
     "mobile navigation trigger must expose its open state");
-  assert.ok(await page.locator(".sidebar-backdrop.visible").count(),
-    "mobile navigation must provide a dismissible backdrop");
+  assert.ok(await page.locator(".sidebar-backdrop.visible").isVisible(),
+    "mobile navigation backdrop must be visibly rendered and dismissible");
   await page.keyboard.press("Escape");
   await page.waitForFunction(()=>!document.querySelector("#sidebar")?.classList.contains("open"));
   assert.equal(await page.locator(".mobile-brand").getAttribute("aria-expanded"),"false",
     "Escape must close the mobile navigation and reset aria-expanded");
+
+  await page.setViewportSize({width:768,height:844});
+  await page.goto("http://127.0.0.1:4177/site/index.html",{waitUntil:"domcontentloaded"});
+  await page.locator(".sidebar-backdrop").waitFor({state:"attached"});
+  assert.equal(await page.locator(".sidebar-backdrop").isVisible(),false,
+    "mobile navigation backdrop must be absent from desktop layout");
 
   await page.setViewportSize({width:390,height:844});
   await page.goto("http://127.0.0.1:4177/site/agent.html",{waitUntil:"domcontentloaded"});
