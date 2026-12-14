@@ -463,3 +463,142 @@ html[data-plan-theme="light"] body .plan-chart-track .plan-status-archived{backg
     border-color:rgba(120,146,173,.54)!important
   }
 }
+
+
+/* Agent workspace: remove the leftover neon controls and align its full surface. */
+html[data-plan-theme="dark"] body.plan-agent-page{
+  --a-line:rgba(185,154,104,.18);--a-text:#e9e5dc;--a-muted:#a1aab5;
+  --a-purple:#b99a68;--a-shadow:0 18px 42px rgba(0,0,0,.2)
+}
+html[data-plan-theme="light"] body.plan-agent-page{
+  --a-line:#e4ddcf;--a-text:#26364a;--a-muted:#738092;
+  --a-purple:#9a7a4d;--a-shadow:0 14px 32px rgba(39,53,70,.08)
+}
+html[data-plan-theme="dark"] body.plan-agent-page .eyebrow,
+html[data-plan-theme="dark"] body.plan-agent-page .demo-link,
+html[data-plan-theme="dark"] body.plan-agent-page .build-tag,
+html[data-plan-theme="dark"] body.plan-agent-page .agent-version{color:#c6ae85!important}
+html[data-plan-theme="light"] body.plan-agent-page .eyebrow,
+html[data-plan-theme="light"] body.plan-agent-page .demo-link,
+html[data-plan-theme="light"] body.plan-agent-page .build-tag,
+html[data-plan-theme="light"] body.plan-agent-page .agent-version{color:#8f744d!important}
+html[data-plan-theme="dark"] body.plan-agent-page .step-number{
+  border-color:rgba(185,154,104,.3)!important;background:rgba(185,154,104,.1)!important;color:#dec69c!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .step-number{
+  border-color:#e1d3bb!important;background:#f2ecdf!important;color:#8e7146!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .upload-zone{
+  border-color:#647a91!important;background:linear-gradient(145deg,#243549,#1a293a)!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .upload-zone{
+  border-color:#cdbb9c!important;background:linear-gradient(145deg,#fbf8f1,#f0ebdf)!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .upload-icon{
+  background:rgba(120,146,173,.16)!important;color:#b9c9d8!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .upload-icon{
+  background:#e9eef2!important;color:#6c86a2!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .upload-zone>small,
+html[data-plan-theme="dark"] body.plan-agent-page .empty-preview small{color:#a1aab5!important}
+html[data-plan-theme="light"] body.plan-agent-page .upload-zone>small,
+html[data-plan-theme="light"] body.plan-agent-page .empty-preview small{color:#758294!important}
+html[data-plan-theme="dark"] body.plan-agent-page .btn-soft,
+html[data-plan-theme="dark"] body.plan-agent-page .btn-outline,
+html[data-plan-theme="dark"] body.plan-agent-page .btn-quiet{
+  background:#29394b!important;border-color:#495a6d!important;color:#e9e5dc!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .btn-soft,
+html[data-plan-theme="light"] body.plan-agent-page .btn-outline,
+html[data-plan-theme="light"] body.plan-agent-page .btn-quiet{
+  background:#f2eee5!important;border-color:#dfd7c9!important;color:#405066!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .source-card,
+html[data-plan-theme="dark"] body.plan-agent-page .command-form{
+  background:#142334!important;border-color:#42556a!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .source-card,
+html[data-plan-theme="light"] body.plan-agent-page .command-form{
+  background:#f8f5ee!important;border-color:#e2d9ca!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .source-thumb{background:linear-gradient(135deg,#607d99,#344b62)!important}
+html[data-plan-theme="light"] body.plan-agent-page .source-thumb{background:linear-gradient(135deg,#7892ad,#b99a68)!important}
+html[data-plan-theme="dark"] body.plan-agent-page .source-meta small{color:#a1aab5!important}
+html[data-plan-theme="light"] body.plan-agent-page .source-meta small{color:#758294!important}
+html[data-plan-theme="dark"] body.plan-agent-page .play-orb{
+  border-color:#8ea7bd!important;background:rgba(120,146,173,.16)!important;color:#d4dfeb!important;box-shadow:0 10px 24px rgba(0,0,0,.18)!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .play-orb{
+  border-color:#9aafc3!important;background:#e8eef3!important;color:#637f9c!important;box-shadow:0 8px 20px rgba(39,53,70,.08)!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .preview-wrap{
+  background:radial-gradient(ellipse at center,#273b50,#111c29 72%)!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .preview-wrap{
+  background:radial-gradient(ellipse at center,#f4f1e9,#e5e0d5 72%)!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .command-form textarea,
+html[data-plan-theme="dark"] body.plan-agent-page .transcript-panel textarea{
+  color:#e9e5dc!important;background:transparent!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .command-form textarea,
+html[data-plan-theme="light"] body.plan-agent-page .transcript-panel textarea{
+  color:#26364a!important;background:transparent!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .command-form textarea::placeholder{color:#8290a1!important}
+html[data-plan-theme="light"] body.plan-agent-page .command-form textarea::placeholder{color:#8a95a1!important}
+html[data-plan-theme="dark"] body.plan-agent-page .transcript-panel textarea{background:#142334!important;border-color:#42556a!important}
+html[data-plan-theme="light"] body.plan-agent-page .transcript-panel textarea{background:#fffdf8!important;border-color:#e1d9cb!important}
+html[data-plan-theme="dark"] body.plan-agent-page .voice-btn{background:#253649!important;border-color:#46586b!important;color:#d4dce6!important}
+html[data-plan-theme="light"] body.plan-agent-page .voice-btn{background:#f1ede4!important;border-color:#ddd4c6!important;color:#52637a!important}
+html[data-plan-theme="dark"] body.plan-agent-page .send-btn,
+html[data-plan-theme="dark"] body.plan-agent-page .render-btn{
+  background:linear-gradient(120deg,#607d99,#819ab3)!important;color:#fff!important;box-shadow:0 7px 20px rgba(0,0,0,.16)!important
+}
+html[data-plan-theme="light"] body.plan-agent-page .send-btn,
+html[data-plan-theme="light"] body.plan-agent-page .render-btn{
+  background:linear-gradient(120deg,#637f9c,#829bb4)!important;color:#fff!important;box-shadow:0 7px 18px rgba(39,53,70,.1)!important
+}
+html[data-plan-theme="dark"] body.plan-agent-page .progress-line{background:#344456!important}
+html[data-plan-theme="light"] body.plan-agent-page .progress-line{background:#e2dacd!important}
+html[data-plan-theme="dark"] body.plan-agent-page .progress-line i,
+html[data-plan-theme="light"] body.plan-agent-page .progress-line i{background:linear-gradient(90deg,#7892ad,#b99a68)!important}
+html[data-plan-theme="dark"] body.plan-agent-page .timeline-track,
+html[data-plan-theme="dark"] body.plan-agent-page .ratio-switch{background:#152334!important;border-color:#405267!important}
+html[data-plan-theme="light"] body.plan-agent-page .timeline-track,
+html[data-plan-theme="light"] body.plan-agent-page .ratio-switch{background:#f5f1e8!important;border-color:#e2d9ca!important}
+html[data-plan-theme="dark"] body.plan-agent-page .segment{background:linear-gradient(120deg,#526f8a,#314b64)!important;border-color:#7892ad!important}
+html[data-plan-theme="light"] body.plan-agent-page .segment{background:linear-gradient(120deg,#7892ad,#9eb5c9)!important;border-color:#6c86a2!important}
+html[data-plan-theme="dark"] body.plan-agent-page .segment.caption-segment{background:linear-gradient(90deg,#9b7c50,#b99a68)!important}
+html[data-plan-theme="light"] body.plan-agent-page .segment.caption-segment{background:linear-gradient(90deg,#9b7c50,#b99a68)!important}
+html[data-plan-theme="dark"] body.plan-agent-page .transcript-actions span,
+html[data-plan-theme="dark"] body.plan-agent-page .preview-hint,
+html[data-plan-theme="dark"] body.plan-agent-page .timeline-empty{color:#a1aab5!important}
+html[data-plan-theme="light"] body.plan-agent-page .transcript-actions span,
+html[data-plan-theme="light"] body.plan-agent-page .preview-hint,
+html[data-plan-theme="light"] body.plan-agent-page .timeline-empty{color:#758294!important}
+html[data-plan-theme="dark"] body.plan-agent-page .agent-footer{color:#8e99a7!important}
+html[data-plan-theme="light"] body.plan-agent-page .agent-footer{color:#758294!important}
+
+/* Consistent form controls across cloud and one-file utilities. */
+html[data-plan-theme="dark"] body .wrap .field input,
+html[data-plan-theme="dark"] body .wrap .field textarea,
+html[data-plan-theme="dark"] body .wrap .field select,
+html[data-plan-theme="dark"] body .card .field input,
+html[data-plan-theme="dark"] body .card .field textarea,
+html[data-plan-theme="dark"] body .card .field select{
+  background:#122031!important;border-color:#46576b!important;color:#e9e5dc!important
+}
+html[data-plan-theme="light"] body .wrap .field input,
+html[data-plan-theme="light"] body .wrap .field textarea,
+html[data-plan-theme="light"] body .wrap .field select,
+html[data-plan-theme="light"] body .card .field input,
+html[data-plan-theme="light"] body .card .field textarea,
+html[data-plan-theme="light"] body .card .field select{
+  background:#fffdf8!important;border-color:#e1d9cb!important;color:#26364a!important
+}
+html[data-plan-theme="dark"] body .wrap h1,
+html[data-plan-theme="dark"] body .card h1{color:#e9e5dc!important}
+html[data-plan-theme="light"] body .wrap h1,
+html[data-plan-theme="light"] body .card h1{color:#26364a!important}
