@@ -62,8 +62,9 @@ try{
   await page.locator("#sidebar.open").waitFor({state:"attached"});
   assert.equal(await page.locator(".mobile-brand").getAttribute("aria-expanded"),"true",
     "mobile navigation trigger must expose its open state");
+  const backdropState=await page.evaluate(()=>{const el=document.querySelector(".sidebar-backdrop");if(!el)return null;const style=getComputedStyle(el),rect=el.getBoundingClientRect();return {viewport:innerWidth,mobile:matchMedia("(max-width:650px)").matches,className:el.className,display:style.display,visibility:style.visibility,opacity:style.opacity,pointerEvents:style.pointerEvents,width:rect.width,height:rect.height,zIndex:style.zIndex,bodyClass:document.body.className,sidebarOpen:document.querySelector("#sidebar")?.classList.contains("open")}});
   assert.ok(await page.locator(".sidebar-backdrop.visible").isVisible(),
-    "mobile navigation backdrop must be visibly rendered and dismissible");
+    "mobile navigation backdrop must be visibly rendered and dismissible: "+JSON.stringify(backdropState));
   await page.keyboard.press("Escape");
   await page.waitForFunction(()=>!document.querySelector("#sidebar")?.classList.contains("open"));
   assert.equal(await page.locator(".mobile-brand").getAttribute("aria-expanded"),"false",
