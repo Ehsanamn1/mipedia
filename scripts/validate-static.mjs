@@ -178,6 +178,10 @@ assert.ok(pagesWorkflow.includes("node scripts/test-studio-browser.mjs"));
 
 const themeCss=readFileSync("site/assets/plan-theme.css","utf8");
 const themeJs=readFileSync("site/assets/plan-theme.js","utf8");
+const quietCss=readFileSync("site/assets/plan-quiet.css","utf8");
+assert.ok(themeJs.includes('const KEY="plan-theme-v2"')&&themeJs.includes('let current="light"'),"A fresh PLAN install must start in the quiet light theme");
+assert.ok(quietCss.includes(".plan-next-skin")&&quietCss.includes(".plan-agent-page"),"Quiet classic styling must cover Studio and Agent");
+assert.ok(!/(radial-gradient|linear-gradient|conic-gradient|drop-shadow|backdrop-filter\s*:\s*blur)/i.test(quietCss),"Quiet classic visual layer must not reintroduce neon/glass decoration");
 assert.ok(themeCss.includes('html[data-plan-theme="light"]'));
 assert.ok(themeCss.includes('html[data-plan-theme="dark"]'));
 new Script(themeJs,{filename:"site/assets/plan-theme.js"});
@@ -185,5 +189,8 @@ for(const page of ["site/index.html","site/upload.html","site/view.html","site/c
   const source=readFileSync(page,"utf8");
   assert.ok(source.includes("./assets/plan-theme.css"),page+" must load shared theme CSS");
   assert.ok(source.includes("./assets/plan-theme.js"),page+" must load shared theme JS");
+  assert.ok(source.includes("./assets/plan-quiet.css"),page+" must load the unified quiet visual layer");
+  assert.ok(!source.includes("plan-visual-system.css")&&!source.includes("plan-classic-responsive.css"),page+" must not load obsolete overlapping design layers");
 }
+assert.ok(!readFileSync("site/studio.html","utf8").includes("plan-studio-premium.css"),"Studio must not load the old 3D neon controls skin");
 console.log("PLAN validation passed: RTL pages, editor and media logic, waveform/keyframe/timeline helpers, cloud Worker and shared themes.");
