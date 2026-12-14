@@ -3,6 +3,8 @@ name: Deploy PLAN project page
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +19,8 @@ concurrency:
 jobs:
   deploy:
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: ${{ github.event_name == 'pull_request' && 'plan-pr-checks' || 'github-pages' }}
+      url: ${{ github.event_name != 'pull_request' && steps.deployment.outputs.page_url || '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -42,19 +44,24 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/test-studio-browser.mjs
           node scripts/test-studio-stock.mjs
+          node scripts/test-dashboard-library.mjs
 
       - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
       - name: Upload static site
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
           name: plan-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Wait for artifact indexing
+        if: github.event_name != 'pull_request'
         run: sleep 8
 
       - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4
         with:

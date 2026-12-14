@@ -71,12 +71,12 @@ try{
  const svg=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#ff0055"/></svg>');
  await page.locator("#mediaFiles").setInputFiles({name:"plan-test-frame.svg",mimeType:"image/svg+xml",buffer:svg});
  await page.waitForFunction(()=>document.querySelectorAll("#mediaList .media-item").length===2,{timeout:10000});
+ await page.locator("#toStart").click();
  await page.locator("#mediaList .media-item").nth(1).dblclick();
  await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip").length>=3,{timeout:10000});
- await page.locator("#toStart").click();
  await page.waitForFunction(()=>{
   const canvas=document.querySelector("#preview");if(!canvas)return false;
-  const p=canvas.getContext("2d").getImageData(12,12,1,1).data;
+  const p=canvas.getContext("2d").getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;
   return p[0]>220&&p[1]<40&&p[2]>50&&p[2]<100;
  },{timeout:10000});
 
@@ -119,6 +119,8 @@ try{
  for(let i=0;i<frames;i++){const t=i/sr,v=(t<.42||t>.98)?Math.sin(2*Math.PI*320*t)*.22:0;silenceWav.writeInt16LE(Math.round(v*32767),dataStart+i*2)}
  await page.locator("#mediaFiles").setInputFiles({name:"plan-silence-test.wav",mimeType:"audio/wav",buffer:silenceWav});
  await page.waitForFunction(()=>document.querySelectorAll("#mediaList .media-item").length===4,{timeout:10000});
+ await page.locator("#timelineSeekSeconds").fill("2.00");
+ await page.locator("#timelineSeekSeconds").press("Enter");
  await page.locator("#mediaList .media-item").nth(3).dblclick();
  await page.locator('[data-tab="pro"]').click();
  await page.locator("#proAnalyseSilence").waitFor({timeout:10000});

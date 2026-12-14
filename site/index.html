@@ -331,7 +331,7 @@ html[data-plan-theme="dark"] .field input,html[data-plan-theme="dark"] .field te
 html[data-plan-theme="dark"] .btn-danger{background:#3a2b2e;border-color:#604247;color:#dfafb2}
 html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-dashboard-library.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -350,6 +350,14 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
         <button class="side-link" data-filter="video">
           <span class="side-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></span>
           <span>ویدئوها</span>
+        </button>
+        <button class="side-link" data-filter="music">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span>کتابخانه موسیقی</span>
+        </button>
+        <button class="side-link" data-filter="effects">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg></span>
+          <span>کتابخانه افکت‌ها</span>
         </button>
         <button class="side-link" data-filter="favorite">
           <span class="side-icon"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>
@@ -422,7 +430,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
               <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
               بارگذاری رسانه
             </button>
-            <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden>
+            <input id="fileInput" type="file" accept="image/*,video/*,audio/*" multiple hidden>
           </div>
         </div>
 
@@ -441,6 +449,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
             <button class="filter-chip active" data-kind="all">همه</button>
             <button class="filter-chip" data-kind="image">تصویر</button>
             <button class="filter-chip" data-kind="video">ویدئو</button>
+            <button class="filter-chip" data-kind="audio">صوت</button>
             <select class="sort-select" id="sortSelect" aria-label="مرتب‌سازی">
               <option value="newest">تازه‌ترین</option>
               <option value="oldest">قدیمی‌ترین</option>
@@ -464,7 +473,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     <div class="drop-message">
       <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
       <strong>رسانه‌ها را اینجا رها کن</strong>
-      <span>تصاویر و ویدئوها به فضای انتخاب‌شده اضافه می‌شوند.</span>
+      <span>تصاویر، ویدئوها و فایل‌های صوتی به کتابخانه مشترک PLAN اضافه می‌شوند.</span>
     </div>
   </div>
 
@@ -524,11 +533,12 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./config.js"></script>
-  <script>
+  <script src="./assets/plan-library-catalog.js"></script><script src="./assets/plan-legacy-studio-migration.js"></script>
+<script>
   (function(){
     "use strict";
     const DB_NAME = "mipedia-local-workspace";
-    const DB_VERSION = 1;
+    const DB_VERSION = 3;
     const state = {filter:"all",kind:"all",spaceId:"all",search:"",sort:"newest",assets:[],spaces:[]};
     let db = null;
     let selectedAssetId = null;
@@ -576,8 +586,9 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
         const req=indexedDB.open(DB_NAME,DB_VERSION);
         req.onupgradeneeded=()=>{
           const d=req.result;
-          if(!d.objectStoreNames.contains("assets")) d.createObjectStore("assets",{keyPath:"id"});
-          if(!d.objectStoreNames.contains("spaces")) d.createObjectStore("spaces",{keyPath:"id"});
+          for(const name of ["assets","spaces","projects","snapshots","meta"]){
+            if(!d.objectStoreNames.contains(name)) d.createObjectStore(name,{keyPath:"id"});
+          }
         };
         req.onsuccess=()=>resolve(req.result);
         req.onerror=()=>reject(req.error || new Error("بازکردن فضای ذخیره‌سازی ممکن نشد."));
@@ -607,6 +618,8 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       if(state.filter==="archive") return "آرشیو";
       if(state.filter==="image") return "تصاویر";
       if(state.filter==="video") return "ویدئوها";
+      if(state.filter==="music") return "کتابخانه موسیقی";
+      if(state.filter==="effects") return "کتابخانه افکت‌ها";
       if(state.spaceId!=="all") return spaceName(state.spaceId);
       return "همه رسانه‌ها";
     }
@@ -617,9 +630,12 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       else if(state.filter==="archive") list=list.filter(a=>a.status==="archived");
       else if(state.filter==="image") list=list.filter(a=>a.type==="image" && a.status!=="archived");
       else if(state.filter==="video") list=list.filter(a=>a.type==="video" && a.status!=="archived");
+      else if(state.filter==="music") list=list.filter(a=>a.type==="audio" && a.libraryKind!=="sfx" && a.status!=="archived");
+      else if(state.filter==="effects") list=list.filter(a=>a.type==="audio" && a.libraryKind==="sfx" && a.status!=="archived");
       else list=list.filter(a=>a.status!=="archived");
       if(state.kind==="image") list=list.filter(a=>a.type==="image");
       if(state.kind==="video") list=list.filter(a=>a.type==="video");
+      if(state.kind==="audio") list=list.filter(a=>a.type==="audio");
       const q=state.search.trim().toLocaleLowerCase("fa");
       if(q) list=list.filter(a=>(a.name+" "+(a.tags||[]).join(" ")+" "+(a.note||"")).toLocaleLowerCase("fa").includes(q));
       if(state.sort==="oldest") list.sort((a,b)=>a.addedAt-b.addedAt);
@@ -628,8 +644,9 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       else list.sort((a,b)=>b.addedAt-a.addedAt);
       return list;
     }
+
     function clearPreviewUrls(){
-      document.querySelectorAll(".media-preview img,.media-preview video").forEach(el=>{
+      document.querySelectorAll(".media-preview img,.media-preview video,.media-card-audio audio").forEach(el=>{
         const src=el.getAttribute("src");
         if(src && src.startsWith("blob:")) URL.revokeObjectURL(src);
       });
@@ -661,19 +678,70 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       const url=URL.createObjectURL(asset.blob);
       const media=asset.type==="image"
         ? '<img src="'+url+'" alt="'+esc(asset.name)+'" loading="lazy">'
-        : '<video src="'+url+'" muted playsinline preload="metadata"></video><span class="play-indicator"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+        : asset.type==="audio"
+          ? '<div class="audio-art"><span>♫</span><small>PLAN AUDIO</small></div>'
+          : '<video src="'+url+'" muted playsinline preload="metadata"></video><span class="play-indicator"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
       const favorite=asset.favorite ? '<span class="favorite-mark" aria-label="نشان‌شده"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>' : "";
       const stateClass=asset.status==="review"?"review":asset.status==="selected"?"selected":asset.status==="ready"?"ready":"";
-      return '<article class="media-card"><button class="media-open" type="button" data-asset="'+esc(asset.id)+'" aria-label="بازکردن '+esc(asset.name)+'"><div class="media-preview '+(asset.type==="video"?"video-preview":"")+'">'+media+'<span class="type-pill">'+(asset.type==="image"?"تصویر":"ویدئو")+'</span>'+favorite+'</div><div class="media-info"><span class="media-name">'+esc(asset.name)+'</span><div class="media-meta"><span>'+prettySize(asset.size)+'</span><span>'+formatDate(asset.addedAt)+'</span></div><span class="media-state '+stateClass+'">'+esc(statusLabels[asset.status]||statusLabels.new)+'</span></div></button></article>';
+      const kind=asset.type==="image"?"تصویر":asset.type==="audio"?"صوت":"ویدئو";
+      const open='<button class="media-open" type="button" data-asset="'+esc(asset.id)+'" aria-label="بازکردن '+esc(asset.name)+'"><div class="media-preview '+(asset.type==="video"?"video-preview":asset.type==="audio"?"audio-preview":"")+'">'+media+'<span class="type-pill">'+kind+'</span>'+favorite+'</div><div class="media-info"><span class="media-name">'+esc(asset.name)+'</span><div class="media-meta"><span>'+prettySize(asset.size)+'</span><span>'+formatDate(asset.addedAt)+'</span></div><span class="media-state '+stateClass+'">'+esc(statusLabels[asset.status]||statusLabels.new)+'</span></div></button>';
+      const audio=asset.type==="audio"?'<div class="media-card-audio"><audio controls preload="none" src="'+url+'"></audio></div>':"";
+      const rights=asset.importedFromStock?'<div class="media-card-rights">'+esc(asset.license||"مجوز ثبت نشده")+' · '+esc(asset.source||"منبع نامشخص")+'</div>':"";
+      return '<article class="media-card '+(asset.type==="audio"?"audio-card":"")+'">'+open+audio+rights+'</article>';
     }
+    function openStudioLibrary(tab,presetId){
+      const url=new URL("./studio.html",location.href);url.searchParams.set("tab",tab);if(presetId)url.searchParams.set("preset",presetId);location.href=url.href;
+    }
+    function makePresetCard(kind,item){
+      const card=document.createElement("article");card.className="library-preset-card";
+      const visual=document.createElement("div");visual.className="library-preset-visual "+(kind==="music"?"music":"effect");visual.textContent=kind==="music"?(item.icon||"♫"):(item.icon||"✦");
+      const title=document.createElement("strong");title.textContent=item.name;
+      const desc=document.createElement("span");desc.textContent=item.desc||"دارایی آماده PLAN";
+      const meta=document.createElement("small");meta.textContent=kind==="music"?(item.bpm+" BPM · قطعه ۴۵ ثانیه‌ای"):kind==="sfx"?(item.duration+" ثانیه · افکت صوتی"):"Color Look · پیش‌نمایش";
+      const btn=document.createElement("button");btn.type="button";btn.className="btn btn-primary";btn.textContent="بازکردن پیش‌نمایش در Studio";btn.onclick=()=>openStudioLibrary(kind==="music"||kind==="sfx"?"music":"effects",item.id);
+      card.append(visual,title,desc,meta,btn);return card;
+    }
+    function renderLibraryCatalog(host,kind){
+      const section=document.createElement("section");section.className="dashboard-preset-section";
+      const h=document.createElement("div");h.className="dashboard-library-heading";
+      h.innerHTML="<strong>"+(kind==="music"?"موسیقی آماده PLAN":"افکت‌های آماده PLAN")+"</strong><span>۶ موسیقی / ۵ افکت / ۹ Color Look در Studio</span>";
+      section.append(h);
+      const grid=document.createElement("div");grid.className="library-preset-grid";
+      if(kind==="music"){
+        PLAN_LIBRARY_CATALOG.music.forEach(item=>grid.append(makePresetCard("music",item)));
+      }else{
+        PLAN_LIBRARY_CATALOG.sfx.forEach(item=>grid.append(makePresetCard("sfx",item)));
+        const looks=document.createElement("div");looks.className="dashboard-library-heading full";looks.innerHTML="<strong>افکت‌های تصویری و Color Look</strong>";
+        section.append(grid,looks);
+        const effectGrid=document.createElement("div");effectGrid.className="library-preset-grid";
+        PLAN_LIBRARY_CATALOG.effects.forEach(item=>effectGrid.append(makePresetCard("effects",item)));
+        section.append(effectGrid);host.append(section);return;
+      }
+      section.append(grid);host.append(section);
+    }
+
     function renderGrid(){
       clearPreviewUrls();
-      const host=$("mediaGrid");
-      const list=visibleAssets();
+      const host=$("mediaGrid"),list=visibleAssets();
+      if(state.filter==="music"||state.filter==="effects"){
+        host.className="dashboard-library-view";
+        renderLibraryCatalog(host,state.filter);
+        if(list.length){
+          const section=document.createElement("section");section.className="dashboard-user-library";
+          const heading=document.createElement("div");heading.className="dashboard-library-heading";
+          heading.innerHTML="<strong>فایل‌های صوتی این دستگاه</strong><span>"+faNum(list.length)+" فایل</span>";
+          const grid=document.createElement("div");grid.className="media-grid";
+          grid.innerHTML=list.map(makeCard).join("");section.append(heading,grid);host.append(section);
+          grid.querySelectorAll("[data-asset]").forEach(button=>button.addEventListener("click",()=>openAsset(button.dataset.asset)));
+        }else{
+          const empty=document.createElement("div");empty.className="dashboard-library-empty";empty.textContent=state.filter==="music"?"هنوز فایل موسیقی شخصی وارد نشده؛ می‌توانی از قطعه‌های آماده PLAN شروع کنی.":"هنوز فایل افکت صوتی شخصی وارد نشده؛ افکت‌های آماده PLAN در بالا در دسترس‌اند.";host.append(empty);
+        }
+        return;
+      }
+      host.className="";
       if(!list.length){
         const searching=!!state.search.trim();
-        host.className="";
-        host.innerHTML='<div class="empty-state"><div class="empty-inner"><div class="empty-art"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div><h3>'+ (searching?"چیزی با این مشخصات پیدا نشد":(state.filter==="archive"?"آرشیو هنوز خالی است":"هنوز رسانه‌ای اضافه نشده")) +'</h3><p>'+ (searching?"نام فایل یا برچسب دیگری را امتحان کن.":"اولین عکس یا ویدئوی پروژه را وارد کن تا کتابخانه رسانه‌ات شکل بگیرد. فایل اصلی در همین مرورگر نگهداری می‌شود.") +'</p>'+(!searching && state.filter!=="archive" ? '<button class="btn btn-primary" type="button" id="emptyUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>افزودن نخستین رسانه</button>' : "")+'</div></div>';
+        host.innerHTML='<div class="empty-state"><div class="empty-inner"><div class="empty-art"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div><h3>'+ (searching?"چیزی با این مشخصات پیدا نشد":(state.filter==="archive"?"آرشیو هنوز خالی است":"هنوز رسانه‌ای اضافه نشده")) +'</h3><p>'+ (searching?"نام فایل یا برچسب دیگری را امتحان کن.":"اولین عکس، ویدئو یا موسیقی پروژه را وارد کن تا کتابخانه رسانه‌ات شکل بگیرد. فایل اصلی در همین مرورگر نگهداری می‌شود.") +'</p>'+(!searching && state.filter!=="archive" ? '<button class="btn btn-primary" type="button" id="emptyUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>افزودن نخستین رسانه</button>' : "")+'</div></div>';
         const emptyUpload=$("emptyUpload");
         if(emptyUpload) emptyUpload.addEventListener("click",()=> $("fileInput").click());
       }else{
@@ -707,18 +775,22 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     }
     async function addFiles(fileList){
       const files=Array.from(fileList||[]);
-      const supported=files.filter(file=>file.type.startsWith("image/") || file.type.startsWith("video/"));
-      if(!supported.length){showToast("فقط فایل‌های تصویری و ویدئویی قابل افزودن هستند.");return;}
+      const supported=files.filter(file=>file.type.startsWith("image/")||file.type.startsWith("video/")||file.type.startsWith("audio/"));
+      if(!supported.length){showToast("فقط فایل‌های تصویر، ویدئو و صوت قابل افزودن هستند.");return;}
       const targetSpace=state.spaceId==="all" ? (state.spaces[0] && state.spaces[0].id) : state.spaceId;
       if(!targetSpace){showToast("ابتدا یک فضای کاری بساز.");return;}
       let added=0;
       for(const file of supported){
+        const type=file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"image";
+        let duration=0;
+        if(type!=="image"){
+          try{duration=await new Promise(resolve=>{const el=document.createElement(type);const url=URL.createObjectURL(file);el.preload="metadata";el.onloadedmetadata=()=>{const d=Number.isFinite(el.duration)?el.duration:0;URL.revokeObjectURL(url);resolve(d)};el.onerror=()=>{URL.revokeObjectURL(url);resolve(0)};el.src=url})}catch(error){}
+        }
         const asset={
-          id:id(),name:file.name,type:file.type.startsWith("video/")?"video":"image",
-          mimeType:file.type,size:file.size,addedAt:Date.now(),spaceId:targetSpace,
-          status:"new",favorite:false,tags:[],note:"",blob:file
+          id:id(),name:file.name,type,mimeType:file.type,mime:file.type,size:file.size,duration,addedAt:Date.now(),spaceId:targetSpace,
+          status:"new",favorite:false,tags:[],note:"",blob:file,libraryKind:type==="audio"?"audio":undefined
         };
-        try{await putRecord("assets",asset);added++;}
+        try{await putRecord("assets",asset);state.assets.push(asset);added++;}
         catch(error){
           console.error(error);
           showToast("ذخیره فایل انجام نشد؛ ممکن است فضای مرورگر کافی نباشد.");
@@ -726,8 +798,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
         }
       }
       state.filter="all";state.kind="all";state.spaceId=targetSpace;state.search="";
-      $("searchInput").value="";
-      $("fileInput").value="";
+      $("searchInput").value="";$("fileInput").value="";
       render();
       if(added) showToast(faNum(added)+" رسانه به فضای کاری اضافه شد.");
     }
@@ -739,7 +810,9 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       currentDetailUrl=URL.createObjectURL(asset.blob);
       $("detailPreview").innerHTML=asset.type==="image"
         ? '<img src="'+currentDetailUrl+'" alt="'+esc(asset.name)+'">'
-        : '<video src="'+currentDetailUrl+'" controls playsinline></video>';
+        : asset.type==="audio"
+          ? '<audio src="'+currentDetailUrl+'" controls preload="metadata"></audio>'
+          : '<video src="'+currentDetailUrl+'" controls playsinline></video>';
       $("assetName").value=asset.name;
       $("assetTags").value=(asset.tags||[]).join("، ");
       $("assetNote").value=asset.note||"";
@@ -792,6 +865,22 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       await removeRecord("assets",asset.id);
       closeAssetDialog();await refreshData();showToast("فایل از این دستگاه حذف شد.");
     }
+    async function seedDashboardBuiltinMedia(spaceId){
+      const catalog=window.PLAN_LIBRARY_CATALOG;
+      if(!catalog||!catalog.media||!catalog.renderMediaSvg)return;
+      const records=await getAll("assets"),known=new Set(records.map(asset=>asset.id));
+      for(const item of catalog.media){
+        const id="plan-builtin-"+item.id;if(known.has(id))continue;
+        const blob=new Blob([catalog.renderMediaSvg(item)],{type:"image/svg+xml"});
+        const asset={
+          id,name:item.name+" · PLAN",type:"image",mime:"image/svg+xml",mimeType:"image/svg+xml",
+          size:blob.size,duration:5,blob,addedAt:Date.now(),spaceId,status:"ready",
+          favorite:false,tags:["PLAN",item.category||"Background"],note:item.desc||"",
+          builtin:true,category:item.category||"Background",license:"Original PLAN-generated graphic"
+        };
+        await putRecord("assets",asset);known.add(id);
+      }
+    }
     async function refreshData(){
       state.assets=await getAll("assets");
       state.spaces=await getAll("spaces");
@@ -799,6 +888,19 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
         const defaultSpace={id:"main-space",name:"فضای رسانه من",description:"فضای اصلی رسانه‌های من",createdAt:Date.now()};
         await putRecord("spaces",defaultSpace);
         state.spaces=[defaultSpace];
+      }
+      await seedDashboardBuiltinMedia(state.spaces[0].id);
+      state.assets=await getAll("assets");
+      for(const asset of state.assets){
+        let changed=false;
+        if(!asset.spaceId||!state.spaces.some(space=>space.id===asset.spaceId)){asset.spaceId=state.spaces[0].id;changed=true}
+        if(!asset.status){asset.status="new";changed=true}
+        if(asset.favorite==null){asset.favorite=false;changed=true}
+        if(!Array.isArray(asset.tags)){asset.tags=[];changed=true}
+        if(asset.note==null){asset.note="";changed=true}
+        if(asset.type==="audio"&&!asset.libraryKind){asset.libraryKind="music";changed=true}
+        if(asset.type==="audio"&&!asset.mimeType){asset.mimeType=asset.mime||"audio/*";changed=true}
+        if(changed)await putRecord("assets",asset);
       }
       if(state.spaceId!=="all" && !state.spaces.some(s=>s.id===state.spaceId)) state.spaceId="all";
       render();
@@ -853,6 +955,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     async function init(){
       try{
         db=await openDatabase();
+        if(window.PLANLegacyStudioMigration)await window.PLANLegacyStudioMigration.run(db);
         bindEvents();
         await refreshData();
       }catch(error){

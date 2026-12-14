@@ -174,7 +174,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!im
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><link rel="stylesheet" href="./assets/plan-studio-premium.css"><link rel="stylesheet" href="./assets/plan-creative-library.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><link rel="stylesheet" href="./assets/plan-studio-premium.css"><link rel="stylesheet" href="./assets/plan-creative-library.css"><link rel="stylesheet" href="./assets/plan-studio-timeline.css"><link rel="stylesheet" href="./assets/plan-studio-library-preview.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body class="plan-next-skin">
 <div class="app">
 <header class="top">
@@ -229,16 +229,33 @@ input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!im
   </aside>
   <section class="panel timeline">
     <div class="timeline-head">
-      <strong>تایم‌لاین چندلایه</strong>
-      <button class="btn" id="addVideoTrack">+ ویدئو</button>
-      <button class="btn" id="addAudioTrack">+ صدا</button>
-      <button class="btn" id="addTitle">+ عنوان</button>
-      <button class="btn" id="splitClip">Split ✂</button>
-      <button class="btn" id="duplicateClip">تکثیر</button>
-      <button class="btn" id="deleteClip">حذف</button>\n      <button class="btn" id="rippleDelete">حذف و بستن فاصله</button>
-      <button class="btn" id="undo">↶</button>
-      <button class="btn" id="redo">↷</button>
-      <span class="spacer"></span><span class="muted">Zoom</span><input id="zoom" class="zoom" type="range" min="30" max="140" value="70">
+      <div class="timeline-head-primary">
+        <div class="timeline-heading"><strong>تایم‌لاین</strong><span>چندلایه · ویرایش دقیق</span></div>
+        <div class="timeline-tool-group">
+          <button class="btn" id="addVideoTrack" title="افزودن ترک ویدئو">＋ ویدئو</button>
+          <button class="btn" id="addAudioTrack" title="افزودن ترک صدا">＋ صدا</button>
+          <button class="btn" id="addTitle" title="افزودن عنوان">＋ متن</button>
+        </div>
+        <div class="timeline-tool-group">
+          <button class="btn" id="splitClip" title="برش در محل نشانگر">✂ برش</button>
+          <button class="btn" id="duplicateClip" title="تکثیر کلیپ">تکثیر</button>
+          <button class="btn" id="deleteClip" title="حذف کلیپ">حذف</button>
+          <button class="btn" id="rippleDelete" title="حذف و بستن فاصله">حذف فاصله</button>
+          <button class="btn icon" id="undo" title="برگشت">↶</button>
+          <button class="btn icon" id="redo" title="انجام دوباره">↷</button>
+        </div>
+      </div>
+      <div class="timeline-head-secondary">
+        <div class="timeline-seek-tools">
+          <button class="btn icon" id="seekBackSec" title="یک ثانیه عقب">−۱s</button>
+          <label for="timelineSeekSeconds">رفتن به ثانیه</label>
+          <input id="timelineSeekSeconds" type="number" min="0" step="0.01" value="0.00" inputmode="decimal">
+          <button class="btn icon" id="seekForwardSec" title="یک ثانیه جلو">+۱s</button>
+          <button class="btn" id="timelineFit" title="نمایش کل پروژه">Fit</button>
+        </div>
+        <label class="timeline-snap"><input id="timelineSnap" type="checkbox" checked> چسبندگی</label>
+        <label class="timeline-zoom"><span>Zoom</span><input id="zoom" class="zoom" type="range" min="18" max="180" value="70"></label>
+      </div>
     </div>
     <div class="timeline-body">
       <div class="track-labels" id="trackLabels"></div>
@@ -258,14 +275,14 @@ input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!im
 <div class="progress-wrap" id="progress"><div class="progress-card"><strong id="progressTitle">در حال خروجی گرفتن…</strong><div class="progress-track"><i id="progressBar"></i></div><div class="progress-caption" id="progressText">در حال آماده‌سازی</div><button class="btn" id="cancelExport" style="margin-top:12px">لغو خروجی</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="hidden-media" id="mediaBin"></div>
-<script src="./assets/plan-studio-core.js"></script><script src="./assets/plan-studio-pro.js"></script><script src="./assets/plan-studio-workflow.js"></script><script src="./assets/mediabunny.bundle.js"></script>
+<script src="./assets/plan-library-catalog.js"></script><script src="./assets/plan-studio-core.js"></script><script src="./assets/plan-studio-pro.js"></script><script src="./assets/plan-studio-workflow.js"></script><script src="./assets/mediabunny.bundle.js"></script>
 <script>
 (function(){
 "use strict";
-const DB_NAME="plan-studio-workspace",DB_VERSION=2,FRAME=1/30;
+const DB_NAME="mipedia-local-workspace",DB_VERSION=3,FRAME=1/30;
 const TRACKS=[{id:"V1",name:"ویدئو ۱",kind:"video"},{id:"V2",name:"ویدئو ۲",kind:"video"},{id:"OV",name:"تصویر / Overlay",kind:"image"},{id:"T1",name:"متن و زیرنویس",kind:"text"},{id:"A1",name:"صدای اصلی",kind:"audio"},{id:"A2",name:"موسیقی",kind:"audio"},{id:"SFX",name:"افکت صوتی",kind:"audio"}];
 const $=id=>document.getElementById(id);
-const state={project:{id:uid(),name:"پروژه تدوین جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()},assets:new Map(),selectedClip:null,selectedAsset:null,clipboardClip:null,playhead:0,playing:false,raf:0,pxPerSec:70,history:[],historyIndex:-1,activeTab:"media",markIn:null,markOut:null,db:null,audioCtx:null,master:null,audioDestination:null,exporting:false,exportRecorder:null,exportChunks:[],cancelExport:false,mediaNodes:new Map(),objectUrls:new Map(),waveformJobs:new Set()};
+const state={project:{id:uid(),name:"پروژه تدوین جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()},assets:new Map(),selectedClip:null,selectedAsset:null,clipboardClip:null,playhead:0,playing:false,raf:0,pxPerSec:70,history:[],historyIndex:-1,activeTab:"media",markIn:null,markOut:null,db:null,audioCtx:null,master:null,audioDestination:null,exporting:false,exportRecorder:null,exportChunks:[],cancelExport:false,mediaNodes:new Map(),objectUrls:new Map(),waveformJobs:new Set(),snapEnabled:true,transitionPreviewRAF:0,libraryPreviewAudio:null,libraryPreviewUrl:null};
 function uid(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():"p-"+Date.now()+"-"+Math.random().toString(16).slice(2)}
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function fa(n){return new Intl.NumberFormat("fa-IR").format(n)}
@@ -273,11 +290,48 @@ function fmt(t){t=Math.max(0,t||0);const h=Math.floor(t/3600),m=Math.floor(t%360
 function shortTime(t){return Math.floor(t/60).toString().padStart(2,"0")+":"+Math.floor(t%60).toString().padStart(2,"0")}
 function niceSize(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB"}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").classList.remove("show"),2600)}
-function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("assets"))d.createObjectStore("assets",{keyPath:"id"});if(!d.objectStoreNames.contains("projects"))d.createObjectStore("projects",{keyPath:"id"});if(!d.objectStoreNames.contains("snapshots"))d.createObjectStore("snapshots",{keyPath:"id"})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("assets"))d.createObjectStore("assets",{keyPath:"id"});if(!d.objectStoreNames.contains("spaces"))d.createObjectStore("spaces",{keyPath:"id"});if(!d.objectStoreNames.contains("projects"))d.createObjectStore("projects",{keyPath:"id"});if(!d.objectStoreNames.contains("snapshots"))d.createObjectStore("snapshots",{keyPath:"id"});if(!d.objectStoreNames.contains("meta"))d.createObjectStore("meta",{keyPath:"id"})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function dbReq(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function dbPut(store,val){const tx=state.db.transaction(store,"readwrite");tx.objectStore(store).put(val);return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 async function dbGet(store,key){return dbReq(state.db.transaction(store,"readonly").objectStore(store).get(key))}
 async function dbAll(store){return dbReq(state.db.transaction(store,"readonly").objectStore(store).getAll())}
+
+async function migrateLegacyStudioWorkspace(){
+ const marker="legacy-studio-workspace-v2";
+ if(await dbGet("meta",marker))return;
+ let legacy=null,copied=0;
+ try{
+  if(indexedDB.databases){
+   const names=await indexedDB.databases();
+   if(!names.some(item=>item.name==="plan-studio-workspace")){
+    await dbPut("meta",{id:marker,migratedAt:Date.now(),copied:0});
+    return;
+   }
+  }
+  legacy=await new Promise((resolve,reject)=>{
+   const request=indexedDB.open("plan-studio-workspace",2);
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||new Error("legacy database open failed"));
+   request.onblocked=()=>reject(new Error("legacy database is blocked"));
+  });
+  for(const name of ["assets","projects","snapshots"]){
+   if(!legacy.objectStoreNames.contains(name)||!state.db.objectStoreNames.contains(name))continue;
+   const records=await new Promise((resolve,reject)=>{
+    const req=legacy.transaction(name,"readonly").objectStore(name).getAll();
+    req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
+   });
+   if(!records.length)continue;
+   const keys=new Set(await dbReq(state.db.transaction(name,"readonly").objectStore(name).getAllKeys()));
+   const tx=state.db.transaction(name,"readwrite"),store=tx.objectStore(name);
+   records.forEach(record=>{if(record&&record.id&&!keys.has(record.id)){store.put(record);copied++}});
+   await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("migration aborted"))});
+  }
+ }catch(error){console.warn("PLAN legacy workspace migration",error)}
+ finally{if(legacy)legacy.close()}
+ await dbPut("meta",{id:marker,migratedAt:Date.now(),copied});
+ if(copied)console.info("PLAN legacy workspace migrated",copied,"records");
+}
+
 function assetUrl(asset,forceOriginal){const useProxy=!forceOriginal&&!state.exporting&&!!state.project.useProxy&&asset.type==="video"&&!!asset.proxyBlob;const key=asset.id+(useProxy?":proxy":":original");if(!state.objectUrls.has(key))state.objectUrls.set(key,URL.createObjectURL(useProxy?asset.proxyBlob:asset.blob));return state.objectUrls.get(key)}
 function projectDuration(){return Math.max(0,...state.project.clips.map(c=>c.start+c.duration),state.project.duration||0)}
 function selected(){return state.project.clips.find(c=>c.id===state.selectedClip)||null}
@@ -349,7 +403,7 @@ async function importFiles(files){
   if(!file.type.startsWith("video/")&&!file.type.startsWith("audio/")&&!file.type.startsWith("image/")){failed++;continue}
   try{
    const type=file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"image";
-   const asset={id:uid(),name:file.name,type,mime:file.type,size:file.size,duration:type==="image"?4:0,blob:file,addedAt:Date.now()};
+   const asset={id:uid(),name:file.name,type,mime:file.type,size:file.size,duration:type==="image"?4:0,blob:file,addedAt:Date.now(),libraryKind:type==="audio"?"audio":undefined};
    if(type!=="image"){asset.duration=await probeDuration(file).catch(()=>0)}
    await dbPut("assets",asset);state.assets.set(asset.id,asset);count++;if(type==="audio")scheduleWaveform(asset);
   }catch(error){failed++;console.error("PLAN media import failed",file.name,error)}
@@ -359,9 +413,78 @@ async function importFiles(files){
  if(failed)toast(fa(failed)+" فایل وارد نشد؛ فرمت یا فضای ذخیره‌سازی را بررسی کن.");
 }
 function probeDuration(file){return new Promise((resolve,reject)=>{const el=document.createElement(file.type.startsWith("audio/")?"audio":"video");const url=URL.createObjectURL(file);el.preload="metadata";el.onloadedmetadata=()=>{URL.revokeObjectURL(url);resolve(Number.isFinite(el.duration)?el.duration:0)};el.onerror=()=>{URL.revokeObjectURL(url);reject(Error("metadata"))};el.src=url})}
-function renderMedia(){const host=$("mediaList");const list=[...state.assets.values()].filter(a=>state.activeTab==="media"&&!a.builtin||state.activeTab==="audio"&&a.type==="audio"||state.activeTab==="titles"&&a.type==="image");$("assetCount").textContent=fa(state.assets.size)+" فایل";host.innerHTML="";list.forEach(asset=>{const el=document.createElement("div");el.className="media-item"+(state.selectedAsset===asset.id?" selected":"");el.draggable=true;el.dataset.asset=asset.id;const thumb=document.createElement("div");thumb.className="thumb";if(asset.type==="image"){const im=document.createElement("img");im.src=assetUrl(asset);thumb.append(im)}else thumb.textContent=asset.type==="video"?"▶":"♫";const meta=document.createElement("div");meta.innerHTML='<div class="media-name"></div><div class="media-meta"></div><span class="media-type">'+(asset.type==="video"?"ویدئو":asset.type==="audio"?"صوت":"تصویر")+'</span>';meta.querySelector(".media-name").textContent=asset.name;meta.querySelector(".media-meta").textContent=(asset.duration?shortTime(asset.duration):"تصویر")+" · "+niceSize(asset.size);if(asset.importedFromStock){const rights=document.createElement("div");rights.className="media-meta";rights.textContent=(asset.license||"مجوز ثبت نشده")+" · "+(asset.source||"منبع نامشخص");meta.append(rights)}el.append(thumb,meta);el.onclick=()=>{state.selectedAsset=asset.id;renderMedia()};el.ondblclick=()=>addClip(asset,trackFor(asset.type));el.ondragstart=e=>{e.dataTransfer.setData("text/plan-asset",asset.id);e.dataTransfer.effectAllowed="copy"};host.append(el)})}
-function renderTimeline(){const px=state.pxPerSec,dur=Math.max(45,projectDuration()+8),width=Math.max(900,dur*px);const inner=$("timelineInner");inner.style.width=width+"px";const ruler=$("ruler");ruler.innerHTML="";for(let t=0;t<=dur;t+=5){const x=document.createElement("span");x.className="tick";x.style.left=(t*px)+"px";x.textContent=shortTime(t);ruler.append(x)}const rows=$("trackRows"),labels=$("trackLabels");rows.innerHTML="";labels.innerHTML="";state.project.markers.forEach(m=>{const mark=document.createElement("span");const markerColor=/^#[0-9a-f]{6}$/i.test(m.color||"")?m.color:"#e7bd72";mark.className="tick";mark.style.left=(m.time*px)+"px";mark.style.top="15px";mark.style.height="13px";mark.style.borderLeft="1px dashed "+markerColor;mark.style.color=markerColor;mark.style.background="#49351e88";mark.textContent=m.label;ruler.append(mark)});state.project.tracks.forEach(track=>{const lab=document.createElement("div");lab.className="track-label";lab.innerHTML='<i class="track-dot"></i><b>'+track.id+'</b><span>'+track.name+'</span>';labels.append(lab);const row=document.createElement("div");row.className="track-row";row.dataset.trackRow=track.id;row.style.width=width+"px";row.ondragover=e=>{if(e.dataTransfer.types.includes("text/plan-asset"))e.preventDefault()};row.ondrop=e=>{e.preventDefault();const aid=e.dataTransfer.getData("text/plan-asset"),asset=state.assets.get(aid);if(!asset)return;const rect=row.getBoundingClientRect();const at=Math.max(0,(e.clientX-rect.left+$("timelineScroll").scrollLeft)/px);addClip(asset,track.id,at)};state.project.clips.filter(c=>c.trackId===track.id).forEach(clip=>{const div=document.createElement("div");const asset=state.assets.get(clip.assetId);div.className="clip "+(clip.trackId.startsWith("A")||clip.trackId==="SFX"?"audio":clip.text?"text":asset?.type==="image"?"image":"")+(state.selectedClip===clip.id?" selected":"")+(clip.transitionIn&&clip.transitionIn!=="none"?" has-transition":"")+(clip.keyframes&&Object.values(clip.keyframes).some(frames=>Array.isArray(frames)&&frames.length)?" has-keyframes":"");div.style.left=(clip.start*px)+"px";div.style.width=Math.max(18,clip.duration*px)+"px";div.innerHTML='<span class="clip-name"></span><span class="clip-sub"></span><i class="trim-handle left"></i><i class="trim-handle right"></i>';if(asset?.type==="audio"&&asset.waveform&&asset.waveform.length){const wave=document.createElement("canvas");wave.className="waveform-canvas";div.append(wave);drawAudioWaveform(wave,clip,asset,Math.max(18,clip.duration*px),43)}if(clip.keyframes){Object.values(clip.keyframes).forEach(frames=>(Array.isArray(frames)?frames:[]).forEach(frame=>{const marker=document.createElement("i");marker.className="keyframe-marker";marker.style.left=(Math.max(0,Math.min(clip.duration,Number(frame.time)||0))*px-4)+"px";div.append(marker)}))}div.querySelector(".clip-name").textContent=clip.text?clip.text.slice(0,32):asset?.name||"کلیپ";div.querySelector(".clip-sub").textContent=clip.text?"عنوان":shortTime(clip.duration);div.onclick=()=>{state.selectedClip=clip.id;renderInspector();renderTimeline()};div.addEventListener("pointerdown",e=>startClipDrag(e,clip.id,div,row));row.append(div)});rows.append(row)});const p=$("playhead");p.style.left=(state.playhead*px)+"px";p.style.height=(28+state.project.tracks.length*54)+"px";inner.style.height=(28+state.project.tracks.length*54)+"px";ruler.onclick=e=>{const r=ruler.getBoundingClientRect();setPlayhead(Math.max(0,(e.clientX-r.left+$("timelineScroll").scrollLeft)/px))};$("timelineStats").textContent=fa(state.project.clips.length)+" کلیپ · "+shortTime(projectDuration());}
-function startClipDrag(e,id,el,row){
+function renderMedia(){const host=$("mediaList");const list=[...state.assets.values()].filter(a=>state.activeTab==="media"&&!a.builtin||state.activeTab==="audio"&&a.type==="audio"||state.activeTab==="titles"&&a.type==="image");$("assetCount").textContent=fa(state.assets.size)+" فایل";host.innerHTML="";list.forEach(asset=>{const el=document.createElement("div");el.className="media-item"+(state.selectedAsset===asset.id?" selected":"");el.draggable=true;el.dataset.asset=asset.id;const thumb=document.createElement("div");thumb.className="thumb";if(asset.type==="image"){const im=document.createElement("img");im.loading="lazy";im.src=assetUrl(asset);thumb.append(im)}else if(asset.type==="video"){const video=document.createElement("video");video.muted=true;video.playsInline=true;video.preload="metadata";video.src=assetUrl(asset);video.addEventListener("loadedmetadata",()=>{try{video.currentTime=Math.min(.12,Math.max(0,(video.duration||0)*.02))}catch(error){}});video.addEventListener("seeked",()=>video.pause(),{once:true});thumb.append(video)}else{const audioMark=document.createElement("span");audioMark.className="audio-thumb-mark";audioMark.textContent="♫";thumb.append(audioMark)}const meta=document.createElement("div");meta.innerHTML='<div class="media-name"></div><div class="media-meta"></div><span class="media-type">'+(asset.type==="video"?"ویدئو":asset.type==="audio"?"صوت":"تصویر")+'</span>';meta.querySelector(".media-name").textContent=asset.name;meta.querySelector(".media-meta").textContent=(asset.duration?shortTime(asset.duration):"تصویر")+" · "+niceSize(asset.size);if(asset.importedFromStock){const rights=document.createElement("div");rights.className="media-meta";rights.textContent=(asset.license||"مجوز ثبت نشده")+" · "+(asset.source||"منبع نامشخص");meta.append(rights)}el.append(thumb,meta);el.onclick=()=>{state.selectedAsset=asset.id;renderMedia()};el.ondblclick=()=>addClip(asset,trackFor(asset.type),state.playhead);el.ondragstart=e=>{e.dataTransfer.setData("text/plan-asset",asset.id);e.dataTransfer.effectAllowed="copy"};host.append(el)})}
+function renderTimeline(){
+  const px=state.pxPerSec,dur=Math.max(15,projectDuration()+8,state.playhead+5),scroll=$("timelineScroll");
+  const width=Math.max(900,dur*px,scroll.clientWidth||0),height=32+state.project.tracks.length*60;
+  const inner=$("timelineInner"),ruler=$("ruler"),rows=$("trackRows"),labels=$("trackLabels");
+  inner.style.width=width+"px";inner.style.height=height+"px";inner.style.setProperty("--plan-sec",px+"px");
+  ruler.innerHTML="";ruler.style.width=width+"px";
+  const tickStep=px>=44?1:px>=25?2:5;
+  for(let t=0;t<=dur+.0001;t+=tickStep){
+   const tick=document.createElement("span");tick.className="tick"+(Math.round(t)%5===0?" major":"");
+   tick.style.left=(t*px)+"px";tick.textContent=shortTime(t);tick.title=t.toFixed(2)+"s";ruler.append(tick);
+  }
+  if(px>=42){
+   for(let t=.5;t<dur;t+=1){
+    const tick=document.createElement("span");tick.className="tick minor";tick.style.left=(t*px)+"px";ruler.append(tick);
+   }
+  }
+  state.project.markers.forEach(m=>{
+   const mark=document.createElement("span"),markerColor=/^#[0-9a-f]{6}$/i.test(m.color||"")?m.color:"#e7bd72";
+   mark.className="timeline-marker";mark.style.left=(m.time*px)+"px";mark.style.setProperty("--marker-color",markerColor);mark.title=(m.label||"نشانگر")+" · "+fmt(m.time);
+   const tag=document.createElement("span");tag.textContent=m.label||"نشانگر";mark.append(tag);ruler.append(mark);
+  });
+  rows.innerHTML="";labels.innerHTML="";
+  state.project.tracks.forEach(track=>{
+   const lab=document.createElement("div");lab.className="track-label "+(track.kind==="audio"?"audio":"video");
+   const safeName=String(track.name||track.id);
+   lab.innerHTML='<i class="track-dot"></i><b></b><span></span>';
+   lab.querySelector("b").textContent=track.id;lab.querySelector("span").textContent=safeName;labels.append(lab);
+   const row=document.createElement("div");row.className="track-row "+(track.kind==="audio"?"audio-track":"video-track");
+   row.dataset.trackRow=track.id;row.style.width=width+"px";row.style.setProperty("--plan-sec",px+"px");
+   row.ondragover=e=>{if(e.dataTransfer.types.includes("text/plan-asset"))e.preventDefault()};
+   row.ondrop=e=>{
+    e.preventDefault();const aid=e.dataTransfer.getData("text/plan-asset"),asset=state.assets.get(aid);if(!asset)return;
+    const rect=row.getBoundingClientRect(),at=Math.max(0,(e.clientX-rect.left+scroll.scrollLeft)/px);
+    addClip(asset,track.id,at);
+   };
+   state.project.clips.filter(c=>c.trackId===track.id).sort((a,b)=>a.start-b.start).forEach(clip=>{
+    const div=document.createElement("div"),asset=state.assets.get(clip.assetId);
+    div.className="clip "+(track.kind==="audio"?"audio":clip.text?"text":asset?.type==="image"?"image":"video")+(state.selectedClip===clip.id?" selected":"")+(clip.transitionIn&&clip.transitionIn!=="none"?" has-transition":"")+(clip.keyframes&&Object.values(clip.keyframes).some(frames=>Array.isArray(frames)&&frames.length)?" has-keyframes":"");
+    div.dataset.clipId=clip.id;div.style.left=(clip.start*px)+"px";div.style.width=Math.max(18,clip.duration*px)+"px";
+    div.title=(clip.text||asset?.name||"کلیپ")+" · شروع "+clip.start.toFixed(2)+"s · مدت "+clip.duration.toFixed(2)+"s";
+    div.innerHTML='<span class="clip-name"></span><span class="clip-sub"></span><i class="trim-handle left" title="Trim ابتدای کلیپ"></i><i class="trim-handle right" title="Trim انتهای کلیپ"></i>';
+    if(clip.transitionIn&&clip.transitionIn!=="none"){
+     const badge=document.createElement("span");badge.className="clip-transition-badge";badge.textContent=clip.transitionIn+" · "+(Number(clip.transitionDuration)||.65).toFixed(2)+"s";div.append(badge);
+    }
+    if(asset?.type==="audio"&&asset.waveform&&asset.waveform.length){
+     const wave=document.createElement("canvas");wave.className="waveform-canvas";div.append(wave);drawAudioWaveform(wave,clip,asset,Math.max(18,clip.duration*px),43);
+    }
+    if(clip.keyframes){
+     Object.values(clip.keyframes).forEach(frames=>(Array.isArray(frames)?frames:[]).forEach(frame=>{
+      const marker=document.createElement("i");marker.className="keyframe-marker";marker.style.left=(Math.max(0,Math.min(clip.duration,Number(frame.time)||0))*px-4)+"px";div.append(marker);
+     }));
+    }
+    div.querySelector(".clip-name").textContent=clip.text?clip.text.slice(0,32):asset?.name||"کلیپ";
+    div.querySelector(".clip-sub").textContent=clip.text?"عنوان":shortTime(clip.duration)+" · "+clip.duration.toFixed(2)+"s";
+    div.onclick=()=>{state.selectedClip=clip.id;renderInspector();renderTimeline()};
+    div.addEventListener("pointerdown",e=>startClipDrag(e,clip.id,div,row));row.append(div);
+   });
+   rows.append(row);
+  });
+  const playhead=$("playhead");playhead.style.left=(state.playhead*px)+"px";playhead.style.height=height+"px";
+  playhead.setAttribute("aria-label","نشانگر پخش در "+state.playhead.toFixed(2)+" ثانیه");
+  ruler.onpointerdown=e=>{
+   if(e.button!==0)return;e.preventDefault();
+   const seek=ev=>{const rect=ruler.getBoundingClientRect(),time=(ev.clientX-rect.left+scroll.scrollLeft)/px;setPlayhead(Math.max(0,Math.min(dur,time)))};
+   try{ruler.setPointerCapture(e.pointerId)}catch(error){}
+   seek(e);
+   const move=ev=>seek(ev),up=ev=>{seek(ev);ruler.removeEventListener("pointermove",move);ruler.removeEventListener("pointerup",up);ruler.removeEventListener("pointercancel",up)};
+   ruler.addEventListener("pointermove",move);ruler.addEventListener("pointerup",up);ruler.addEventListener("pointercancel",up);
+  };
+  $("timelineStats").textContent=fa(state.project.clips.length)+" کلیپ · "+state.project.tracks.length+" ترک · "+shortTime(projectDuration());
+}function startClipDrag(e,id,el,row){
  if(e.button!==0)return;e.stopPropagation();
  const clip=state.project.clips.find(c=>c.id===id);if(!clip||clip.locked)return;
  const asset=state.assets.get(clip.assetId);
@@ -440,8 +563,8 @@ const bind=(id,key,format)=>{const el=visual.querySelector("#"+id),outId=({iScal
 bind("iFit","fit");bind("iScale","scale",v=>v.toFixed(2)+"×");bind("iX","x");bind("iY","y");bind("iBright","brightness",v=>v+"٪");bind("iContrast","contrast",v=>v+"٪");bind("iSat","saturation",v=>v+"٪");bind("iOpacity","opacity",v=>v+"٪");bind("iFrame","frame");
 }
 }
-const common=addSection("جایگاه و عملیات",'<div class="field"><label>شروع روی تایم‌لاین (ثانیه)</label><input id="iStart" type="number" step=".1" min="0"></div><div class="tool-row"><button class="btn" id="moveNow">قرار دادن در نشانگر</button><button class="btn" id="duplicateNow">تکثیر کلیپ</button><button class="btn" id="deleteNow">حذف کلیپ</button></div>');
-common.querySelector("#iStart").value=clip.start;common.querySelector("#iStart").onchange=()=>{pushHistory();clip.start=Math.max(0,Number(common.querySelector("#iStart").value));renderTimeline();renderFrame();scheduleSave()};
+const common=addSection("جایگاه و عملیات",'<div class="field"><label>شروع روی تایم‌لاین (ثانیه)</label><input id="iStart" type="number" step=".01" min="0" inputmode="decimal"></div><div class="tool-row"><button class="btn" id="moveNow">قرار دادن در نشانگر</button><button class="btn" id="duplicateNow">تکثیر کلیپ</button><button class="btn" id="deleteNow">حذف کلیپ</button></div>');
+common.querySelector("#iStart").value=clip.start;common.querySelector("#iStart").onchange=()=>{pushHistory();clip.start=Math.max(0,Number(common.querySelector("#iStart").value)||0);renderAll();focusPlayhead();scheduleSave()};
 common.querySelector("#moveNow").onclick=()=>{pushHistory();clip.start=state.playhead;renderAll();scheduleSave()};
 common.querySelector("#duplicateNow").onclick=duplicateSelected;common.querySelector("#deleteNow").onclick=deleteSelected;
 const anim=addSection("انیمیشن و Keyframe",'<div class="field"><label>پارامتر متحرک</label><select id="kfProperty"><option value="opacity">شفافیت</option><option value="scale">بزرگ‌نمایی</option><option value="x">موقعیت افقی</option><option value="y">موقعیت عمودی</option><option value="volume">بلندی صدا</option></select></div><div class="field"><label>مقدار در نشانگر فعلی</label><input id="kfValue" type="number" step=".05"></div><div class="tool-row"><button class="btn primary" id="kfAdd">ثبت Keyframe</button><button class="btn" id="kfRemove">حذف نزدیک‌ترین</button></div><div class="tool-row"><button class="btn" id="kfPrev">فریم قبلی</button><button class="btn" id="kfNext">فریم بعدی</button></div><div class="field"><small id="kfCount" class="muted"></small></div>');
@@ -460,7 +583,8 @@ function timelineSnapTime(time,clipId,duration,mode){
  state.project.clips.forEach(clip=>{if(clip.id!==clipId){points.push(clip.start,clip.start+clip.duration)}});
  const candidates=points.slice();
  if(mode==="move"&&duration>0)points.forEach(point=>candidates.push(point-duration));
- return studioCore.snapTime(time,candidates,Math.max(.025,8/Math.max(1,state.pxPerSec)));
+ if(state.snapEnabled===false)return Math.max(0,time);
+  return studioCore.snapTime(time,candidates,Math.max(.025,8/Math.max(1,state.pxPerSec)));
 }
 function updateKeyframeInspector(){
  const clip=selected(),select=$("kfProperty"),input=$("kfValue");if(!clip||!select||!input)return;
@@ -619,11 +743,13 @@ function syncMedia(forceSeek){
   if(audioElement!==el){if(state.playing&&audioElement.paused)audioElement.play().catch(()=>{});else if(!state.playing&&!audioElement.paused)audioElement.pause()}
  });
 }
-function updateTimeUI(){$("timecode").textContent=fmt(state.playhead);$("previewTime").textContent=fmt(state.playhead);$("durationLabel").textContent="مدت: "+shortTime(projectDuration());$("playhead").style.left=(state.playhead*state.pxPerSec)+"px";updateKeyframeInspector()}
+function updateTimeUI(){$("timecode").textContent=fmt(state.playhead);$("previewTime").textContent=fmt(state.playhead);$("durationLabel").textContent="مدت: "+shortTime(projectDuration());$("playhead").style.left=(state.playhead*state.pxPerSec)+"px";const seek=$("timelineSeekSeconds");if(seek&&document.activeElement!==seek)seek.value=state.playhead.toFixed(2);updateKeyframeInspector()}
 function loop(){if(!state.playing)return;const now=performance.now();state.playhead=state.clockStart+(now-state.clockAt)/1000;const end=projectDuration();if(state.playhead>=end){state.playhead=end;stopPlayback()}syncMedia();drawFrame();updateTimeUI();state.raf=requestAnimationFrame(loop)}
 async function play(){if(state.playing){stopPlayback();return}if(state.playhead>=projectDuration())state.playhead=0;try{await ensureAudio().resume()}catch(e){}state.playing=true;state.clockStart=state.playhead;state.clockAt=performance.now();$("playPause").textContent="Ⅱ";$("playPause").setAttribute("aria-label","توقف");syncMedia(true);state.raf=requestAnimationFrame(loop)}
-function stopPlayback(){state.playing=false;cancelAnimationFrame(state.raf);state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause()});$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");updateTimeUI();drawFrame()}
-function setPlayhead(t){state.playhead=Math.max(0,Math.min(projectDuration()||9999,t));syncMedia(true);drawFrame();updateTimeUI()}
+function stopPlayback(){state.playing=false;cancelAnimationFrame(state.raf);state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause();if(n&&n.audioEl&&!n.audioEl.paused)n.audioEl.pause()});$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");const cleanup=state.transitionPreviewCleanup;if(cleanup){state.transitionPreviewCleanup=null;cleanup()}updateTimeUI();drawFrame()}
+function setPlayhead(t){const limit=Math.max(45,projectDuration()+10);state.playhead=Math.max(0,Math.min(limit,Number(t)||0));const inner=$("timelineInner"),required=state.playhead+5;if(inner&&required>parseFloat(inner.style.width||"0")/Math.max(1,state.pxPerSec))renderTimeline();syncMedia(true);drawFrame();updateTimeUI()}
+function focusPlayhead(){const scroll=$("timelineScroll"),x=state.playhead*state.pxPerSec;if(!scroll)return;if(x<scroll.scrollLeft+30)scroll.scrollLeft=Math.max(0,x-30);else if(x>scroll.scrollLeft+scroll.clientWidth-80)scroll.scrollLeft=Math.max(0,x-scroll.clientWidth*.55)}
+function fitTimeline(){const scroll=$("timelineScroll"),duration=Math.max(15,projectDuration()+8,state.playhead+5),available=Math.max(240,(scroll.clientWidth||600)-36);state.pxPerSec=Math.max(18,Math.min(180,available/duration));$("zoom").value=state.pxPerSec;renderTimeline();focusPlayhead()}
 function splitSelected(){const c=selected();if(!c){toast("ابتدا یک کلیپ انتخاب کن.");return}const local=state.playhead-c.start,minFrame=1/Math.max(1,Number(state.project.fps)||30);if(local<minFrame-.0001||local>c.duration-minFrame+.0001){toast("نشانگر باید دست‌کم یک فریم از لبه‌های کلیپ فاصله داشته باشد.");return}pushHistory();const a=clone(c),b=clone(c);a.id=uid();b.id=uid();a.duration=local;a.sourceOut=a.sourceIn+(window.PLANStudioPro?window.PLANStudioPro.integrateSpeed(c.speedCurve,local,c.speed,c.duration):local*c.speed);b.start=c.start+local;b.sourceIn=a.sourceOut;b.duration=c.duration-local;splitClipKeyframes(c,a,b,local);if(window.PLANStudioPro){const curve=window.PLANStudioPro.splitSpeedCurve(c.speedCurve,local,c.duration,c.speed);a.speedCurve=curve.left;b.speedCurve=curve.right;}b.transitionIn="none";delete b.transitionPreviousId;delete b.transitionOverlap;delete b.transitionAddedDuration;deleteClipRaw(c.id);state.project.clips.push(a,b);state.selectedClip=b.id;renderAll();scheduleSave();toast("کلیپ از محل نشانگر جدا شد.")}
 function disposeClipMedia(id){const n=state.mediaNodes.get(id);if(!n)return;try{if(n.el&&typeof n.el.pause==="function")n.el.pause()}catch(e){}for(const part of ["source","filter","gate","compressor","gain","analyser"]){try{if(n[part]&&typeof n[part].disconnect==="function")n[part].disconnect()}catch(e){}}try{if(n.audioEl){n.audioEl.pause();n.audioEl.removeAttribute("src");n.audioEl.load();n.audioEl.remove()}}catch(e){}try{if(n.el.srcObject){n.el.srcObject.getTracks().forEach(t=>t.stop());n.el.srcObject=null}}catch(e){}try{n.el.removeAttribute("src");n.el.load();n.el.remove()}catch(e){}state.mediaNodes.delete(id)}
 function disposeAllMediaNodes(){for(const id of Array.from(state.mediaNodes.keys()))disposeClipMedia(id)}
@@ -716,7 +842,13 @@ async function startExport(){
 }
 function exportLoop(){if(!state.playing)return;state.playhead=state.clockStart+(performance.now()-state.clockAt)/1000;syncMedia();drawFrame();updateTimeUI();if(state.playhead<projectDuration()&&!state.cancelExport)state.raf=requestAnimationFrame(exportLoop);else{state.playhead=projectDuration();drawFrame();updateTimeUI()}}
 function cancelExport(){if(!state.exporting)return;state.cancelExport=true;if(state.exportRecorder&&state.exportRecorder.state!=="inactive")state.exportRecorder.stop();stopPlayback();$("progressText").textContent="در حال لغو و آزادسازی منابع…"}
-function bind(){ $("importMedia").onclick=()=>$("mediaFiles").click();$("mediaFiles").onchange=e=>importFiles(e.target.files).finally(()=>{e.target.value=""});$("fromLibrary").onclick=addFromLibrary;$("playPause").onclick=play;$("toStart").onclick=()=>setPlayhead(0);$("toEnd").onclick=()=>setPlayhead(projectDuration());$("stepBack").onclick=()=>setPlayhead(state.playhead-FRAME);$("stepForward").onclick=()=>setPlayhead(state.playhead+FRAME);$("splitClip").onclick=splitSelected;$("duplicateClip").onclick=duplicateSelected;$("deleteClip").onclick=deleteSelected;$("rippleDelete").onclick=rippleDeleteSelected;$("addTitle").onclick=()=>addText("عنوان جدید",state.playhead,3);$("addVideoTrack").onclick=()=>addTrack("video");$("addAudioTrack").onclick=()=>addTrack("audio");$("undo").onclick=()=>restoreHistory(state.historyIndex-1);$("redo").onclick=()=>restoreHistory(state.historyIndex+1);$("zoom").oninput=e=>{state.pxPerSec=Number(e.target.value);renderTimeline()};$("timelineScroll").onscroll=()=>{$("trackLabels").scrollTop=$("timelineScroll").scrollTop};$("aspect").onchange=e=>{state.project.aspect=e.target.value;setCanvasSize();renderAll();scheduleSave()};$("quality").onchange=e=>{state.project.quality=Number(e.target.value);setCanvasSize();renderFrame();scheduleSave()};$("reelTemplate").onclick=makeReelTemplate;$("freezeFrame").onclick=freezeFrame;$("newProject").onclick=()=>{if(!confirm("پروژه فعلی ذخیره شده است. پروژه تازه بسازیم؟"))return;stopPlayback();disposeAllMediaNodes();state.project={id:uid(),name:"پروژه جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()};state.selectedClip=null;state.playhead=0;pushHistory();setCanvasSize();renderAll();scheduleSave()};$("saveProject").onclick=saveProject;$("projectName").onchange=()=>{state.project.name=$("projectName").value; scheduleSave()};$("exportProject").onclick=exportProject;$("importProject").onclick=()=>$("projectFile").click();$("projectFile").onchange=async e=>{try{if(e.target.files[0])await importProjectFile(e.target.files[0])}catch(err){toast("ورود پروژه ناموفق بود: "+err.message)}e.target.value=""};$("exportVideo").onclick=startExport;$("cancelExport").onclick=cancelExport;document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.activeTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));renderMedia();if(b.dataset.tab==="titles")toast("از دکمه + عنوان در تایم‌لاین متن بساز؛ متن‌ها قابل تنظیم‌اند.")});document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;const key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;if(mod&&key==="s"){e.preventDefault();saveProject()}else if(mod&&key==="z"){e.preventDefault();restoreHistory(state.historyIndex-1)}else if(mod&&key==="y"){e.preventDefault();restoreHistory(state.historyIndex+1)}else if(mod&&key==="d"){e.preventDefault();duplicateSelected()}else if(mod&&key==="c"&&selected()){e.preventDefault();copySelectedClip()}else if(mod&&key==="v"&&state.clipboardClip){e.preventDefault();pasteClip()}else if(e.code==="Space"){e.preventDefault();play()}else if(!mod&&!e.altKey&&!e.shiftKey&&key==="s"){e.preventDefault();splitSelected()}else if(e.shiftKey&&e.key==="Delete"){e.preventDefault();rippleDeleteSelected()}else if(e.key==="Delete")deleteSelected();else if(e.key==="ArrowLeft")setPlayhead(state.playhead-FRAME);else if(e.key==="ArrowRight")setPlayhead(state.playhead+FRAME)});window.addEventListener("beforeunload",()=>{if(state.playing)stopPlayback()})}
+function bind(){ $("importMedia").onclick=()=>$("mediaFiles").click();$("mediaFiles").onchange=e=>importFiles(e.target.files).finally(()=>{e.target.value=""});$("fromLibrary").onclick=addFromLibrary;$("playPause").onclick=play;$("toStart").onclick=()=>setPlayhead(0);$("toEnd").onclick=()=>setPlayhead(projectDuration());$("stepBack").onclick=()=>setPlayhead(state.playhead-FRAME);$("stepForward").onclick=()=>setPlayhead(state.playhead+FRAME);$("splitClip").onclick=splitSelected;$("duplicateClip").onclick=duplicateSelected;$("deleteClip").onclick=deleteSelected;$("rippleDelete").onclick=rippleDeleteSelected;$("addTitle").onclick=()=>addText("عنوان جدید",state.playhead,3);$("addVideoTrack").onclick=()=>addTrack("video");$("addAudioTrack").onclick=()=>addTrack("audio");$("undo").onclick=()=>restoreHistory(state.historyIndex-1);$("redo").onclick=()=>restoreHistory(state.historyIndex+1);$("zoom").oninput=e=>{state.pxPerSec=Number(e.target.value);renderTimeline()};$("timelineSnap").onchange=e=>{state.snapEnabled=e.target.checked};$("timelineSeekSeconds").onchange=e=>{setPlayhead(Number(e.target.value)||0);focusPlayhead()};$("timelineSeekSeconds").onkeydown=e=>{if(e.key==="Enter"){setPlayhead(Number(e.target.value)||0);focusPlayhead();e.target.blur()}};$("seekBackSec").onclick=()=>{setPlayhead(state.playhead-1);focusPlayhead()};$("seekForwardSec").onclick=()=>{setPlayhead(state.playhead+1);focusPlayhead()};$("timelineFit").onclick=fitTimeline;$("timelineScroll").onscroll=()=>{$("trackLabels").scrollTop=$("timelineScroll").scrollTop};$("aspect").onchange=e=>{state.project.aspect=e.target.value;setCanvasSize();renderAll();scheduleSave()};$("quality").onchange=e=>{state.project.quality=Number(e.target.value);setCanvasSize();renderFrame();scheduleSave()};$("reelTemplate").onclick=makeReelTemplate;$("freezeFrame").onclick=freezeFrame;$("newProject").onclick=()=>{if(!confirm("پروژه فعلی ذخیره شده است. پروژه تازه بسازیم؟"))return;stopPlayback();disposeAllMediaNodes();state.project={id:uid(),name:"پروژه جدید",aspect:"9:16",quality:1080,fps:30,duration:0,tracks:TRACKS.map(t=>({...t})),clips:[],markers:[],assets:[],updatedAt:Date.now()};state.selectedClip=null;state.playhead=0;pushHistory();setCanvasSize();renderAll();scheduleSave()};$("saveProject").onclick=saveProject;$("projectName").onchange=()=>{state.project.name=$("projectName").value; scheduleSave()};$("exportProject").onclick=exportProject;$("importProject").onclick=()=>$("projectFile").click();$("projectFile").onchange=async e=>{try{if(e.target.files[0])await importProjectFile(e.target.files[0])}catch(err){toast("ورود پروژه ناموفق بود: "+err.message)}e.target.value=""};$("exportVideo").onclick=startExport;$("cancelExport").onclick=cancelExport;document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.activeTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));renderMedia();if(b.dataset.tab==="titles")toast("از دکمه + عنوان در تایم‌لاین متن بساز؛ متن‌ها قابل تنظیم‌اند.")});
+ const launch=new URLSearchParams(location.search),requestedTab=launch.get("tab"),presetId=launch.get("preset");
+ if(["media","stock","templates","music","effects","transitions"].includes(requestedTab)){
+  state.activeTab=requestedTab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===requestedTab));renderMedia();
+  if(presetId)requestAnimationFrame(()=>{const target=Array.from($("mediaList").querySelectorAll("[data-preset]")).find(el=>el.dataset.preset===presetId);if(target){target.classList.add("library-card-target");target.scrollIntoView({block:"center",behavior:"smooth"});const first=target.querySelector("button");if(first)first.focus()}});
+ }
+ document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;const key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;if(mod&&key==="s"){e.preventDefault();saveProject()}else if(mod&&key==="z"){e.preventDefault();restoreHistory(state.historyIndex-1)}else if(mod&&key==="y"){e.preventDefault();restoreHistory(state.historyIndex+1)}else if(mod&&key==="d"){e.preventDefault();duplicateSelected()}else if(mod&&key==="c"&&selected()){e.preventDefault();copySelectedClip()}else if(mod&&key==="v"&&state.clipboardClip){e.preventDefault();pasteClip()}else if(e.code==="Space"){e.preventDefault();play()}else if(!mod&&!e.altKey&&!e.shiftKey&&key==="s"){e.preventDefault();splitSelected()}else if(e.shiftKey&&e.key==="Delete"){e.preventDefault();rippleDeleteSelected()}else if(e.key==="Delete")deleteSelected();else if(e.key==="ArrowLeft")setPlayhead(state.playhead-FRAME);else if(e.key==="ArrowRight")setPlayhead(state.playhead+FRAME)});window.addEventListener("beforeunload",()=>{if(state.playing)stopPlayback()})}
 function normalizeLoadedProject(){
  const p=state.project||{};
  p.id=p.id||uid();p.name=p.name||"پروژه بدون نام";p.aspect=["9:16","16:9","1:1","4:5"].includes(p.aspect)?p.aspect:"9:16";
@@ -860,45 +992,11 @@ if(controlObserverRoot&&window.MutationObserver){
  controlObserver.observe(controlObserverRoot,{childList:true,subtree:true});
 }
 
-async function init(){try{state.db=await openDB();await seedBuiltInMedia();const assets=await dbAll("assets");assets.forEach(a=>state.assets.set(a.id,a));let projects=await dbAll("projects");if(projects.length){projects.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));state.project=projects[0]}normalizeLoadedProject();pushHistory();$("projectName").value=state.project.name;setCanvasSize();bind();renderAll();assets.filter(asset=>asset.type==="audio").forEach(scheduleWaveform);toast("PLAN Studio آماده است؛ برای شروع، ویدئوها را وارد کن.")}catch(e){console.error(e);toast("فضای ذخیره‌سازی مرورگر در دسترس نیست.")}}
+async function init(){try{state.db=await openDB();await migrateLegacyStudioWorkspace();await seedBuiltInMedia();const assets=await dbAll("assets");assets.forEach(a=>state.assets.set(a.id,a));let projects=await dbAll("projects");if(projects.length){projects.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));state.project=projects[0]}normalizeLoadedProject();pushHistory();$("projectName").value=state.project.name;setCanvasSize();bind();renderAll();assets.filter(asset=>asset.type==="audio").forEach(scheduleWaveform);toast("PLAN Studio آماده است؛ برای شروع، ویدئوها را وارد کن.")}catch(e){console.error(e);toast("فضای ذخیره‌سازی مرورگر در دسترس نیست.")}}
 
-const EFFECT_PRESETS=[
-{id:"none",name:"بدون افکت",desc:"تصویر طبیعی",icon:"◌"},
-{id:"cinematic",name:"سینمایی",desc:"کنتراست نرم و تون سینمایی",icon:"✦"},
-{id:"warm",name:"گرم",desc:"گرمای رنگ و حس صمیمی",icon:"☀"},
-{id:"mono",name:"سیاه و سفید",desc:"مونوکروم با کنتراست کنترل‌شده",icon:"◐"},
-{id:"vintage",name:"وینتیج",desc:"تون قدیمی و رنگ‌های محو",icon:"▧"},
-{id:"teal",name:"تیل و نارنجی",desc:"تون رنگی پرانرژی",icon:"◈"},
-{id:"dream",name:"رویایی",desc:"روشنایی بیشتر و رنگ ملایم",icon:"✧"},
-{id:"noir",name:"نوآر",desc:"مونوکروم با کنتراست قوی",icon:"◒"},
-{id:"soft",name:"سافت",desc:"تصویر لطیف و کم‌کنتراست",icon:"○"}
-];
-const TRANSITION_PRESETS=[
-{id:"fade",name:"Fade",desc:"ورود نرم از سیاهی",icon:"◒"},
-{id:"dissolve",name:"Dissolve",desc:"محو تدریجی تصویر",icon:"◌"},
-{id:"zoom",name:"Zoom",desc:"ورود با بزرگ‌نمایی نرم",icon:"⌕"},
-{id:"slide-left",name:"Slide Left",desc:"حرکت از سمت چپ",icon:"←"},
-{id:"slide-right",name:"Slide Right",desc:"حرکت از سمت راست",icon:"→"},
-{id:"wipe",name:"Wipe",desc:"بازشدن تدریجی قاب",icon:"▤"},
-{id:"blur",name:"Blur",desc:"ورود از حالت محو",icon:"≈"},
-{id:"flash",name:"Flash",desc:"فلاش سفید کوتاه",icon:"✧"},
-{id:"rotate",name:"Rotate",desc:"چرخش ملایم",icon:"↻"},
-{id:"flip",name:"Flip",desc:"ورود با تغییر عمق",icon:"◇"},
-{id:"slide-up",name:"Slide Up",desc:"ورود از پایین کادر",icon:"↑"}
-];
-
-const BUILTIN_MEDIA=[
- {id:"aurora",name:"Aurora Gradient",category:"Background",desc:"پس‌زمینه گرادیانی سینمایی",colors:["#11152f","#5d4db7","#20b6c4"],kind:"aurora"},
- {id:"noir",name:"Noir Frame",category:"Overlay",desc:"قاب تیره و مینیمال برای عنوان",colors:["#080b12","#292d39","#a4a8b8"],kind:"noir"},
- {id:"sunset",name:"Golden Hour",category:"Background",desc:"پس‌زمینه گرم و طلایی",colors:["#321b43","#d36d54","#f3bd72"],kind:"sunset"},
- {id:"tech",name:"Tech Grid",category:"Background",desc:"شبکه تکنولوژیک آبی",colors:["#07182c","#126c88","#56d9e8"],kind:"tech"},
- {id:"paper",name:"Editorial Paper",category:"Background",desc:"بافت کاغذی ادیتوریال",colors:["#e8e1d3","#b9aa91","#554b43"],kind:"paper"},
- {id:"emerald",name:"Emerald Glass",category:"Background",desc:"شیشه سبز لوکس",colors:["#092d2b","#16877a","#a7d7bd"],kind:"emerald"},
- {id:"violet",name:"Violet Motion",category:"Background",desc:"نورهای بنفش برای ریلز",colors:["#1a1038","#7b45ce","#e18aff"],kind:"violet"},
- {id:"minimal",name:"Minimal Shapes",category:"Overlay",desc:"اشکال هندسی برای موشن",colors:["#121c2d","#e9efff","#64c8d6"],kind:"minimal"},
- {id:"university",name:"Academic Blue",category:"Background",desc:"هویت آکادمیک برای گزارش و رویداد",colors:["#101d39","#315a91","#d8b979"],kind:"university"},
- {id:"grain",name:"Film Grain",category:"Overlay",desc:"فریم سینمایی با حس فیلم",colors:["#151515","#77716b","#d8c6a9"],kind:"grain"}
-];
+const EFFECT_PRESETS=window.PLAN_LIBRARY_CATALOG.effects;
+const TRANSITION_PRESETS=window.PLAN_LIBRARY_CATALOG.transitions;
+const BUILTIN_MEDIA=window.PLAN_LIBRARY_CATALOG.media;
 const TEMPLATE_PRESETS=[
  {id:"tiktok-hook",name:"TikTok Hook",desc:"ویدیوی عمودی ۹:۱۶ با هوک، متن درشت و ریتم سریع",badge:"9:16 · 15s",assets:["tech","violet","aurora"],titles:["۳ ثانیه اول تعیین‌کننده است","این نکته را از دست نده","حالا نوبت توست"],transition:"zoom"},
  {id:"reel-product",name:"Product Reel",desc:"قالب معرفی محصول با قاب لوکس و پایان دعوت به اقدام",badge:"9:16 · 18s",assets:["noir","sunset","minimal"],titles:["معرفی محصول","جزئیات، تفاوت را می‌سازند","همین حالا بیشتر ببین"],transition:"slide-left"},
@@ -907,18 +1005,7 @@ const TEMPLATE_PRESETS=[
  {id:"quote-story",name:"Quote Story",desc:"استوری نقل‌قول با تایپوگرافی و بک‌گراند مینیمال",badge:"9:16 · 12s",assets:["paper","violet"],titles:["یک ایده می‌تواند مسیر را عوض کند","فکر کن، بساز، تغییر بده"],transition:"blur"},
  {id:"youtube-intro",name:"YouTube Intro",desc:"اینتروی افقی با فضای برند و عنوان برنامه",badge:"16:9 · 8s",assets:["aurora","tech"],titles:["نام برنامه","یک شروع متفاوت"],transition:"flash"}
 ];
-function builtinSvg(item){
- const [a,b,c]=item.colors;
- const title=item.name.replace(/&/g,"&amp;").replace(/</g,"&lt;");
- let art="";
- if(item.kind==="aurora"||item.kind==="violet"||item.kind==="sunset")art='<circle cx="780" cy="170" r="220" fill="'+c+'" opacity=".22" filter="url(#blur)"/><path d="M-50 660 C180 300 380 820 700 430S1050 250 1320 80" fill="none" stroke="'+c+'" stroke-width="150" opacity=".23" filter="url(#blur)"/><path d="M-20 720 C220 390 450 780 760 470S1100 280 1320 160" fill="none" stroke="'+b+'" stroke-width="2" opacity=".8"/>';
- else if(item.kind==="tech"||item.kind==="university")art='<path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M0 480H1200M0 560H1200M0 640H1200M80 0V720M160 0V720M240 0V720M320 0V720M400 0V720M480 0V720M560 0V720M640 0V720M720 0V720M800 0V720M880 0V720M960 0V720M1040 0V720M1120 0V720" stroke="'+c+'" stroke-opacity=".15"/><circle cx="930" cy="270" r="150" fill="none" stroke="'+b+'" stroke-width="2" opacity=".7"/><circle cx="930" cy="270" r="105" fill="none" stroke="'+c+'" stroke-width="1" opacity=".5"/>';
- else if(item.kind==="noir"||item.kind==="grain")art='<rect x="70" y="70" width="1060" height="580" rx="26" fill="none" stroke="'+c+'" stroke-opacity=".45" stroke-width="2"/><path d="M100 560H1100" stroke="'+c+'" stroke-opacity=".3"/><circle cx="1000" cy="170" r="110" fill="'+b+'" opacity=".16"/>';
- else if(item.kind==="paper")art='<path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M0 600H1200" stroke="'+c+'" stroke-opacity=".2"/><path d="M80 80V640M1120 80V640" stroke="'+c+'" stroke-opacity=".25"/><circle cx="920" cy="240" r="150" fill="'+b+'" opacity=".12"/>';
- else if(item.kind==="emerald")art='<rect x="620" y="70" width="440" height="580" rx="48" fill="'+c+'" opacity=".12" stroke="'+c+'" stroke-width="2"/><circle cx="840" cy="360" r="180" fill="none" stroke="'+b+'" stroke-width="2" opacity=".5"/>';
- else art='<circle cx="900" cy="200" r="160" fill="'+c+'" opacity=".2"/><path d="M150 570 440 210 700 570Z" fill="'+b+'" opacity=".16"/><rect x="700" y="420" width="300" height="150" rx="24" fill="'+c+'" opacity=".12"/>';
- return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset=".58" stop-color="'+b+'"/><stop offset="1" stop-color="'+a+'"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="55"/></filter><pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="'+c+'" opacity=".3"/></pattern></defs><rect width="1200" height="720" fill="url(#g)"/><rect width="1200" height="720" fill="url(#dots)"/>'+art+'<path d="M80 590H1120" stroke="#fff" stroke-opacity=".13"/><text x="88" y="635" fill="#fff" fill-opacity=".72" font-family="Arial,sans-serif" font-size="24" letter-spacing="7">'+title.toUpperCase()+'</text><text x="1110" y="635" fill="#fff" fill-opacity=".48" text-anchor="end" font-family="Arial" font-size="16">PLAN CREATIVE LIBRARY</text></svg>';
-}
+function builtinSvg(item){return window.PLAN_LIBRARY_CATALOG.renderMediaSvg(item)}
 async function seedBuiltInMedia(){
  for(const item of BUILTIN_MEDIA){
   const id="plan-builtin-"+item.id;
@@ -940,7 +1027,7 @@ function renderBuiltInMedia(host){
   const meta=document.createElement("div");meta.className="plan-asset-meta";
   const name=document.createElement("strong");name.textContent=item.name;
   const desc=document.createElement("span");desc.textContent=item.desc;
-  const btn=document.createElement("button");btn.className="btn primary";btn.textContent="＋ افزودن به تایم‌لاین";btn.onclick=()=>addClip(asset,"V1");
+  const btn=document.createElement("button");btn.className="btn primary";btn.textContent="＋ افزودن به تایم‌لاین";btn.onclick=()=>addClip(asset,"V1",state.playhead);
   meta.append(name,desc,btn);card.append(thumb,meta);grid.append(card);
  });
  host.append(grid);
@@ -968,29 +1055,184 @@ function renderTemplateLibrary(host){
  TEMPLATE_PRESETS.forEach(p=>addLibraryCard(host,"✦",p.name,p.desc,()=>applyTemplatePreset(p),p.badge,"＋ استفاده از قالب"));
 }
 
-function addLibraryCard(host,icon,name,desc,action,chip,buttonText){
- const card=document.createElement("div");card.className="library-card";
+function addLibraryCard(host,icon,name,desc,action,chip,buttonText,previewAction,presetId){
+ const card=document.createElement("div");card.className="library-card";if(presetId)card.dataset.preset=presetId;
  const ico=document.createElement("div");ico.className="library-icon";ico.textContent=icon;
  const copy=document.createElement("div");copy.className="library-copy";
  const title=document.createElement("div");title.className="library-name";title.textContent=name;
  const sub=document.createElement("div");sub.className="library-desc";sub.textContent=desc;copy.append(title,sub);
  if(chip){const tag=document.createElement("span");tag.className="library-chip";tag.textContent=chip;copy.append(tag)}
- const btn=document.createElement("button");btn.className="btn primary";btn.textContent=buttonText||"اعمال";btn.onclick=action;
- card.append(ico,copy,btn);host.append(card);
+ if(previewAction){
+  const actions=document.createElement("div");actions.className="library-card-actions";
+  const preview=document.createElement("button");preview.className="btn";preview.textContent="▶ نمونه";preview.onclick=previewAction;
+  const apply=document.createElement("button");apply.className="btn primary";apply.textContent=buttonText||"＋ افزودن";apply.onclick=action;
+  actions.append(preview,apply);card.append(ico,copy,actions);
+ }else{
+  const btn=document.createElement("button");btn.className="btn primary";btn.textContent=buttonText||"اعمال";btn.onclick=action;card.append(ico,copy,btn);
+ }
+ host.append(card);
 }
+
+let transitionSampleRAF=0;
+function drawTransitionSample(canvas,id,progress){
+ const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,p=Math.max(0,Math.min(1,progress));
+ ctx.clearRect(0,0,w,h);
+ const base=ctx.createLinearGradient(0,0,w,h);base.addColorStop(0,"#10263d");base.addColorStop(1,"#172039");ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle="#286287";ctx.beginPath();ctx.arc(w*.2,h*.45,h*.34,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#70a9bd";ctx.fillRect(w*.08,h*.72,w*.48,h*.06);
+ ctx.fillStyle="#8d7dc0";ctx.fillRect(w*.55,h*.14,w*.34,h*.72);
+ ctx.fillStyle="#e9bd7a";ctx.beginPath();ctx.arc(w*.72,h*.42,h*.16,0,Math.PI*2);ctx.fill();
+ ctx.save();
+ if(id==="fade"||id==="dissolve")ctx.globalAlpha=p;
+ if(id==="wipe"||id==="wipe-left"){ctx.beginPath();ctx.rect(0,0,Math.max(1,w*p),h);ctx.clip()}
+ if(id==="slide-left")ctx.translate((1-p)*w,0);
+ else if(id==="slide-right")ctx.translate(-(1-p)*w,0);
+ else if(id==="slide-up")ctx.translate(0,(1-p)*h);
+ if(id==="zoom"||id==="flip"){const sc=id==="flip"?.15+.85*p:.78+.22*p;ctx.translate(w/2,h/2);ctx.scale(sc,sc);ctx.translate(-w/2,-h/2)}
+ if(id==="rotate"){ctx.translate(w/2,h/2);ctx.rotate((1-p)*.12);ctx.translate(-w/2,-h/2)}
+ if(id==="blur")ctx.filter="blur("+(1-p)*12+"px)";
+ const incoming=ctx.createLinearGradient(0,0,w,h);incoming.addColorStop(0,"#357db3");incoming.addColorStop(.55,"#6658a7");incoming.addColorStop(1,"#b46e64");
+ ctx.fillStyle=incoming;ctx.fillRect(w*.08,h*.08,w*.84,h*.84);
+ ctx.fillStyle="#f1f7ff";ctx.beginPath();ctx.arc(w*.67,h*.48,h*.19,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#10243a";ctx.font="700 "+Math.round(h*.13)+"px Arial";ctx.textAlign="left";ctx.fillText("PLAN",w*.16,h*.3);
+ ctx.fillStyle="#d6eafa";ctx.font="600 "+Math.round(h*.055)+"px Arial";ctx.fillText("SCENE B",w*.16,h*.82);
+ if(id==="flash"&&p<1){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=(1-p)*.62;ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.restore()}
+ ctx.restore();
+}
+function animateTransitionSample(canvas,id){
+ if(transitionSampleRAF)cancelAnimationFrame(transitionSampleRAF);
+ const start=performance.now(),duration=1050;
+ const frame=now=>{const p=Math.min(1,(now-start)/duration);drawTransitionSample(canvas,id,p);if(p<1)transitionSampleRAF=requestAnimationFrame(frame);else transitionSampleRAF=0};
+ transitionSampleRAF=requestAnimationFrame(frame);
+}
+function renderTransitionLibrary(host){
+ const intro=document.createElement("div");intro.className="library-intro";intro.textContent="ابتدا یک کلیپ ورودی را انتخاب کن. هر کارت نمونهٔ متحرک دارد؛ «پیش‌نمایش روی کلیپ» همان ویدئو/تصویر را در مانیتور اصلی با ترنزیشن واقعی نشان می‌دهد.";host.append(intro);
+ const stage=document.createElement("section");stage.className="transition-stage-wrap";
+ stage.innerHTML='<div class="transition-stage-head"><div><b>مانیتور نمونه ترنزیشن</b><span id="transitionStageLabel">Fade · نمونه آماده</span></div><button class="btn primary" id="transitionPlayOnClip">▶ پیش‌نمایش روی کلیپ انتخاب‌شده</button></div><canvas id="transitionStage" class="transition-stage" width="480" height="270"></canvas><div class="transition-stage-foot">نمونه‌های زیر برای مقایسه حرکت هستند؛ پیش‌نمایش روی کلیپ، محتوای واقعی پروژه را نشان می‌دهد.</div>';
+ host.append(stage);
+ const mainCanvas=stage.querySelector("#transitionStage");drawTransitionSample(mainCanvas,"fade",1);
+ stage.querySelector("#transitionPlayOnClip").onclick=()=>{const clip=selected();if(clip){const item=TRANSITION_PRESETS.find(p=>p.id===clip.transitionIn)||TRANSITION_PRESETS[0];previewTransitionOnClip(item)}else toast("برای پیش‌نمایش واقعی ابتدا یک کلیپ را در تایم‌لاین انتخاب کن.")};
+ const grid=document.createElement("div");grid.className="transition-card-grid";
+ TRANSITION_PRESETS.forEach(p=>{
+  const card=document.createElement("article");card.className="transition-card";card.dataset.preset=p.id;
+  const canvas=document.createElement("canvas");canvas.width=240;canvas.height=135;canvas.className="transition-card-canvas";canvas.setAttribute("aria-label","نمونه "+p.name);drawTransitionSample(canvas,p.id,.72);
+  const title=document.createElement("b");title.textContent=p.name;
+  const desc=document.createElement("span");desc.textContent=p.desc;
+  const actions=document.createElement("div");actions.className="transition-card-actions";
+  const sample=document.createElement("button");sample.className="btn";sample.textContent="▶ نمونه";sample.onclick=()=>animateTransitionSample(canvas,p.id);
+  const apply=document.createElement("button");apply.className="btn primary";apply.textContent="اعمال";
+  apply.onclick=()=>applyTransitionPreset(p);
+  card.append(canvas,title,desc,actions);actions.append(sample,apply);grid.append(card);
+ });
+ host.append(grid);
+}
+function previewTransitionOnClip(p){
+ const clip=selected();if(!clip){toast("ابتدا یک کلیپ از تایم‌لاین انتخاب کن.");return}
+ if(clip.trackId.startsWith("A")||clip.trackId==="SFX"){toast("ترنزیشن تصویری روی ترک صوتی اجرا نمی‌شود.");return}
+ if(state.transitionPreviewCleanup)stopPlayback();
+ if(state.playing)stopPlayback();
+ if(state.transitionPreviewRAF)cancelAnimationFrame(state.transitionPreviewRAF);
+ const saved=state.project.clips.map(c=>({ref:c,duration:c.duration,sourceOut:c.sourceOut,transitionIn:c.transitionIn,transitionDuration:c.transitionDuration,transitionPreviousId:c.transitionPreviousId,transitionOverlap:c.transitionOverlap,transitionAddedDuration:c.transitionAddedDuration}));
+ const oldTime=state.playhead;
+ const requested=Math.max(.2,Math.min(1.8,Number(clip.transitionDuration)||.7));
+ configureTransitionOverlap(clip,p.id,requested);
+ const duration=Math.max(.15,Math.min(requested,Number(clip.transitionDuration)||requested));
+ const previewStart=Math.max(0,clip.start);
+ setPlayhead(previewStart);
+ state.playing=true;$("playPause").textContent="Ⅱ";$("playPause").setAttribute("aria-label","توقف");
+ const asset=state.assets.get(clip.assetId),video=asset?.type==="video"?mediaElement(clip,asset):null;
+ if(video){try{video.play().catch(()=>{})}catch(error){}}
+ const began=performance.now();
+ const restore=()=>{
+  if(state.transitionPreviewRAF)cancelAnimationFrame(state.transitionPreviewRAF);
+  state.transitionPreviewRAF=0;state.playing=false;
+  state.project.clips.forEach(c=>{const n=state.mediaNodes.get(c.id);if(n&&n.el&&typeof n.el.pause==="function"&&!n.el.paused)n.el.pause();if(n&&n.audioEl&&!n.audioEl.paused)n.audioEl.pause()});
+  $("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");
+  saved.forEach(snap=>{const c=snap.ref;c.duration=snap.duration;c.sourceOut=snap.sourceOut;c.transitionIn=snap.transitionIn;c.transitionDuration=snap.transitionDuration;c.transitionPreviousId=snap.transitionPreviousId;c.transitionOverlap=snap.transitionOverlap;c.transitionAddedDuration=snap.transitionAddedDuration});
+  state.transitionPreviewCleanup=null;$("playPause").textContent="▶";$("playPause").setAttribute("aria-label","پخش");
+  setPlayhead(oldTime);renderTimeline();renderInspector();
+ };
+ state.transitionPreviewCleanup=restore;
+ const tick=now=>{
+  const elapsed=(now-began)/1000;
+  state.playhead=previewStart+elapsed;syncMedia();drawFrame();updateTimeUI();
+  if(elapsed>=duration+.12){restore();return}
+  state.transitionPreviewRAF=requestAnimationFrame(tick);
+ };
+ state.transitionPreviewRAF=requestAnimationFrame(tick);
+ toast("پیش‌نمایش "+p.name+" روی مانیتور اصلی");
+}
+function renderEffectLibrary(host){
+ const intro=document.createElement("div");intro.className="library-intro";intro.textContent="Color Lookها را با نمونه ببین؛ «پیش‌نمایش روی کلیپ» افکت را موقتاً روی محتوای واقعی مانیتور اعمال می‌کند و بعد به حالت قبلی برمی‌گردد.";host.append(intro);
+ const grid=document.createElement("div");grid.className="effect-card-grid";
+ EFFECT_PRESETS.forEach(p=>{
+  const card=document.createElement("article");card.className="effect-card";card.dataset.preset=p.id;
+  const sample=document.createElement("div");sample.className="effect-swatch effect-"+p.id;sample.innerHTML='<span>PLAN</span><i></i>';
+  const copy=document.createElement("div");copy.className="effect-card-copy";const title=document.createElement("b");title.textContent=p.name;const desc=document.createElement("span");desc.textContent=p.desc;copy.append(title,desc);
+  const actions=document.createElement("div");actions.className="effect-card-actions";
+  const preview=document.createElement("button");preview.className="btn";preview.textContent="◉ پیش‌نمایش";preview.onclick=()=>previewEffectPreset(p);
+  const apply=document.createElement("button");apply.className="btn primary";apply.textContent="اعمال";apply.onclick=()=>applyEffectPreset(p);
+  actions.append(preview,apply);card.append(sample,copy,actions);grid.append(card);
+ });
+ host.append(grid);
+}
+function previewEffectPreset(p){
+ const c=selected(),a=c&&state.assets.get(c.assetId);
+ if(!c||c.text||!a||a.type==="audio"){toast("برای پیش‌نمایش Color Look، یک کلیپ تصویری/ویدئویی انتخاب کن.");return}
+ if(state.effectPreviewCleanup)state.effectPreviewCleanup();
+ const wasPlaying=state.playing;if(wasPlaying)stopPlayback();
+ const old=c.effect,oldTime=state.playhead;
+ c.effect=p.id;const t=Math.max(c.start,Math.min(c.start+c.duration-.05,state.playhead));
+ let timer=0;
+ const restore=()=>{clearTimeout(timer);state.effectPreviewCleanup=null;c.effect=old;setPlayhead(oldTime);renderTimeline();renderInspector()};
+ state.effectPreviewCleanup=restore;
+ setPlayhead(t);renderTimeline();toast("پیش‌نمایش موقت "+p.name+" · برای ذخیره روی «اعمال» بزن");
+ timer=setTimeout(()=>{if(state.effectPreviewCleanup===restore)restore()},1800);
+}
+function previewClipAudioEffect(p){
+ const c=selected(),a=c&&state.assets.get(c.assetId);
+ if(!c||!a||a.type!=="audio"){toast("برای پیش‌نمایش پردازش صدا یک کلیپ صوتی انتخاب کن.");return}
+ const old=c.audioEffect,oldTime=state.playhead,wasPlaying=state.playing;
+ if(wasPlaying)stopPlayback();
+ c.audioEffect=p.id;setPlayhead(Math.max(c.start,Math.min(c.start+c.duration-.05,state.playhead)));
+ toast("پیش‌نمایش تنظیم صدای "+p.name+" · برای ذخیره روی «اعمال» بزن");
+ setTimeout(()=>{if(state.selectedClip!==c.id)return;c.audioEffect=old;setPlayhead(oldTime);renderInspector()},1500);
+}
+function stopLibraryAudioPreview(){
+ const player=state.libraryPreviewAudio;
+ if(player){try{player.pause();player.currentTime=0;player.removeAttribute("src");player.load()}catch(error){}}
+ if(state.libraryPreviewUrl)URL.revokeObjectURL(state.libraryPreviewUrl);
+ state.libraryPreviewAudio=null;state.libraryPreviewUrl=null;
+ const panel=$("libraryAudioPreview");if(panel)panel.remove();
+}
+async function previewAudioPreset(spec,type){
+ stopLibraryAudioPreview();
+ try{
+  toast("در حال ساخت نمونه صوتی "+spec.name+"…");
+  const blob=type==="music"?await renderMusicPreset(spec,10):type==="sfx"?await renderSfxPreset(spec):spec.blob;
+  if(!blob)throw new Error("audio preview blob unavailable");
+  state.libraryPreviewUrl=URL.createObjectURL(blob);
+  const panel=document.createElement("section");panel.id="libraryAudioPreview";panel.className="library-audio-preview";
+  const heading=document.createElement("strong");heading.textContent="پیش‌نمایش صوتی · "+spec.name;
+  const note=document.createElement("span");note.textContent="می‌توانی پخش را متوقف کنی یا دوباره گوش بدهی؛ برای افزودن به پروژه از دکمهٔ افزودن استفاده کن.";
+  const audio=document.createElement("audio");audio.controls=true;audio.preload="auto";audio.src=state.libraryPreviewUrl;audio.volume=.9;
+  panel.append(heading,note,audio);$("mediaList").prepend(panel);state.libraryPreviewAudio=audio;
+  audio.onended=()=>{audio.currentTime=0};await audio.play();
+  toast("در حال پخش نمونه "+spec.name);
+ }catch(error){console.error(error);stopLibraryAudioPreview();toast("پیش‌نمایش صوتی در این مرورگر در دسترس نیست.")}
+}
+
 const renderMediaOriginal=renderMedia;
 function renderLibraryPanel(){
  const host=$("mediaList"),actions=document.querySelector(".bin-actions");$("assetCount").textContent=fa(state.assets.size)+" فایل";
  if(state.activeTab==="media"){if(actions)actions.style.display="flex";renderMediaOriginal();renderBuiltInMedia(host);return}
  if(actions)actions.style.display="none";host.innerHTML="";
- if(state.activeTab==="templates"){renderTemplateLibrary(host)}else if(state.activeTab==="stock"){if(window.PLANStockLibrary)window.PLANStockLibrary.renderTools(host);else host.textContent="کتابخانه آنلاین در حال بارگذاری است…"}else if(state.activeTab==="effects"){
-  const intro=document.createElement("div");intro.className="library-intro";intro.textContent="یک کلیپ ویدئویی یا تصویری از تایم‌لاین انتخاب کن و یکی از Color Lookها را روی آن اعمال کن.";host.append(intro);
-  EFFECT_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>applyEffectPreset(p),"Color Look"));
- }else if(state.activeTab==="transitions"){
-  const intro=document.createElement("div");intro.className="library-intro";intro.textContent="ترنزیشن روی ابتدای کلیپ انتخاب‌شده اعمال می‌شود. مدت و نوع آن را بعداً از پنل تنظیمات تغییر بده.";host.append(intro);
-  TRANSITION_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>applyTransitionPreset(p),"ورود کلیپ"));
- }else if(state.activeTab==="music"){
-  const intro=document.createElement("div");intro.className="library-intro";intro.textContent="کتابخانه موسیقی اورجینال PLAN. قطعه‌ها به‌صورت محلی ساخته می‌شوند و مستقیم روی ترک موسیقی قرار می‌گیرند.";host.append(intro);
+ if(state.activeTab==="templates")renderTemplateLibrary(host);
+ else if(state.activeTab==="stock"){if(window.PLANStockLibrary)window.PLANStockLibrary.renderTools(host);else host.textContent="کتابخانه آنلاین در حال بارگذاری است…"}
+ else if(state.activeTab==="effects")renderEffectLibrary(host);
+ else if(state.activeTab==="transitions")renderTransitionLibrary(host);
+ else if(state.activeTab==="music"){
+  const intro=document.createElement("div");intro.className="library-intro";intro.textContent="قطعه‌های اورجینال PLAN را قبل از افزودن به پروژه گوش کن؛ موسیقی و افکت صوتی با فایل واقعی WAV تولید می‌شوند.";host.append(intro);
   const title=document.createElement("div");title.className="library-group-title";title.textContent="موسیقی پس‌زمینه";host.append(title);
   if(window.PLAN_MUSIC_LIBRARY)window.PLAN_MUSIC_LIBRARY(host);
  }
@@ -1012,33 +1254,34 @@ function releaseTransitionOverlap(clip){
  delete clip.transitionPreviousId;delete clip.transitionOverlap;delete clip.transitionAddedDuration;
 }
 function configureTransitionOverlap(clip,transition,duration){
- if(!clip)return;
+ if(!clip)return {overlap:0,added:0};
  releaseTransitionOverlap(clip);
  clip.transitionIn=transition||"none";
  clip.transitionDuration=Math.max(.15,Math.min(1.8,Number(duration)||.65));
- if(clip.transitionIn==="none"||clip.trackId.startsWith("A")||clip.trackId==="SFX")return;
+ if(clip.transitionIn==="none"||clip.trackId.startsWith("A")||clip.trackId==="SFX")return {overlap:0,added:0};
  const previous=state.project.clips.filter(item=>item.id!==clip.id&&item.trackId===clip.trackId&&item.start<clip.start)
   .sort((a,b)=>(b.start+b.duration)-(a.start+a.duration))[0];
- if(!previous)return;
+ if(!previous)return {overlap:0,added:0};
  const asset=state.assets.get(previous.assetId);
  const plan=studioCore.planTransitionOverlap({
   previousStart:previous.start,previousDuration:previous.duration,incomingStart:clip.start,
   requested:clip.transitionDuration,mediaType:previous.text?"text":asset&&asset.type,
   mediaDuration:asset?assetDuration(previous):0,sourceOut:previous.sourceOut,speed:previous.speed
  });
- const added=plan.added;
- if(added>0){previous.duration+=added;previous.sourceOut+=added*(Number(previous.speed)||1)}
- const overlap=plan.overlap;
- if(overlap>0){
-  clip.transitionPreviousId=previous.id;
-  clip.transitionOverlap=overlap;
-  clip.transitionAddedDuration=added;
+ const added=plan.added,overlap=plan.overlap;
+ if(overlap<=.04){
+  clip.transitionIn="none";clip.transitionOverlap=0;
+  return {...plan,overlap:0,applied:false};
  }
+ if(added>0){previous.duration+=added;previous.sourceOut+=added*(Number(previous.speed)||1)}
+ clip.transitionDuration=Math.max(.12,Math.min(clip.transitionDuration,overlap));
+ clip.transitionPreviousId=previous.id;clip.transitionOverlap=overlap;clip.transitionAddedDuration=added;
+ return {...plan,applied:true};
 }
 function applyTransitionPreset(p){
  const c=selected();if(!c){toast("ابتدا یک کلیپ از تایم‌لاین انتخاب کن.");return}
  if(c.trackId.startsWith("A")||c.trackId==="SFX"){toast("برای صدا از Fade In و Fade Out استفاده کن.");return}
- pushHistory();configureTransitionOverlap(c,p.id,c.transitionDuration||.65);renderInspector();renderTimeline();renderFrame();scheduleSave();toast("ترنزیشن "+p.name+" تنظیم شد؛ در صورت وجود فریم اضافه، هم‌پوشانی واقعی ساخته شد.");
+ pushHistory();const plan=configureTransitionOverlap(c,p.id,c.transitionDuration||.65);renderInspector();renderTimeline();renderFrame();scheduleSave();if(!plan.applied)toast("برای این ترنزیشن هم‌پوشانی واقعی کافی نیست؛ فاصله را کم کن یا از تصویر/ویدئوی دارای فریم اضافه استفاده کن.");else toast("ترنزیشن "+p.name+" با هم‌پوشانی واقعی "+plan.overlap.toFixed(2)+" ثانیه اعمال شد.");
 }
 const renderInspectorOriginal=renderInspector;
 renderInspector=function(){
@@ -1057,21 +1300,8 @@ renderInspector=function(){
 };
 
 
-const MUSIC_PRESETS=[
-{id:"cinema",name:"Cinematic Emotion",desc:"پد سینمایی و ملودی احساسی",bpm:76,root:45,prog:[[0,3,7,10],[5,9,0,3],[8,0,3,7],[7,10,2,5]],arp:[0,7,10,7],drums:false,volume:.28,icon:"✧"},
-{id:"ambient",name:"Soft Ambient",desc:"فضای مینیمال، آرام و بدون ضرب",bpm:68,root:48,prog:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],arp:[0,4,7,11],drums:false,volume:.3,icon:"☁"},
-{id:"corporate",name:"Modern Corporate",desc:"تم حرفه‌ای و مثبت برای معرفی و گزارش",bpm:104,root:48,prog:[[0,4,7,11],[5,9,0,4],[9,0,4,7],[7,11,2,5]],arp:[0,7,11,7],drums:true,volume:.24,icon:"⌁"},
-{id:"lofi",name:"Lo-Fi Study",desc:"بیت نرم و گرم با حس مستند",bpm:82,root:45,prog:[[0,3,7,10],[5,9,0,3],[8,0,3,7],[7,10,2,5]],arp:[0,7,10,14],drums:true,volume:.26,icon:"♫"},
-{id:"uplift",name:"Uplifting Pop",desc:"ریتم شاد و انرژی‌بخش برای ریلز",bpm:118,root:50,prog:[[0,4,7,11],[7,11,2,5],[9,0,4,7],[5,9,0,4]],arp:[0,4,7,12],drums:true,volume:.22,icon:"⚡"},
-{id:"piano",name:"Warm Piano",desc:"پیانوی ملایم برای صحبت و روایت",bpm:72,root:48,prog:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],arp:[0,7,4,11],drums:false,volume:.3,icon:"♬"}
-];
-const SFX_PRESETS=[
-{id:"shutter",name:"Camera Shutter",desc:"صدای شاتر برای پایان و فریز فریم",duration:.55,icon:"📷"},
-{id:"whoosh",name:"Whoosh",desc:"حرکت نرم برای تغییر صحنه",duration:1.25,icon:"〰"},
-{id:"impact",name:"Soft Impact",desc:"ضربه کوتاه برای تأکید",duration:.75,icon:"◉"},
-{id:"riser",name:"Riser",desc:"بالارفتن تدریجی انرژی",duration:2.4,icon:"↗"},
-{id:"click",name:"Soft Click",desc:"کلیک مینیمال برای جزئیات",duration:.22,icon:"⌁"}
-];
+const MUSIC_PRESETS=window.PLAN_LIBRARY_CATALOG.music;
+const SFX_PRESETS=window.PLAN_LIBRARY_CATALOG.sfx;
 function midiHz(n){return 440*Math.pow(2,(n-69)/12)}
 function addSynthNote(ctx,freq,start,duration,volume,wave,pan,attack,release){
  if(start>=45)return;const end=Math.min(44.98,start+duration),osc=ctx.createOscillator(),gain=ctx.createGain(),panner=ctx.createStereoPanner();
@@ -1088,9 +1318,9 @@ function audioBufferToWav(buffer){
  for(let i=0;i<length;i++)for(let ch=0;ch<channels;ch++){const sample=Math.max(-1,Math.min(1,data[ch][i]||0));view.setInt16(pos,sample<0?sample*32768:sample*32767,true);pos+=2}
  return new Blob([array],{type:"audio/wav"});
 }
-async function renderMusicPreset(spec){
+async function renderMusicPreset(spec,seconds){
  const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)throw Error("OfflineAudioContext unavailable");
- const sr=22050,duration=45,ctx=new C(2,sr*duration,sr),beat=60/spec.bpm,bar=beat*4,prog=spec.prog;
+ const sr=22050,duration=Math.max(2,Math.min(45,Number(seconds)||45)),ctx=new C(2,sr*duration,sr),beat=60/spec.bpm,bar=beat*4,prog=spec.prog;
  for(let b=0;b<Math.ceil(duration/bar);b++){
   const chord=prog[b%prog.length],at=b*bar;
   chord.forEach((v,i)=>addSynthNote(ctx,midiHz(spec.root+v+12),at,bar*.96,.014,spec.id==="lofi"?"triangle":"sine",(i-1.5)*.16,.65,.6));
@@ -1129,7 +1359,7 @@ async function renderSfxPreset(spec){
  return audioBufferToWav(await ctx.startRendering());
 }
 async function addGeneratedAudio(blob,name,duration,trackId,volume,fadeIn,fadeOut){
- const asset={id:uid(),name:name,type:"audio",mime:"audio/wav",size:blob.size,duration:duration,blob:blob,addedAt:Date.now()};
+ const asset={id:uid(),name:name,type:"audio",mime:"audio/wav",size:blob.size,duration:duration,blob:blob,addedAt:Date.now(),libraryKind:trackId==="SFX"?"sfx":trackId==="A2"?"music":"audio"};
  await dbPut("assets",asset);state.assets.set(asset.id,asset);pushHistory();
  if(!state.project.tracks.some(t=>t.id===trackId))state.project.tracks.push({id:trackId,name:trackId==="A2"?"موسیقی":"افکت صوتی",kind:"audio"});
  const clip=createClip(asset,trackId,state.playhead);clip.duration=duration;clip.sourceOut=duration;clip.volume=volume;clip.fadeIn=fadeIn||0;clip.fadeOut=fadeOut||0;
@@ -1150,11 +1380,14 @@ async function addSfxPresetById(id){
  return addGeneratedAudio(blob,spec.name+" · PLAN SFX",spec.duration,"SFX",.82,.015,.15);
 }
 window.PLAN_MUSIC_LIBRARY=function(host){
- MUSIC_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addMusicToTimeline(p),p.bpm+" BPM · 45s","＋ افزودن"));
+ MUSIC_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addMusicToTimeline(p),p.bpm+" BPM · 45s","＋ افزودن",()=>previewAudioPreset(p,"music"),p.id));
  const fxTitle=document.createElement("div");fxTitle.className="library-group-title";fxTitle.textContent="افکت‌های صوتی";host.append(fxTitle);
- SFX_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addSfxToTimeline(p),p.duration+"s","＋ افزودن"));
+ SFX_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addSfxToTimeline(p),p.duration+"s","＋ افزودن",()=>previewAudioPreset(p,"sfx"),p.id));
  const assets=Array.from(state.assets.values()).filter(a=>a.type==="audio");
- if(assets.length){const own=document.createElement("div");own.className="library-group-title";own.textContent="فایل‌های صوتی واردشده";host.append(own);assets.forEach(a=>addLibraryCard(host,"♫",a.name,shortTime(a.duration||0)+" · "+niceSize(a.size),()=>addClip(a,"A2"),"فایل من","افزودن"))}
+ if(assets.length){
+  const own=document.createElement("div");own.className="library-group-title";own.textContent="فایل‌های صوتی واردشده";host.append(own);
+  assets.forEach(a=>addLibraryCard(host,"♫",a.name,shortTime(a.duration||0)+" · "+niceSize(a.size),()=>addClip(a,a.libraryKind==="sfx"?"SFX":"A2"),"فایل من","افزودن",()=>previewAudioPreset(a,"asset"),a.id));
+ }
 };
 
 
