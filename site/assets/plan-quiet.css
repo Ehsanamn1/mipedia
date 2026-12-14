@@ -672,3 +672,73 @@ body.plan-agent-page{
 .media-card-audio{background:#fafaf7!important;border-color:var(--plan-border)!important}
 .media-card-rights{color:#859098!important}
 .dashboard-library-empty{border:1px dashed #d1d8d4!important;border-radius:7px!important;background:transparent!important;color:var(--plan-muted)!important}
+
+
+/* Studio auxiliary panels and workflow cards: flat and readable. */
+.plan-next-skin .app .transition-stage-wrap,
+.plan-next-skin .app .transition-card,
+.plan-next-skin .app .effect-card,
+.plan-next-skin .app .library-audio-preview,
+.plan-next-skin .app .plan-asset-card,
+.plan-next-skin .app .wf-card{
+  border:1px solid var(--plan-border)!important;border-radius:7px!important;
+  background:var(--plan-surface)!important;box-shadow:none!important;
+}
+.plan-next-skin .app .transition-stage-wrap{margin:8px 9px 13px;padding:10px}
+.plan-next-skin .app .transition-stage-head b,
+.plan-next-skin .app .transition-card>b,
+.plan-next-skin .app .effect-card-copy b,
+.plan-next-skin .app .library-audio-preview strong,
+.plan-next-skin .app .plan-asset-meta strong{color:#425766!important;font-weight:650}
+.plan-next-skin .app .transition-stage-head span,
+.plan-next-skin .app .transition-stage-foot,
+.plan-next-skin .app .transition-card>span,
+.plan-next-skin .app .effect-card-copy span,
+.plan-next-skin .app .library-audio-preview span,
+.plan-next-skin .app .plan-asset-meta span{color:#849097!important}
+.plan-next-skin .app .transition-card,
+.plan-next-skin .app .effect-card{padding:8px;gap:6px}
+.plan-next-skin .app .transition-stage{border:1px solid var(--plan-border);border-radius:4px;background:#171d22}
+.plan-next-skin .app .transition-card-canvas{border:1px solid var(--plan-border);border-radius:4px;background:#e8ebe7}
+.plan-next-skin .app .effect-swatch{border:1px solid #dfe1dc;border-radius:4px;box-shadow:none}
+.plan-next-skin .app .effect-swatch:before{display:none}
+.plan-next-skin .app .effect-swatch i{box-shadow:none}
+.plan-next-skin .app .library-card-target{outline:2px solid #7893a8;outline-offset:2px;box-shadow:none}
+.plan-next-skin .app .library-audio-preview{position:sticky;top:0;z-index:5;display:grid;gap:6px;margin:8px 9px 13px;padding:10px}
+.plan-next-skin .app .audio-thumb-mark{background:#e8eeed!important;color:#6b8885!important}
+.plan-next-skin .app .plan-asset-card{overflow:hidden}
+.plan-next-skin .app .plan-asset-card:hover{transform:none;border-color:#bac7ce;box-shadow:none}
+.plan-next-skin .app .plan-asset-meta{padding:9px}
+.plan-next-skin .app .wf-card>b{color:#465966;font-weight:650}
+.plan-next-skin .app .wf-muted,.plan-next-skin .app .wf-card-head span{color:#879199}
+.plan-next-skin .app .wf-card input:not([type=checkbox]):not([type=color]),
+.plan-next-skin .app .wf-card select,.plan-next-skin .app .wf-card textarea{
+  border:1px solid #dfe2de;border-radius:5px;background:#fff;color:#465661;
+}
+.plan-next-skin .app .wf-marker-jump,.plan-next-skin .app .wf-icon-btn,
+.plan-next-skin .app .wf-profile{
+  background:#f7f7f3;border:1px solid var(--plan-border);border-radius:5px;color:#536572;box-shadow:none;
+}
+.plan-next-skin .app .wf-profile:hover,.plan-next-skin .app .wf-marker-jump:hover,.plan-next-skin .app .wf-icon-btn:hover{
+  border-color:#bac7ce;background:#f1f3f0;
+}
+.plan-next-skin .app .wf-qc-summary,.plan-next-skin .app .wf-qc-item{
+  background:#f4f5f1;color:#586873;border-radius:5px;
+}
+.plan-next-skin .app .wf-association-card{background:#f1f4f2;border-color:#dbe2dd}
+.plan-next-skin .app .wf-guide-v,.plan-next-skin .app .wf-guide-h{background:rgba(85,116,141,.55);box-shadow:none}
+.plan-next-skin .app .wf-guide-safe{border-color:rgba(167,138,99,.8)}
+.plan-next-skin .app .wf-guide-overlay span{background:#f2eee5;color:#8a7353}
+.plan-next-skin .app .top>span[aria-label="PLAN Studio Next 3D edition"]{display:none!important}
+
+/* Agent copy and indicators should read as a workspace, not a terminal. */
+.plan-agent-page:before{display:none!important}
+.plan-agent-page .build-tag,.plan-agent-page .agent-version{display:none!important}
+.plan-agent-page .segment:after{display:none!important}
+.plan-agent-page .live-dot,.plan-agent-page .status-pulse,.plan-agent-page .online-dot{
+  background:#8ba08f!important;box-shadow:none!important;
+}
+.plan-agent-page .top-link{color:#59758b;text-decoration:underline;text-underline-offset:3px}
+.plan-agent-page .demo-link{color:#66849a!important}
+.plan-agent-page .eyebrow{color:var(--plan-brass)!important;letter-spacing:0;font:650 9px Vazirmatn,Tahoma,sans-serif}
+.plan-agent-page .agent-footer{border-color:var(--plan-border)!important}
