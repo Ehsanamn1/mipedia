@@ -32,6 +32,11 @@ new Script(agentRuntime,{filename:"site/assets/plan-agent.js"});
 assert.ok(readFileSync("site/agent.html","utf8").includes("PLAN Agent"));
 assert.ok(agentRuntime.includes("captureStream(30)")&&agentRuntime.includes("MediaRecorder"));
 assert.ok(agentCore.includes("detectCuts")&&agentCore.includes("buildCaptions"));
+assert.ok(agentCore.includes("validateProject")&&agentCore.includes("parseSrt")&&agentCore.includes("preflight"),"Agent core must expose project, SRT and preflight APIs");
+const agentHtml=readFileSync("site/agent.html","utf8");
+for (const id of ["saveProject","openSavedProject","undoEdit","redoEdit","exportProject","importProject","importSrt","exportSrt","preflightBtn","preflightPanel"]) assert.ok(agentHtml.includes('id="'+id+'"'),"Missing Agent v0.2 control: "+id);
+assert.ok(agentRuntime.includes("indexedDB.open")&&agentRuntime.includes("function undo()")&&agentRuntime.includes("function redo()"));
+
 const worker=readFileSync("cloudflare/src/index.js","utf8");
 new Script(worker.replace("export default","const workerDefault ="),{filename:"cloudflare/src/index.js"});
 const schema=readFileSync("cloudflare/migrations/0001_init.sql","utf8");
