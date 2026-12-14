@@ -337,3 +337,60 @@ html[data-plan-theme="light"] body .wrap .muted,html[data-plan-theme="light"] bo
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Upload card and drop zone — match the same warm material palette. */
+html[data-plan-theme="dark"] body .card,
+html[data-plan-theme="dark"] body .wrap{
+  background:linear-gradient(145deg,#1b2a3b,#152334)!important;
+  border-color:#3b4b5c!important;color:#e9e5dc!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.2)!important
+}
+html[data-plan-theme="light"] body .card,
+html[data-plan-theme="light"] body .wrap{
+  background:#fffdf8!important;border-color:#e4ddcf!important;
+  color:#26364a!important;box-shadow:0 14px 36px rgba(39,53,70,.07)!important
+}
+html[data-plan-theme="dark"] body .drop{
+  background:linear-gradient(145deg,#243549,#1a293a)!important;
+  border-color:rgba(193,162,115,.58)!important
+}
+html[data-plan-theme="light"] body .drop{
+  background:linear-gradient(145deg,#f8f5ed,#f0ebdf)!important;
+  border-color:#cdbb9c!important
+}
+html[data-plan-theme="dark"] body .drop svg{stroke:#d0b98f!important}
+html[data-plan-theme="light"] body .drop svg{stroke:#9a7a4d!important}
+html[data-plan-theme="dark"] body .card .muted,html[data-plan-theme="dark"] body .wrap .muted{color:#a7b2c0!important}
+html[data-plan-theme="light"] body .card .muted,html[data-plan-theme="light"] body .wrap .muted{color:#758294!important}
+html[data-plan-theme="dark"] body .card .item{background:#243549!important;border-color:#405166!important}
+html[data-plan-theme="light"] body .card .item{background:#f7f3ea!important;border-color:#e4ddcf!important}
+html[data-plan-theme="dark"] body .card .bar{background:#39485a!important}
+html[data-plan-theme="light"] body .card .bar{background:#e5ded1!important}
+html[data-plan-theme="dark"] body .card .bar i{background:linear-gradient(90deg,#9b7c50,#c0a16e)!important}
+html[data-plan-theme="light"] body .card .bar i{background:linear-gradient(90deg,#9b7c50,#c0a16e)!important}
+html[data-plan-theme="dark"] body .card .result{background:#24394a!important;border-color:#526454!important}
+html[data-plan-theme="light"] body .card .result{background:#f0f3ed!important;border-color:#d6dfd0!important}
+html[data-plan-theme="dark"] body .card .btn:not(.secondary),html[data-plan-theme="dark"] body .wrap .btn:not(.secondary){
+  background:linear-gradient(120deg,#98784d,#c0a16e)!important;color:#131c26!important;border-color:#c9ad7e!important
+}
+html[data-plan-theme="light"] body .card .btn:not(.secondary),html[data-plan-theme="light"] body .wrap .btn:not(.secondary){
+  background:linear-gradient(120deg,#98784d,#bd9c67)!important;color:#fff!important;border-color:#98784d!important
+}
+
+/* Subtle depth is pointer-only: no hover dependency on touch devices. */
+@media(hover:hover) and (pointer:fine) and (min-width:900px){
+  html[data-plan-theme="dark"] body .media-card,
+  html[data-plan-theme="light"] body .media-card{
+    transform-style:preserve-3d;
+    transition:transform .26s ease,box-shadow .26s ease,border-color .26s ease
+  }
+  html[data-plan-theme="dark"] body .media-card:hover,
+  html[data-plan-theme="light"] body .media-card:hover{
+    transform:perspective(1100px) rotateX(.6deg) rotateY(-.7deg) translateY(-4px);
+    box-shadow:0 20px 34px rgba(28,38,51,.14),inset 0 1px rgba(255,255,255,.55);
+    border-color:rgba(185,154,104,.48)
+  }
+  html[data-plan-theme="dark"] body .media-preview{transform:translateZ(7px)}
+  html[data-plan-theme="light"] body .media-preview{transform:translateZ(7px)}
+}
