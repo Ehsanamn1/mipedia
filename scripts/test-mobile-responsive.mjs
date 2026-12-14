@@ -45,7 +45,8 @@ try{
         document:document.documentElement.scrollWidth,
         body:document.body?.scrollWidth||0,
         bodyClient:document.body?.clientWidth||0,
-        rootClient:document.documentElement.clientWidth
+        rootClient:document.documentElement.clientWidth,
+        offenders:[...document.querySelectorAll("body *")].map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName,cls:typeof el.className==="string"?el.className:"",id:el.id,left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,position:getComputedStyle(el).position,overflow:getComputedStyle(el).overflowX}}).filter(x=>x.width>0&&(x.left< -1||x.right>innerWidth+1)).slice(0,30)
       }));
       assert.ok(metrics.document<=width+1,
         route+" at "+width+"px has document horizontal overflow: "+JSON.stringify(metrics));
