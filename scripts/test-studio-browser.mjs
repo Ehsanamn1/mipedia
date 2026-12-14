@@ -294,7 +294,7 @@ try{
    viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
    center:rect(".workspace>.center"),timeline:rect(".workspace>.timeline"),media:rect(".workspace>.left"),inspector:rect(".workspace>.right"),
    timelineClient:document.querySelector("#timelineScroll").clientWidth,timelineScroll:document.querySelector("#timelineScroll").scrollWidth,
-   seek:rect("#timelineSeekSeconds"),clipTouch:clipStyle?getComputedStyle(clipStyle).touchAction:null,rowTouch:rowStyle?getComputedStyle(rowStyle).touchAction:null
+   seek:rect("#timelineSeekSeconds"),rowTouch:rowStyle?getComputedStyle(rowStyle).touchAction:null
   };
  });
  assert.ok(mobileLayout.documentWidth<=mobileLayout.viewport+1,"mobile document must not overflow horizontally: "+JSON.stringify(mobileLayout));
@@ -302,7 +302,7 @@ try{
  assert.ok(mobileLayout.timelineScroll>mobileLayout.timelineClient,"timeline should retain its own horizontal scroll surface on mobile");
  assert.ok(mobileLayout.seek.right<=mobileLayout.viewport+1,"precise seek input must remain inside the phone viewport");
  assert.equal(mobileLayout.rowTouch,"pan-x pan-y","blank timeline rows should support horizontal and vertical touch scrolling");
- assert.equal(mobileLayout.clipTouch,"pan-y","touching a clip should still allow vertical page scrolling");
+
  const mobileSvg=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#2878c8"/></svg>');
  await mobilePage.locator("#mediaFiles").setInputFiles({name:"mobile-timeline.svg",mimeType:"image/svg+xml",buffer:mobileSvg});
  await mobilePage.waitForFunction(()=>document.querySelectorAll("#mediaList .media-item").length===1,{timeout:10000});
@@ -311,6 +311,7 @@ try{
  await mobilePage.locator("#mediaList .media-item").first().dblclick();
  await mobilePage.waitForFunction(()=>document.querySelector("#trackRows .clip"),{timeout:10000});
  const mobileClip=mobilePage.locator("#trackRows .clip").first();
+ assert.equal(await mobileClip.evaluate(el=>getComputedStyle(el).touchAction),"pan-y","touching a clip should still allow vertical page scrolling");
  const beforeMobileDrag=await mobileClip.evaluate(el=>parseFloat(el.style.left));
  await mobileClip.evaluate(el=>{
   const r=el.getBoundingClientRect(),x=r.left+Math.min(28,r.width/2),y=r.top+r.height/2;
