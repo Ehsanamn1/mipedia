@@ -47,6 +47,8 @@ const stockLibrary=readFileSync("site/assets/plan-stock-library.js","utf8");
 new Script(stockLibrary,{filename:"site/assets/plan-stock-library.js"});
 assert.ok(stockLibrary.includes("license_type"));
 assert.ok(stockLibrary.includes("commercial,modification"));
+assert.ok(stockLibrary.includes('s.includes("nc")'));
+assert.ok(stockLibrary.includes('s.includes("nd")'));
 assert.ok(stockLibrary.includes("searchCommonsVideo"));
 assert.ok(stockLibrary.includes("importedFromStock"));
 assert.ok(stockLibrary.includes("YouTube Audio Library"));
