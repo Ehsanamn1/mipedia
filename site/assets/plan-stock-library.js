@@ -15,7 +15,7 @@ function showPanel(host){
  const run=()=>{query=input.value.trim();kind=select.value;search(query,kind)};
  btn.onclick=run;input.addEventListener("keydown",e=>{if(e.key==="Enter")run()});
  ["university","business meeting","technology","leadership","education","abstract background","cinematic music","sound effect"].forEach(x=>{const b=document.createElement("button");b.className="stock-chip";b.textContent=x;b.onclick=()=>{input.value=x;run()};shell.querySelector(".stock-chips").append(b)});
- if(query&&query!==lastQuery)search(query,kind);
+ if(query&&query!==lastQuery)search(query,kind);else if(results.length){shell.querySelector("#planStockTitle").textContent="نتایج برای «"+query+"»";shell.querySelector("#planStockCount").textContent=results.length+" نتیجه با مجوز تجاری/ویرایش";renderResults(shell.querySelector("#planStockResults"),results)}
 }
 async function jsonFetch(url){const r=await fetch(url,{headers:{"Accept":"application/json"}});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
 function openverseUrl(type,q){const u=new URL("https://api.openverse.org/v1/"+type+"/");u.searchParams.set("q",q);u.searchParams.set("page_size","16");u.searchParams.set("license_type","commercial,modification");u.searchParams.set("mature","false");u.searchParams.set("filter_dead","true");if(type==="audio")u.searchParams.set("category","music,sound_effect");return u.href}
