@@ -618,6 +618,8 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       if(state.filter==="archive") return "آرشیو";
       if(state.filter==="image") return "تصاویر";
       if(state.filter==="video") return "ویدئوها";
+      if(state.filter==="music") return "کتابخانه موسیقی";
+      if(state.filter==="effects") return "کتابخانه افکت‌ها";
       if(state.spaceId!=="all") return spaceName(state.spaceId);
       return "همه رسانه‌ها";
     }
@@ -628,9 +630,12 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       else if(state.filter==="archive") list=list.filter(a=>a.status==="archived");
       else if(state.filter==="image") list=list.filter(a=>a.type==="image" && a.status!=="archived");
       else if(state.filter==="video") list=list.filter(a=>a.type==="video" && a.status!=="archived");
+      else if(state.filter==="music") list=list.filter(a=>a.type==="audio" && a.libraryKind!=="sfx" && a.status!=="archived");
+      else if(state.filter==="effects") list=list.filter(a=>a.type==="audio" && a.libraryKind==="sfx" && a.status!=="archived");
       else list=list.filter(a=>a.status!=="archived");
       if(state.kind==="image") list=list.filter(a=>a.type==="image");
       if(state.kind==="video") list=list.filter(a=>a.type==="video");
+      if(state.kind==="audio") list=list.filter(a=>a.type==="audio");
       const q=state.search.trim().toLocaleLowerCase("fa");
       if(q) list=list.filter(a=>(a.name+" "+(a.tags||[]).join(" ")+" "+(a.note||"")).toLocaleLowerCase("fa").includes(q));
       if(state.sort==="oldest") list.sort((a,b)=>a.addedAt-b.addedAt);
@@ -639,6 +644,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       else list.sort((a,b)=>b.addedAt-a.addedAt);
       return list;
     }
+
     function clearPreviewUrls(){
       document.querySelectorAll(".media-preview img,.media-preview video").forEach(el=>{
         const src=el.getAttribute("src");
@@ -672,11 +678,48 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       const url=URL.createObjectURL(asset.blob);
       const media=asset.type==="image"
         ? '<img src="'+url+'" alt="'+esc(asset.name)+'" loading="lazy">'
-        : '<video src="'+url+'" muted playsinline preload="metadata"></video><span class="play-indicator"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+        : asset.type==="audio"
+          ? '<div class="audio-art"><span>♫</span><small>PLAN AUDIO</small></div>'
+          : '<video src="'+url+'" muted playsinline preload="metadata"></video><span class="play-indicator"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
       const favorite=asset.favorite ? '<span class="favorite-mark" aria-label="نشان‌شده"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>' : "";
       const stateClass=asset.status==="review"?"review":asset.status==="selected"?"selected":asset.status==="ready"?"ready":"";
-      return '<article class="media-card"><button class="media-open" type="button" data-asset="'+esc(asset.id)+'" aria-label="بازکردن '+esc(asset.name)+'"><div class="media-preview '+(asset.type==="video"?"video-preview":"")+'">'+media+'<span class="type-pill">'+(asset.type==="image"?"تصویر":"ویدئو")+'</span>'+favorite+'</div><div class="media-info"><span class="media-name">'+esc(asset.name)+'</span><div class="media-meta"><span>'+prettySize(asset.size)+'</span><span>'+formatDate(asset.addedAt)+'</span></div><span class="media-state '+stateClass+'">'+esc(statusLabels[asset.status]||statusLabels.new)+'</span></div></button></article>';
+      const kind=asset.type==="image"?"تصویر":asset.type==="audio"?"صوت":"ویدئو";
+      const open='<button class="media-open" type="button" data-asset="'+esc(asset.id)+'" aria-label="بازکردن '+esc(asset.name)+'"><div class="media-preview '+(asset.type==="video"?"video-preview":asset.type==="audio"?"audio-preview":"")+'">'+media+'<span class="type-pill">'+kind+'</span>'+favorite+'</div><div class="media-info"><span class="media-name">'+esc(asset.name)+'</span><div class="media-meta"><span>'+prettySize(asset.size)+'</span><span>'+formatDate(asset.addedAt)+'</span></div><span class="media-state '+stateClass+'">'+esc(statusLabels[asset.status]||statusLabels.new)+'</span></div></button>';
+      const audio=asset.type==="audio"?'<div class="media-card-audio"><audio controls preload="none" src="'+url+'"></audio></div>':"";
+      const rights=asset.importedFromStock?'<div class="media-card-rights">'+esc(asset.license||"مجوز ثبت نشده")+' · '+esc(asset.source||"منبع نامشخص")+'</div>':"";
+      return '<article class="media-card '+(asset.type==="audio"?"audio-card":"")+'">'+open+audio+rights+'</article>';
     }
+    function openStudioLibrary(tab,presetId){
+      const url=new URL("./studio.html",location.href);url.searchParams.set("tab",tab);if(presetId)url.searchParams.set("preset",presetId);location.href=url.href;
+    }
+    function makePresetCard(kind,item){
+      const card=document.createElement("article");card.className="library-preset-card";
+      const visual=document.createElement("div");visual.className="library-preset-visual "+(kind==="music"?"music":"effect");visual.textContent=kind==="music"?(item.icon||"♫"):(item.icon||"✦");
+      const title=document.createElement("strong");title.textContent=item.name;
+      const desc=document.createElement("span");desc.textContent=item.desc||"دارایی آماده PLAN";
+      const meta=document.createElement("small");meta.textContent=kind==="music"?(item.bpm+" BPM · قطعه ۴۵ ثانیه‌ای"):kind==="sfx"?(item.duration+" ثانیه · افکت صوتی"):"Color Look · پیش‌نمایش";
+      const btn=document.createElement("button");btn.type="button";btn.className="btn btn-primary";btn.textContent="بازکردن پیش‌نمایش در Studio";btn.onclick=()=>openStudioLibrary(kind==="music"||kind==="sfx"?"music":"effects",item.id);
+      card.append(visual,title,desc,meta,btn);return card;
+    }
+    function renderLibraryCatalog(host,kind){
+      const section=document.createElement("section");section.className="dashboard-preset-section";
+      const h=document.createElement("div");h.className="dashboard-library-heading";
+      h.innerHTML="<strong>"+(kind==="music"?"موسیقی آماده PLAN":"افکت‌های آماده PLAN")+"</strong><span>۶ موسیقی / ۵ افکت / ۹ Color Look در Studio</span>";
+      section.append(h);
+      const grid=document.createElement("div");grid.className="library-preset-grid";
+      if(kind==="music"){
+        PLAN_LIBRARY_CATALOG.music.forEach(item=>grid.append(makePresetCard("music",item)));
+      }else{
+        PLAN_LIBRARY_CATALOG.sfx.forEach(item=>grid.append(makePresetCard("sfx",item)));
+        const looks=document.createElement("div");looks.className="dashboard-library-heading full";looks.innerHTML="<strong>افکت‌های تصویری و Color Look</strong>";
+        section.append(grid,looks);
+        const effectGrid=document.createElement("div");effectGrid.className="library-preset-grid";
+        PLAN_LIBRARY_CATALOG.effects.forEach(item=>effectGrid.append(makePresetCard("effects",item)));
+        section.append(effectGrid);host.append(section);return;
+      }
+      section.append(grid);host.append(section);
+    }
+
     function renderGrid(){
       clearPreviewUrls();
       const host=$("mediaGrid");
