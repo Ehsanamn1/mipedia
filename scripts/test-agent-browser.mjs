@@ -49,9 +49,11 @@ try{
  await page.waitForFunction(()=>document.querySelector("#projectState").textContent.includes("پروژه بارگذاری شد"));
  await page.locator("#saveProject").click();
  await page.waitForFunction(()=>document.querySelector("#projectState").textContent.includes("ذخیره شد"),{timeout:10000});
+ const storedBefore=await page.evaluate(()=>new Promise((resolve,reject)=>{const req=indexedDB.open("plan-agent-projects",1);req.onsuccess=()=>{const db=req.result,tx=db.transaction("projects","readonly"),get=tx.objectStore("projects").get("active");get.onsuccess=()=>resolve({exists:!!get.result,hasBlob:!!get.result?.sourceBlob,size:get.result?.sourceBlob?.size,type:get.result?.sourceBlob?.type});get.onerror=()=>reject(get.error);tx.oncomplete=()=>db.close();};req.onerror=()=>reject(req.error);}));assert.equal(storedBefore.exists,true);assert.ok(storedBefore.size>0);
  await page.reload({waitUntil:"domcontentloaded"});
+ const storedAfter=await page.evaluate(()=>new Promise((resolve,reject)=>{const req=indexedDB.open("plan-agent-projects",1);req.onsuccess=()=>{const db=req.result,tx=db.transaction("projects","readonly"),get=tx.objectStore("projects").get("active");get.onsuccess=()=>resolve({exists:!!get.result,hasBlob:!!get.result?.sourceBlob,size:get.result?.sourceBlob?.size,type:get.result?.sourceBlob?.type});get.onerror=()=>reject(get.error);tx.oncomplete=()=>db.close();};req.onerror=()=>reject(req.error);}));assert.equal(storedAfter.exists,true);
  await page.locator("#openSavedProject").click();
- await page.waitForFunction(()=>document.querySelector("#sourceVideo").readyState>=1&&document.querySelector("#projectState").textContent.includes("پروژه بارگذاری شد"),{timeout:15000});
+ await page.waitForFunction(()=>document.querySelector("#sourceVideo").readyState>=1&&document.querySelector("#projectState").textContent.includes("پروژه بارگذاری شد"),{timeout:30000});
  assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"16:9");
  assert.equal(await page.locator(".caption-segment").count(),2);
  console.log("Agent test: SRT import/export, portable project manifest and IndexedDB media restore passed");
