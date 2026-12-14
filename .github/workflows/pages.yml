@@ -49,6 +49,7 @@ jobs:
           node scripts/test-agent-browser.mjs
           node scripts/test-studio-stock.mjs
           node scripts/test-dashboard-library.mjs
+          node scripts/test-mobile-responsive.mjs
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
