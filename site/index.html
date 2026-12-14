@@ -331,7 +331,7 @@ html[data-plan-theme="dark"] .field input,html[data-plan-theme="dark"] .field te
 html[data-plan-theme="dark"] .btn-danger{background:#3a2b2e;border-color:#604247;color:#dfafb2}
 html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-dashboard-library.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -350,6 +350,14 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
         <button class="side-link" data-filter="video">
           <span class="side-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></span>
           <span>ویدئوها</span>
+        </button>
+        <button class="side-link" data-filter="music">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span>کتابخانه موسیقی</span>
+        </button>
+        <button class="side-link" data-filter="effects">
+          <span class="side-icon"><svg viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg></span>
+          <span>کتابخانه افکت‌ها</span>
         </button>
         <button class="side-link" data-filter="favorite">
           <span class="side-icon"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>
@@ -422,7 +430,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
               <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
               بارگذاری رسانه
             </button>
-            <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden>
+            <input id="fileInput" type="file" accept="image/*,video/*,audio/*" multiple hidden>
           </div>
         </div>
 
@@ -441,6 +449,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
             <button class="filter-chip active" data-kind="all">همه</button>
             <button class="filter-chip" data-kind="image">تصویر</button>
             <button class="filter-chip" data-kind="video">ویدئو</button>
+            <button class="filter-chip" data-kind="audio">صوت</button>
             <select class="sort-select" id="sortSelect" aria-label="مرتب‌سازی">
               <option value="newest">تازه‌ترین</option>
               <option value="oldest">قدیمی‌ترین</option>
@@ -464,7 +473,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     <div class="drop-message">
       <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
       <strong>رسانه‌ها را اینجا رها کن</strong>
-      <span>تصاویر و ویدئوها به فضای انتخاب‌شده اضافه می‌شوند.</span>
+      <span>تصاویر، ویدئوها و فایل‌های صوتی به کتابخانه مشترک PLAN اضافه می‌شوند.</span>
     </div>
   </div>
 
@@ -524,7 +533,8 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./config.js"></script>
-  <script>
+  <script src="./assets/plan-library-catalog.js"></script>
+<script>
   (function(){
     "use strict";
     const DB_NAME = "mipedia-local-workspace";
