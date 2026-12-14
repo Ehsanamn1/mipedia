@@ -55,6 +55,8 @@ try{
  // and allow the audio source to be played from a media card.
  await page.goto("http://127.0.0.1:4175/site/index.html",{waitUntil:"domcontentloaded"});
  await page.locator("#mediaGrid").waitFor({timeout:20000});
+ await page.waitForFunction(()=>document.querySelectorAll("#mediaGrid .media-card").length>=10,{timeout:15000});
+ assert.ok(await page.locator("#mediaGrid .media-card").count()>=10,"the dashboard media library must be populated on first launch");
  await page.locator('[data-filter="music"]').click();
  assert.ok(await page.locator(".library-preset-card").count()>=6,"dashboard must show built-in PLAN music presets");
  assert.ok(await page.locator(".media-card-audio audio").count()>=1,"legacy Studio audio must appear in Dashboard library");
