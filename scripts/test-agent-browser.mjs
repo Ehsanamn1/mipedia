@@ -23,7 +23,7 @@ try{
  });
  await page.locator("#fileInput").setInputFiles({name:"plan-scenes.webm",mimeType:"video/webm",buffer:Buffer.from(encoded,"base64")});
  await page.waitForFunction(()=>document.querySelector("#sourceVideo").readyState>=1&&document.querySelector("#metricDuration").textContent!=="—",{timeout:15000});
- assert.ok((await page.locator("#sourceName").textContent()).includes("plan-scenes"));
+ assert.ok((await page.locator("#sourceName").textContent()).includes("plan-scenes"));assert.ok(await page.locator("#sourceVideo").evaluate(v=>v.duration>2.5),"fixture must be longer than 2.5 seconds");
  await page.locator("#analyzeBtn").click();
  await page.waitForFunction(()=>document.querySelector("#analysisState").textContent.includes("تغییر صحنه"),{timeout:20000});
  assert.ok(await page.locator("#sceneList .scene-item").count()>=1,"scene detector should find at least one visual cut");
