@@ -791,3 +791,20 @@ body.plan-agent-page{
 @media(max-width:920px){
   body.plan-next-skin{height:auto;min-height:100dvh;overflow-x:hidden!important;overflow-y:auto!important}
 }
+
+
+/* Quality report belongs to document flow; never float over Render or transport controls. */
+.plan-agent-page .preflight-panel{
+  position:relative!important;z-index:1!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;
+  width:min(620px,calc(100% - 28px))!important;max-height:none!important;
+  margin:12px auto 28px!important;padding:14px!important;
+  overflow:visible!important;border:1px solid var(--plan-border)!important;
+  border-radius:8px!important;background:var(--plan-surface)!important;
+  color:var(--plan-ink)!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.plan-agent-page .preflight-heading{color:#4d606e;font-size:11px}
+.plan-agent-page .preflight-result{border-top:1px solid var(--plan-border);color:#64717a}
+.plan-agent-page .preflight-result strong{background:#f0eee7;color:#9b845f;border-radius:4px}
+.plan-agent-page .preflight-result.error strong{background:#f5eaea;color:#ad6d6d}
+.plan-agent-page .preflight-result.success strong{background:#eaf1eb;color:#718d78}
+.plan-agent-page .preflight-chip{border:1px solid var(--plan-border);border-radius:4px;color:#79858c}
