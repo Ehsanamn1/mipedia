@@ -5,6 +5,14 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const root=process.cwd();
+function makeWavBuffer(){
+ const rate=8000,samples=rate,data=Buffer.alloc(44+samples*2);
+ data.write("RIFF",0);data.writeUInt32LE(36+samples*2,4);data.write("WAVE",8);data.write("fmt ",12);
+ data.writeUInt32LE(16,16);data.writeUInt16LE(1,20);data.writeUInt16LE(1,22);data.writeUInt32LE(rate,24);
+ data.writeUInt32LE(rate*2,28);data.writeUInt16LE(2,32);data.writeUInt16LE(16,34);data.write("data",36);data.writeUInt32LE(samples*2,40);
+ for(let i=0;i<samples;i++)data.writeInt16LE(Math.round(Math.sin(2*Math.PI*523.25*i/rate)*5000),44+i*2);
+ return data;
+}
 const server=createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url||"/","http://127.0.0.1").pathname);
@@ -55,11 +63,13 @@ try{
  // and allow the audio source to be played from a media card.
  await page.goto("http://127.0.0.1:4175/site/index.html",{waitUntil:"domcontentloaded"});
  await page.locator("#mediaGrid").waitFor({timeout:20000});
+ await page.locator("#fileInput").setInputFiles({name:"Dashboard upload.wav",mimeType:"audio/wav",buffer:makeWavBuffer()});
+ await page.waitForFunction(()=>document.querySelectorAll("#mediaGrid .media-card").length>=12,{timeout:15000});
  await page.waitForFunction(()=>document.querySelectorAll("#mediaGrid .media-card").length>=10,{timeout:15000});
  assert.ok(await page.locator("#mediaGrid .media-card").count()>=10,"the dashboard media library must be populated on first launch");
  await page.locator('[data-filter="music"]').click();
  assert.ok(await page.locator(".library-preset-card").count()>=6,"dashboard must show built-in PLAN music presets");
- assert.ok(await page.locator(".media-card-audio audio").count()>=1,"legacy Studio audio must appear in Dashboard library");
+ assert.ok(await page.locator(".media-card-audio audio").count()>=2,"legacy Studio and newly uploaded audio must appear in Dashboard library");
  await page.locator(".media-card-audio audio").first().waitFor({timeout:10000});
  await page.locator('[data-filter="effects"]').click();
  assert.ok(await page.locator(".library-preset-card").count()>=14,"dashboard must show SFX and visual effect presets");
