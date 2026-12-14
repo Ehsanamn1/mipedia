@@ -195,7 +195,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!im
 <div class="workspace">
   <aside class="panel left">
     <div class="panel-head"><span>رسانه‌های پروژه</span><span id="assetCount" class="muted">۰ فایل</span></div>
-    <div class="tabs"><button class="tab active" data-tab="media">رسانه</button><button class="tab" data-tab="templates">قالب‌ها</button><button class="tab" data-tab="music">موسیقی</button><button class="tab" data-tab="effects">افکت‌ها</button><button class="tab" data-tab="transitions">ترنزیشن</button><button class="tab" data-tab="pro">ابزار حرفه‌ای</button><button class="tab" data-tab="workflow">ابزار تولید و QC</button></div>
+    <div class="tabs"><button class="tab active" data-tab="media">رسانه</button><button class="tab" data-tab="stock">استوک آنلاین</button><button class="tab" data-tab="templates">قالب‌ها</button><button class="tab" data-tab="music">موسیقی</button><button class="tab" data-tab="effects">افکت‌ها</button><button class="tab" data-tab="transitions">ترنزیشن</button><button class="tab" data-tab="pro">ابزار حرفه‌ای</button><button class="tab" data-tab="workflow">ابزار تولید و QC</button></div>
     <div class="bin-actions"><button class="btn primary" id="importMedia">+ وارد کردن فایل</button><button class="btn" id="fromLibrary">کتابخانه PLAN</button></div>
     <input id="mediaFiles" type="file" accept="video/*,audio/*,image/*" multiple hidden>
     <div class="media-list" id="mediaList"></div>
@@ -983,7 +983,7 @@ function renderLibraryPanel(){
  const host=$("mediaList"),actions=document.querySelector(".bin-actions");$("assetCount").textContent=fa(state.assets.size)+" فایل";
  if(state.activeTab==="media"){if(actions)actions.style.display="flex";renderMediaOriginal();renderBuiltInMedia(host);return}
  if(actions)actions.style.display="none";host.innerHTML="";
- if(state.activeTab==="templates"){renderTemplateLibrary(host)}else if(state.activeTab==="effects"){
+ if(state.activeTab==="templates"){renderTemplateLibrary(host)}else if(state.activeTab==="stock"){if(window.PLANStockLibrary)window.PLANStockLibrary.renderTools(host);else host.textContent="کتابخانه آنلاین در حال بارگذاری است…"}else if(state.activeTab==="effects"){
   const intro=document.createElement("div");intro.className="library-intro";intro.textContent="یک کلیپ ویدئویی یا تصویری از تایم‌لاین انتخاب کن و یکی از Color Lookها را روی آن اعمال کن.";host.append(intro);
   EFFECT_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>applyEffectPreset(p),"Color Look"));
  }else if(state.activeTab==="transitions"){
@@ -1161,8 +1161,9 @@ window.PLAN_MUSIC_LIBRARY=function(host){
 const proApi={
  state,$,uid,clone,toast,pushHistory,renderAll,renderTimeline,renderInspector,renderFrame,drawFrame,keyframeValue,
  scheduleSave,selected,assetDuration,mediaElement,setPlayhead,ensureAudio,dbPut,dbAll,setCanvasSize,
- disposeAllMediaNodes,addText,addSfxPreset:addSfxPresetById,projectDuration,downloadBlob,assetUrl,stopPlayback,play
+ disposeAllMediaNodes,addText,addSfxPreset:addSfxPresetById,projectDuration,downloadBlob,assetUrl,stopPlayback,play,importFiles,addClip,trackFor
 };
+window.PLANStudioStockAPI=proApi;
 const renderMediaBeforePro=renderMedia;
 renderMedia=function(){
  if(state.activeTab==="pro"&&window.PLANStudioPro){window.PLANStudioPro.attach(proApi).renderTools($("mediaList"))}
@@ -1180,4 +1181,5 @@ if(window.PLANStudioWorkflow)window.PLANStudioWorkflow.attach(proApi);
 init();
 })();
 </script>
+<script src="./assets/plan-stock-library.js"></script>
 </body></html>

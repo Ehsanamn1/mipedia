@@ -43,8 +43,19 @@ assert.ok(readFileSync("site/cloud.html","utf8").includes("تمدید ۷۲ سا�
 assert.ok(readFileSync("site/upload.html","utf8").includes("/api/upload/init"));
 assert.ok(readFileSync("site/view.html","utf8").includes("/api/share/"));
 
+const stockLibrary=readFileSync("site/assets/plan-stock-library.js","utf8");
+new Script(stockLibrary,{filename:"site/assets/plan-stock-library.js"});
+assert.ok(stockLibrary.includes("license_type"));
+assert.ok(stockLibrary.includes("commercial,modification"));
+assert.ok(stockLibrary.includes("searchCommonsVideo"));
+assert.ok(stockLibrary.includes("importedFromStock"));
+assert.ok(stockLibrary.includes("YouTube Audio Library"));
+assert.ok(existsSync("scripts/test-studio-stock.mjs"));
 const studio=readFileSync("site/studio.html","utf8");
 assert.ok(studio.includes("PLAN Studio"));
+assert.ok(studio.includes('data-tab="stock"'));
+assert.ok(studio.includes("plan-stock-library.js"));
+assert.ok(studio.includes("PLANStudioStockAPI=proApi"));
 assert.ok(studio.includes("MediaRecorder"));
 assert.ok(studio.includes("splitSelected"));
 assert.ok(studio.includes("makeReelTemplate"));
