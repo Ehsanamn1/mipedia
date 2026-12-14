@@ -517,6 +517,11 @@ body.plan-agent-page{
 
 /* Responsive library and navigation */
 @media(max-width:930px){
+  body:not(.plan-agent-page):not(.plan-next-skin) .topbar{height:auto;min-height:60px;padding:8px 18px;gap:9px;flex-wrap:wrap}
+  body:not(.plan-agent-page):not(.plan-next-skin) .top-actions{flex:1 1 250px;min-width:0;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+  body:not(.plan-agent-page):not(.plan-next-skin) .search-wrap{flex:1 1 145px;width:auto;min-width:125px;max-width:230px}
+  body:not(.plan-agent-page):not(.plan-next-skin) .device-status{display:none}
+  .plan-next-skin .top{height:auto;min-height:56px;padding:8px 10px;gap:7px;flex-wrap:wrap}
   body:not(.plan-agent-page):not(.plan-next-skin) .app-shell{grid-template-columns:215px minmax(0,1fr)}
   body:not(.plan-agent-page):not(.plan-next-skin) .content{padding:24px 20px 34px}
   body:not(.plan-agent-page):not(.plan-next-skin) .media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
