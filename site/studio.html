@@ -174,7 +174,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!im
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><link rel="stylesheet" href="./assets/plan-studio-premium.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><link rel="stylesheet" href="./assets/plan-studio-premium.css"><link rel="stylesheet" href="./assets/plan-creative-library.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body class="plan-next-skin">
 <div class="app">
 <header class="top">
@@ -922,7 +922,8 @@ function builtinSvg(item){
 async function seedBuiltInMedia(){
  for(const item of BUILTIN_MEDIA){
   const id="plan-builtin-"+item.id;
-  if(state.assets.has(id))continue;
+  const existing=await dbGet("assets",id);
+  if(existing){state.assets.set(id,existing);continue}
   const blob=new Blob([builtinSvg(item)],{type:"image/svg+xml"});
   const asset={id,name:item.name+" · PLAN",type:"image",mime:"image/svg+xml",size:blob.size,duration:5,blob,addedAt:Date.now(),builtin:true,category:item.category,license:"Original PLAN-generated graphic"};
   await dbPut("assets",asset);state.assets.set(id,asset);
@@ -955,7 +956,7 @@ function applyTemplatePreset(template){
  assets.forEach((asset,i)=>{
   const clip=createClip(asset,"V1",cursor);clip.duration=i===0?3.2:Math.max(2.4,template.id==="event-recap"?4:3);clip.sourceOut=clip.duration;
   state.project.clips.push(clip);cursor+=clip.duration;
-  if(i<assets.length-1){clip.transitionIn="none";const next={id:"temp",trackId:"V1",start:cursor};}
+  if(i>0)configureTransitionOverlap(clip,template.transition,.55);
   if(template.titles[i])addText(template.titles[i],clip.start,clip.duration*.72,"T1");
  });
  const first=state.project.clips.filter(c=>c.trackId==="V1"&&c.start>=start).sort((a,b)=>a.start-b.start)[0];
@@ -980,7 +981,7 @@ function addLibraryCard(host,icon,name,desc,action,chip,buttonText){
 const renderMediaOriginal=renderMedia;
 function renderLibraryPanel(){
  const host=$("mediaList"),actions=document.querySelector(".bin-actions");$("assetCount").textContent=fa(state.assets.size)+" فایل";
- if(state.activeTab==="media"){if(actions)actions.style.display="flex";renderBuiltInMedia(host);renderMediaOriginal();return}
+ if(state.activeTab==="media"){if(actions)actions.style.display="flex";renderMediaOriginal();renderBuiltInMedia(host);return}
  if(actions)actions.style.display="none";host.innerHTML="";
  if(state.activeTab==="templates"){renderTemplateLibrary(host)}else if(state.activeTab==="effects"){
   const intro=document.createElement("div");intro.className="library-intro";intro.textContent="یک کلیپ ویدئویی یا تصویری از تایم‌لاین انتخاب کن و یکی از Color Lookها را روی آن اعمال کن.";host.append(intro);
