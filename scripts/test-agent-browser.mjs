@@ -37,7 +37,7 @@ try{
  await page.locator("#redoEdit").click();
  assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"16:9");
  console.log("Agent test: Persian command execution and undo/redo passed");
- const srt="1\\n00:00:00,000 --> 00:00:00,450\\nبه PLAN خوش آمدید\\n\\n2\\n00:00:00,500 --> 00:00:01,000\\nاز ایده تا انتشار";
+ const srt=["1","00:00:00,000 --> 00:00:00,450","به PLAN خوش آمدید","","2","00:00:00,500 --> 00:00:01,000","از ایده تا انتشار"].join(String.fromCharCode(10));
  await page.locator("#srtFileInput").setInputFiles({name:"captions.srt",mimeType:"text/plain",buffer:Buffer.from(srt)});
  await page.waitForFunction(()=>document.querySelectorAll(".caption-segment").length===2);
  const srtDownloadPromise=page.waitForEvent("download");await page.locator("#exportSrt").click();const srtDownload=await srtDownloadPromise;
