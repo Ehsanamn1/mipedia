@@ -646,7 +646,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     }
 
     function clearPreviewUrls(){
-      document.querySelectorAll(".media-preview img,.media-preview video").forEach(el=>{
+      document.querySelectorAll(".media-preview img,.media-preview video,.media-card-audio audio").forEach(el=>{
         const src=el.getAttribute("src");
         if(src && src.startsWith("blob:")) URL.revokeObjectURL(src);
       });
@@ -722,12 +722,26 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
 
     function renderGrid(){
       clearPreviewUrls();
-      const host=$("mediaGrid");
-      const list=visibleAssets();
+      const host=$("mediaGrid"),list=visibleAssets();
+      if(state.filter==="music"||state.filter==="effects"){
+        host.className="dashboard-library-view";
+        renderLibraryCatalog(host,state.filter);
+        if(list.length){
+          const section=document.createElement("section");section.className="dashboard-user-library";
+          const heading=document.createElement("div");heading.className="dashboard-library-heading";
+          heading.innerHTML="<strong>فایل‌های صوتی این دستگاه</strong><span>"+faNum(list.length)+" فایل</span>";
+          const grid=document.createElement("div");grid.className="media-grid";
+          grid.innerHTML=list.map(makeCard).join("");section.append(heading,grid);host.append(section);
+          grid.querySelectorAll("[data-asset]").forEach(button=>button.addEventListener("click",()=>openAsset(button.dataset.asset)));
+        }else{
+          const empty=document.createElement("div");empty.className="dashboard-library-empty";empty.textContent=state.filter==="music"?"هنوز فایل موسیقی شخصی وارد نشده؛ می‌توانی از قطعه‌های آماده PLAN شروع کنی.":"هنوز فایل افکت صوتی شخصی وارد نشده؛ افکت‌های آماده PLAN در بالا در دسترس‌اند.";host.append(empty);
+        }
+        return;
+      }
+      host.className="";
       if(!list.length){
         const searching=!!state.search.trim();
-        host.className="";
-        host.innerHTML='<div class="empty-state"><div class="empty-inner"><div class="empty-art"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div><h3>'+ (searching?"چیزی با این مشخصات پیدا نشد":(state.filter==="archive"?"آرشیو هنوز خالی است":"هنوز رسانه‌ای اضافه نشده")) +'</h3><p>'+ (searching?"نام فایل یا برچسب دیگری را امتحان کن.":"اولین عکس یا ویدئوی پروژه را وارد کن تا کتابخانه رسانه‌ات شکل بگیرد. فایل اصلی در همین مرورگر نگهداری می‌شود.") +'</p>'+(!searching && state.filter!=="archive" ? '<button class="btn btn-primary" type="button" id="emptyUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>افزودن نخستین رسانه</button>' : "")+'</div></div>';
+        host.innerHTML='<div class="empty-state"><div class="empty-inner"><div class="empty-art"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div><h3>'+ (searching?"چیزی با این مشخصات پیدا نشد":(state.filter==="archive"?"آرشیو هنوز خالی است":"هنوز رسانه‌ای اضافه نشده")) +'</h3><p>'+ (searching?"نام فایل یا برچسب دیگری را امتحان کن.":"اولین عکس، ویدئو یا موسیقی پروژه را وارد کن تا کتابخانه رسانه‌ات شکل بگیرد. فایل اصلی در همین مرورگر نگهداری می‌شود.") +'</p>'+(!searching && state.filter!=="archive" ? '<button class="btn btn-primary" type="button" id="emptyUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>افزودن نخستین رسانه</button>' : "")+'</div></div>';
         const emptyUpload=$("emptyUpload");
         if(emptyUpload) emptyUpload.addEventListener("click",()=> $("fileInput").click());
       }else{
@@ -761,16 +775,20 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     }
     async function addFiles(fileList){
       const files=Array.from(fileList||[]);
-      const supported=files.filter(file=>file.type.startsWith("image/") || file.type.startsWith("video/"));
-      if(!supported.length){showToast("فقط فایل‌های تصویری و ویدئویی قابل افزودن هستند.");return;}
+      const supported=files.filter(file=>file.type.startsWith("image/")||file.type.startsWith("video/")||file.type.startsWith("audio/"));
+      if(!supported.length){showToast("فقط فایل‌های تصویر، ویدئو و صوت قابل افزودن هستند.");return;}
       const targetSpace=state.spaceId==="all" ? (state.spaces[0] && state.spaces[0].id) : state.spaceId;
       if(!targetSpace){showToast("ابتدا یک فضای کاری بساز.");return;}
       let added=0;
       for(const file of supported){
+        const type=file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"image";
+        let duration=0;
+        if(type!=="image"){
+          try{duration=await new Promise(resolve=>{const el=document.createElement(type);const url=URL.createObjectURL(file);el.preload="metadata";el.onloadedmetadata=()=>{const d=Number.isFinite(el.duration)?el.duration:0;URL.revokeObjectURL(url);resolve(d)};el.onerror=()=>{URL.revokeObjectURL(url);resolve(0)};el.src=url})}catch(error){}
+        }
         const asset={
-          id:id(),name:file.name,type:file.type.startsWith("video/")?"video":"image",
-          mimeType:file.type,size:file.size,addedAt:Date.now(),spaceId:targetSpace,
-          status:"new",favorite:false,tags:[],note:"",blob:file
+          id:id(),name:file.name,type,mimeType:file.type,mime:file.type,size:file.size,duration,addedAt:Date.now(),spaceId:targetSpace,
+          status:"new",favorite:false,tags:[],note:"",blob:file,libraryKind:type==="audio"?"audio":undefined
         };
         try{await putRecord("assets",asset);added++;}
         catch(error){
@@ -780,8 +798,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
         }
       }
       state.filter="all";state.kind="all";state.spaceId=targetSpace;state.search="";
-      $("searchInput").value="";
-      $("fileInput").value="";
+      $("searchInput").value="";$("fileInput").value="";
       render();
       if(added) showToast(faNum(added)+" رسانه به فضای کاری اضافه شد.");
     }
@@ -793,7 +810,9 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       currentDetailUrl=URL.createObjectURL(asset.blob);
       $("detailPreview").innerHTML=asset.type==="image"
         ? '<img src="'+currentDetailUrl+'" alt="'+esc(asset.name)+'">'
-        : '<video src="'+currentDetailUrl+'" controls playsinline></video>';
+        : asset.type==="audio"
+          ? '<audio src="'+currentDetailUrl+'" controls preload="metadata"></audio>'
+          : '<video src="'+currentDetailUrl+'" controls playsinline></video>';
       $("assetName").value=asset.name;
       $("assetTags").value=(asset.tags||[]).join("، ");
       $("assetNote").value=asset.note||"";
