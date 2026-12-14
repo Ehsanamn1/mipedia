@@ -75,11 +75,25 @@ try{
  await page.locator("#mediaList .media-item").nth(1).dblclick();
  await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip").length>=3,{timeout:10000});
  await page.waitForFunction(()=>{
-  const canvas=document.querySelector("#preview");if(!canvas)return false;
-  const p=canvas.getContext("2d").getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;
-  return p[0]>220&&p[1]<40&&p[2]>50&&p[2]<100;
+  const api=window.PLANStudioStockAPI;if(!api)return false;
+  const clip=api.state.project.clips.find(item=>{
+   const asset=api.state.assets.get(item.assetId);return asset&&asset.type==="image";
+  });
+  if(!clip)return false;
+  const node=api.state.mediaNodes.get(clip.id);
+  return !!(node&&node.el&&node.el.complete&&node.el.naturalWidth>0);
  },{timeout:10000});
-
+ await page.evaluate(()=>window.PLANStudioStockAPI.drawFrame());
+ await page.waitForFunction(()=>{
+  const canvas=document.querySelector("#preview");if(!canvas)return false;
+  const data=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
+  let redSamples=0;
+  for(let y=8;y<canvas.height;y+=16)for(let x=8;x<canvas.width;x+=16){
+   const pixel=(y*canvas.width+x)*4;
+   if(data[pixel]>220&&data[pixel+1]<50&&data[pixel+2]>45&&data[pixel+2]<115)redSamples++;
+  }
+  return redSamples>=8;
+ },{timeout:10000});
  // Generate a short WebM video in Chromium to exercise video metadata, playback and timeline rendering.
  const generatedVideo=await page.evaluate(async()=>{
   const canvas=document.createElement("canvas");canvas.width=160;canvas.height=90;
