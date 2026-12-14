@@ -42,7 +42,7 @@ function validateProject(value){
 }
 function timestamp(seconds){const ms=Math.max(0,Math.round(seconds*1000)),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),r=ms%1000;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+","+String(r).padStart(3,"0");}
 function serializeSrt(captions){return (captions||[]).map((c,i)=>String(i+1)+"\n"+timestamp(c.start)+" --> "+timestamp(c.end)+"\n"+String(c.text||"").replace(/\r?\n/g," ")+"\n").join("\n");}
-function parseTimestamp(raw){const m=String(raw).trim().replace(",",".").match(/^(\d{1,2}):(\d{2}):(\d{2})\.(\d{1,3})$/);if(!m)return NaN;return Number(m[1])*3600+Number(m[2])*60+Number(m[3])+Number(("0."+m[4]));}
+function parseTimestamp(raw){const m=String(raw).trim().replace(",",".").match(/^(\d{1,2}):(\d{2}):(\d{2})\.(\d{1,3})$/);if(!m)return NaN;return Number(m[1])*3600+Number(m[2])*60+Number(m[3])+Number(m[4].padEnd(3,"0"))/1000;}
 function parseSrt(raw,duration=Infinity){
  const blocks=String(raw||"").replace(/^\uFEFF/,"").replace(/\r/g,"").trim().split(/\n\s*\n/),out=[];
  for(const block of blocks){const lines=block.split("\n"),index=lines.findIndex(line=>line.includes("-->"));if(index<0)continue;const times=lines[index].split("-->").map(parseTimestamp);if(times.length!==2||!times.every(Number.isFinite))continue;const start=clamp(times[0],0,duration),end=clamp(times[1],0,duration),text=lines.slice(index+1).join(" ").trim();if(text&&end>start)out.push({text,start,end});}
