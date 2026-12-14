@@ -873,6 +873,18 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
         await putRecord("spaces",defaultSpace);
         state.spaces=[defaultSpace];
       }
+      let normalized=0;
+      for(const asset of state.assets){
+        let changed=false;
+        if(!asset.spaceId){asset.spaceId=state.spaces[0].id;changed=true}
+        if(!asset.status){asset.status="new";changed=true}
+        if(asset.favorite==null){asset.favorite=false;changed=true}
+        if(!Array.isArray(asset.tags)){asset.tags=[];changed=true}
+        if(asset.note==null){asset.note="";changed=true}
+        if(asset.type==="audio"&&!asset.libraryKind){asset.libraryKind="music";changed=true}
+        if(asset.type==="audio"&&!asset.mimeType){asset.mimeType=asset.mime||"audio/*";changed=true}
+        if(changed){await putRecord("assets",asset);normalized++}
+      }
       if(state.spaceId!=="all" && !state.spaces.some(s=>s.id===state.spaceId)) state.spaceId="all";
       render();
       updateStorageEstimate();
