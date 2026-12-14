@@ -71,9 +71,9 @@ try{
  const svg=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#ff0055"/></svg>');
  await page.locator("#mediaFiles").setInputFiles({name:"plan-test-frame.svg",mimeType:"image/svg+xml",buffer:svg});
  await page.waitForFunction(()=>document.querySelectorAll("#mediaList .media-item").length===2,{timeout:10000});
+ await page.locator("#toStart").click();
  await page.locator("#mediaList .media-item").nth(1).dblclick();
  await page.waitForFunction(()=>document.querySelectorAll("#trackRows .clip").length>=3,{timeout:10000});
- await page.locator("#toStart").click();
  await page.waitForFunction(()=>{
   const canvas=document.querySelector("#preview");if(!canvas)return false;
   const p=canvas.getContext("2d").getImageData(12,12,1,1).data;
