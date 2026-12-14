@@ -331,7 +331,8 @@ html[data-plan-theme="dark"] .field input,html[data-plan-theme="dark"] .field te
 html[data-plan-theme="dark"] .btn-danger{background:#3a2b2e;border-color:#604247;color:#dfafb2}
 html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-dashboard-library.css"><link rel="stylesheet" href="./assets/plan-visual-system.css"><link rel="stylesheet" href="./assets/plan-design-system.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-dashboard-library.css"><link rel="stylesheet" href="./assets/plan-visual-system.css"><link rel="stylesheet" href="./assets/plan-design-system.css"><script src="./assets/plan-theme.js" defer></script><link rel="stylesheet" href="./assets/plan-classic-responsive.css">
+</head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -391,7 +392,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
     <main class="main-panel">
       <header class="topbar">
         <div class="top-left">
-          <div class="mobile-brand"><img src="./assets/plan-mark.svg" alt=""><span>PLAN</span></div>
+          <button class="mobile-brand" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منوی ناوبری"><img src="./assets/plan-mark.svg" alt=""><span>PLAN</span><span class="mobile-menu-glyph" aria-hidden="true">☰</span></button>
           <div class="crumb">فضای کاری <span aria-hidden="true">/</span> <strong id="breadcrumb">همه رسانه‌ها</strong></div>
         </div>
         <div class="top-actions">
@@ -763,7 +764,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       $("pageTitle").textContent=state.filter==="all" ? "کتابخانه رسانه" : activeTitle();
       renderSpaces();setFilterChips();renderCounts();renderGrid();
     }
-    function closeMobileSidebar(){$("sidebar").classList.remove("open");}
+    function setMobileSidebar(open){const sidebar=$("sidebar"),button=document.querySelector(".mobile-brand"),backdrop=document.querySelector(".sidebar-backdrop");if(!sidebar)return;const visible=!!open;sidebar.classList.toggle("open",visible);document.body.classList.toggle("plan-menu-open",visible);if(button)button.setAttribute("aria-expanded",String(visible));if(backdrop)backdrop.classList.toggle("visible",visible);}function closeMobileSidebar(){setMobileSidebar(false);}
     function openSpaceDialog(){
       $("spaceForm").reset();
       $("spaceDialog").showModal();
