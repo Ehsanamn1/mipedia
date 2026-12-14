@@ -281,6 +281,48 @@ try{
  assert.equal(projectPackage.project.productionShotPlan.length,6,"portable project should contain the complete shot list");
  assert.equal(projectPackage.project.markers.length,7,"portable project should retain all chapter markers");
  assert.ok(projectPackage.assets.some(asset=>asset.name.includes("Camera Shutter")&&asset.type==="audio"),"portable project should embed its generated shutter sound");
+
+ // Verify the mobile workbench layout and touch interaction at a real phone viewport.
+ const mobilePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+ const mobileErrors=[];mobilePage.on("pageerror",error=>mobileErrors.push(error.message));
+ await mobilePage.goto("http://127.0.0.1:4173/site/studio.html",{waitUntil:"domcontentloaded"});
+ await mobilePage.waitForFunction(()=>document.querySelector("#toast")?.textContent.includes("PLAN Studio آماده"),{timeout:15000});
+ const mobileLayout=await mobilePage.evaluate(()=>{
+  const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,width:r.width,height:r.height}};
+  const clipStyle=document.querySelector(".clip"),rowStyle=document.querySelector(".track-row");
+  return {
+   viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
+   center:rect(".workspace>.center"),timeline:rect(".workspace>.timeline"),media:rect(".workspace>.left"),inspector:rect(".workspace>.right"),
+   timelineClient:document.querySelector("#timelineScroll").clientWidth,timelineScroll:document.querySelector("#timelineScroll").scrollWidth,
+   seek:rect("#timelineSeekSeconds"),clipTouch:clipStyle?getComputedStyle(clipStyle).touchAction:null,rowTouch:rowStyle?getComputedStyle(rowStyle).touchAction:null
+  };
+ });
+ assert.ok(mobileLayout.documentWidth<=mobileLayout.viewport+1,"mobile document must not overflow horizontally: "+JSON.stringify(mobileLayout));
+ assert.ok(mobileLayout.center.top<mobileLayout.timeline.top&&mobileLayout.timeline.top<mobileLayout.media.top&&mobileLayout.media.top<mobileLayout.inspector.top,"mobile panels should stack preview, timeline, media, inspector in that order");
+ assert.ok(mobileLayout.timelineScroll>mobileLayout.timelineClient,"timeline should retain its own horizontal scroll surface on mobile");
+ assert.ok(mobileLayout.seek.right<=mobileLayout.viewport+1,"precise seek input must remain inside the phone viewport");
+ assert.equal(mobileLayout.rowTouch,"pan-x pan-y","blank timeline rows should support horizontal and vertical touch scrolling");
+ assert.equal(mobileLayout.clipTouch,"pan-y","touching a clip should still allow vertical page scrolling");
+ const mobileSvg=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#2878c8"/></svg>');
+ await mobilePage.locator("#mediaFiles").setInputFiles({name:"mobile-timeline.svg",mimeType:"image/svg+xml",buffer:mobileSvg});
+ await mobilePage.waitForFunction(()=>document.querySelectorAll("#mediaList .media-item").length===1,{timeout:10000});
+ await mobilePage.locator("#timelineSeekSeconds").fill("2.00");
+ await mobilePage.locator("#timelineSeekSeconds").press("Enter");
+ await mobilePage.locator("#mediaList .media-item").first().dblclick();
+ await mobilePage.waitForFunction(()=>document.querySelector("#trackRows .clip"),{timeout:10000});
+ const mobileClip=mobilePage.locator("#trackRows .clip").first();
+ const beforeMobileDrag=await mobileClip.evaluate(el=>parseFloat(el.style.left));
+ await mobileClip.evaluate(el=>{
+  const r=el.getBoundingClientRect(),x=r.left+Math.min(28,r.width/2),y=r.top+r.height/2;
+  el.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true,pointerId:91,pointerType:"touch",isPrimary:true,button:0,clientX:x,clientY:y}));
+  el.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,cancelable:true,pointerId:91,pointerType:"touch",isPrimary:true,button:0,clientX:x+70,clientY:y}));
+  el.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,cancelable:true,pointerId:91,pointerType:"touch",isPrimary:true,button:0,clientX:x+70,clientY:y}));
+ });
+ await mobilePage.waitForFunction(before=>{const el=document.querySelector("#trackRows .clip");return el&&parseFloat(el.style.left)>=before+60},beforeMobileDrag,{timeout:10000});
+ await mobilePage.mouse.wheel(0,700);
+ await mobilePage.waitForFunction(()=>scrollY>0,{timeout:5000});
+ assert.deepEqual(mobileErrors,[],"mobile editor should not throw browser runtime errors");
+ await mobilePage.close();
  console.log("PLAN Studio Chromium E2E passed: base editor, Pro engines, production workflow markers/beat grid/QC/brief/guides/titles/captions/peak normalization/output profile/snapshots, PNG sequence ZIP, "+offlineMp4Result+", save and real video export ("+exported.length+" bytes).");
 }finally{
  if(browser)await browser.close();
