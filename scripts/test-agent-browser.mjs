@@ -33,7 +33,7 @@ try{
  assert.ok((await page.locator("#sequenceDuration").textContent()).includes("00:01"));
  await page.locator("#undoEdit").click();
  assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"9:16","undo should restore the previous ratio");
- assert.ok((await page.locator("#sequenceDuration").textContent()).includes("00:03"),"undo should restore the full source range");
+ assert.ok((await page.locator("#sequenceDuration").textContent()).includes(await page.locator("#metricDuration").textContent()),"undo should restore the full source range");
  await page.locator("#redoEdit").click();
  assert.equal(await page.locator(".ratio-switch button.active").getAttribute("data-ratio"),"16:9");
  console.log("Agent test: Persian command execution and undo/redo passed");
