@@ -632,3 +632,21 @@ html[data-plan-theme="light"] body .card h1{color:#26364a!important}
   .identity-copy span{font-size:10px!important}
   .identity-motto{grid-column:1!important;font-size:11px!important}
 }
+
+
+/* Tablet: let the library heading and its action group own separate rows. */
+@media(max-width:930px){
+  .content{width:100%;max-width:100%;min-width:0}
+  .page-heading{
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;
+    gap:13px!important;width:100%;min-width:0
+  }
+  .page-heading>div:first-child{min-width:0;max-width:100%}
+  .heading-actions{
+    display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;
+    align-items:center!important;gap:8px!important;width:100%;min-width:0;max-width:100%;
+    margin:0!important
+  }
+  .heading-actions>.btn{flex:0 1 auto!important;min-width:0!important;max-width:100%;white-space:normal}
+}
