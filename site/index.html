@@ -893,7 +893,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
       state.assets=await getAll("assets");
       for(const asset of state.assets){
         let changed=false;
-        if(!asset.spaceId){asset.spaceId=state.spaces[0].id;changed=true}
+        if(!asset.spaceId||!state.spaces.some(space=>space.id===asset.spaceId)){asset.spaceId=state.spaces[0].id;changed=true}
         if(!asset.status){asset.status="new";changed=true}
         if(asset.favorite==null){asset.favorite=false;changed=true}
         if(!Array.isArray(asset.tags)){asset.tags=[];changed=true}
