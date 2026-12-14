@@ -32,6 +32,8 @@ let browser;
 try{
  browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ // The first-run onboarding has its own focused UI test; keep this library E2E isolated.
+ await page.addInitScript(()=>{try{localStorage.setItem("plan-onboarding-v2","done")}catch{}});
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
  const consoleErrors=[];page.on("console",msg=>{if(msg.type()==="error")consoleErrors.push(msg.text())});
 
