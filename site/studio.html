@@ -174,7 +174,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid rgba(34,211,238,.6)!im
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 </style>
-<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><script src="./assets/plan-theme.js" defer></script></head>
+<link rel="stylesheet" href="./assets/plan-theme.css"><link rel="stylesheet" href="./assets/plan-studio-pro.css"><link rel="stylesheet" href="./assets/plan-studio-workflow.css"><link rel="stylesheet" href="./assets/plan-studio-premium.css"><script src="./assets/plan-theme.js" defer></script></head>
 <body class="plan-next-skin">
 <div class="app">
 <header class="top">
@@ -740,24 +740,123 @@ function normalizeLoadedProject(){
 
 function decorateStudioControls(){
  const paths={
- add:'<path d="M12 5v14M5 12h14"/>',save:'<path d="M5 4h12l3 3v13H4V4z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/>',
- upload:'<path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v4h16v-4"/>',download:'<path d="M12 4v12m0 0 5-5m-5 5-5-5"/><path d="M4 18v2h16v-2"/>',
- library:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 9h8"/>',
- video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
- text:'<path d="M4 6V4h16v2M12 4v16M8 20h8"/>',scissors:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="m8 8 12 10M8 16l12-10"/>',
- copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
- trash:'<path d="M4 7h16M10 11v6M14 11v6"/><path d="m6 7 1 13h10l1-13M9 7V4h6v3"/>',
- undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h2"/>',
- first:'<path d="M5 4v16M19 5 8 12l11 7z"/>',last:'<path d="M19 4v16M5 5l11 7-11 7z"/>',prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>'
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  plusCircle:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  save:'<path d="M5 4h12l3 3v13H4V4z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/>',
+  folderUp:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17V10m0 0-3 3m3-3 3 3"/>',
+  folderDown:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v7m0 0-3-3m3 3 3-3"/>',
+  filePlus:'<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z"/><path d="M13 3v7h7M12 13v6m-3-3h6"/>',
+  library:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 10h8M8 14h6"/>',
+  video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',
+  videoPlus:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3zM9.5 8v8m-4-4h8"/>',
+  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  audioPlus:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M3 7h5m-2.5-2.5v5"/>',
+  type:'<path d="M4 6V4h16v2M12 4v16M8 20h8"/>',
+  scissors:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="m8 8 12 10M8 16 20 6"/>',
+  scissorsMinus:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="m8 8 12 10M8 16 20 6M17 3h5"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6"/><path d="m6 7 1 13h10l1-13M9 7V4h6v3"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/>',
+  redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h2"/>',
+  first:'<path d="M5 4v16M19 5 8 12l11 7z"/>',
+  last:'<path d="M19 4v16M5 5l11 7-11 7z"/>',
+  prev:'<path d="m15 18-6-6 6-6"/>',
+  next:'<path d="m9 18 6-6-6-6"/>',
+  play:'<path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/>',
+  pause:'<path d="M8 5h3v14H8zM15 5h3v14h-3z" fill="currentColor" stroke="none"/>',
+  crop:'<path d="M6 3v14a2 2 0 0 0 2 2h13M3 6h14a2 2 0 0 1 2 2v13"/>',
+  aperture:'<circle cx="12" cy="12" r="9"/><path d="m12 3 3.5 6-7 0L12 3ZM21 12l-6 3.5 0-7 6 3.5ZM12 21l-3.5-6h7L12 21ZM3 12l6-3.5v7L3 12Z"/>',
+  bracketLeft:'<path d="M9 4H5v16h4M19 4v16"/>',
+  bracketRight:'<path d="M15 4h4v16h-4M5 4v16"/>',
+  crosshair:'<circle cx="12" cy="12" r="7"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
+  diamondPlus:'<path d="m12 3 9 9-9 9-9-9z"/><path d="M12 8v8m-4-4h8"/>',
+  diamondMinus:'<path d="m12 3 9 9-9 9-9-9z"/><path d="M8 12h8"/>',
+  stepBack:'<path d="M5 5v14m14-13-9 6 9 6z"/>',
+  stepForward:'<path d="M19 5v14M5 6l9 6-9 6z"/>',
+  sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/>',
+  sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/>',
+  fileText:'<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z"/><path d="M13 3v7h7M8 14h8m-8 4h6"/>',
+  mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/>',
+  wave:'<path d="M2 10v4m4-8v12m4-16v20m4-14v8m4-12v16m4-10v4"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+  imageStack:'<rect x="3" y="4" width="15" height="15" rx="2"/><path d="m5 16 4-4 3 3 2-2 4 4M8 9h.01"/><path d="M8 20h11a2 2 0 0 0 2-2V8"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  mapPin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  shield:'<path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m8 12 2.5 2.5L16 9"/>',
+  captions:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h4m-4 4h3m4-4h3m-3 4h3"/>',
+  camera:'<path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
+  refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.8-2L20 12M4 12l2.7 5a7 7 0 0 0 11.8-2"/>',
+  history:'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l4 2"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  download:'<path d="M12 4v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/>'
  };
- const actions={importMedia:"add",fromLibrary:"library",newProject:"add",saveProject:"save",exportProject:"upload",importProject:"download",exportVideo:"download",addVideoTrack:"video",addAudioTrack:"music",addTitle:"text",splitClip:"scissors",duplicateClip:"copy",deleteClip:"trash",undo:"undo",redo:"redo",reelTemplate:"video",freezeFrame:"crop",setIn:"first",setOut:"last",moveNow:"crop",duplicateNow:"copy",deleteNow:"trash",rippleDelete:"trash"};
- Object.entries(actions).forEach(([id,name])=>{const el=$(id);if(!el||el.dataset.iconized)return;const label=el.textContent.trim();el.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg><span>'+label+'</span>';el.dataset.iconized="1"});
- const round={toStart:"first",stepBack:"prev",stepForward:"next",toEnd:"last"};
- Object.entries(round).forEach(([id,name])=>{const el=$(id);if(!el||el.dataset.iconized)return;el.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg>';el.dataset.iconized="1"});
- const play=$("playPause");if(play){play.setAttribute("aria-label","پخش یا توقف");play.title="پخش / توقف"}
+ const actions={
+  newProject:"plusCircle",saveProject:"save",exportProject:"folderUp",importProject:"folderDown",exportVideo:"imageStack",
+  importMedia:"filePlus",fromLibrary:"library",reelTemplate:"video",freezeFrame:"aperture",
+  addVideoTrack:"videoPlus",addAudioTrack:"audioPlus",addTitle:"type",splitClip:"scissors",
+  duplicateClip:"copy",deleteClip:"trash",rippleDelete:"scissorsMinus",undo:"undo",redo:"redo",
+  setIn:"bracketLeft",setOut:"bracketRight",moveNow:"crosshair",duplicateNow:"copy",deleteNow:"trash",
+  kfAdd:"diamondPlus",kfRemove:"diamondMinus",kfPrev:"stepBack",kfNext:"stepForward",
+  proImportSubtitle:"fileText",proExportSubtitle:"download",proSpeech:"mic",proAnalyseSilence:"wave",
+  proRemoveSilence:"scissors",proCreateProxy:"layers",proOfflineMp4:"video",proOfflineRender:"imageStack",
+  proGraphAdd:"diamondPlus",proGraphRemove:"diamondMinus",proRunTrack:"target",
+  wfBuildAssociationTemplate:"calendar",wfAddMarker:"mapPin",wfBeatBuild:"wave",wfRunQC:"shield",
+  wfAddTitle:"type",wfApplyCaption:"captions",wfNormalize:"sliders",wfCreateSnapshot:"camera",
+  wfRefreshSnapshots:"refresh",wfRestoreSnapshot:"history",cancelExport:"close"
+ };
+ const compact=new Set(["undo","redo","kfPrev","kfNext","cancelExport","toStart","stepBack","stepForward","toEnd","playPause"]);
+ function mountIcon(el,name){
+  if(!el||!paths[name])return;
+  const isPlay=el.id==="playPause";
+  if(isPlay)name=(el.textContent.includes("Ⅱ")||el.getAttribute("aria-label")==="توقف")?"pause":"play";
+  const compactMode=compact.has(el.id)||el.classList.contains("round");
+  const existing=el.querySelector(":scope > svg.ui-icon");
+  const labelNode=el.querySelector(":scope > span.plan-control-label");
+  const label=compactMode?"":(labelNode?labelNode.textContent.trim():el.textContent.trim());
+  if(existing&&el.dataset.planIcon===name&&((compactMode&&!labelNode)||(!compactMode&&labelNode)))return;
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","ui-icon");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
+  svg.innerHTML=paths[name];
+  if(compactMode){el.replaceChildren(svg);el.classList.add("has-plan-icon");}
+  else{
+   const span=document.createElement("span");span.className="plan-control-label";span.textContent=label;
+   el.replaceChildren(svg,span);el.classList.add("has-plan-icon");
+  }
+  el.dataset.planIcon=name;
+  if(label&&!el.getAttribute("aria-label"))el.setAttribute("aria-label",label);
+  if(compactMode&&!el.title)el.title=el.getAttribute("aria-label")||el.id;
+ }
+ Object.entries(actions).forEach(([id,name])=>mountIcon($(id),name));
+ const tabIcons={media:"imageStack",music:"music",effects:"sparkle",transitions:"layers",pro:"sliders",workflow:"shield"};
+ document.querySelectorAll(".tabs .tab[data-tab]").forEach(el=>{
+  const name=tabIcons[el.dataset.tab];if(!name)return;
+  const svg=el.querySelector(":scope > svg.ui-icon");const span=el.querySelector(":scope > span.plan-control-label");
+  if(svg&&el.dataset.planIcon===name&&span)return;
+  const label=span?span.textContent.trim():el.textContent.trim();
+  const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  icon.setAttribute("class","ui-icon");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");icon.innerHTML=paths[name];
+  const title=document.createElement("span");title.className="plan-control-label";title.textContent=label;
+  el.replaceChildren(icon,title);el.dataset.planIcon=name;
+ });
+ const closeButtons=document.querySelectorAll("[data-close]");
+ closeButtons.forEach(el=>mountIcon(el,"close"));
+ const back=document.querySelector('.top a.top-btn[href="./index.html"]');
+ if(back&&!back.dataset.planIcon){const label=back.textContent.trim();const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("class","ui-icon");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");icon.innerHTML='<path d="m10 17-5-5 5-5M5 12h14"/>';const span=document.createElement("span");span.className="plan-control-label";span.textContent=label;back.replaceChildren(icon,span);back.dataset.planIcon="back"}
+ const play=$("playPause");if(play){play.setAttribute("aria-label",play.dataset.planIcon==="pause"?"توقف":"پخش");play.title=play.getAttribute("aria-label")}
 }
 const bindBase=bind;
 bind=function(){bindBase();decorateStudioControls()};
+const controlObserverRoot=$(".app");
+if(controlObserverRoot&&window.MutationObserver){
+ let controlDecorateQueued=false;
+ const controlObserver=new MutationObserver(()=>{
+  if(controlDecorateQueued)return;
+  controlDecorateQueued=true;
+  requestAnimationFrame(()=>{controlDecorateQueued=false;decorateStudioControls()});
+ });
+ controlObserver.observe(controlObserverRoot,{childList:true,subtree:true});
+}
 
 async function init(){try{state.db=await openDB();const assets=await dbAll("assets");assets.forEach(a=>state.assets.set(a.id,a));let projects=await dbAll("projects");if(projects.length){projects.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));state.project=projects[0]}normalizeLoadedProject();pushHistory();$("projectName").value=state.project.name;setCanvasSize();bind();renderAll();assets.filter(asset=>asset.type==="audio").forEach(scheduleWaveform);toast("PLAN Studio آماده است؛ برای شروع، ویدئوها را وارد کن.")}catch(e){console.error(e);toast("فضای ذخیره‌سازی مرورگر در دسترس نیست.")}}
 
