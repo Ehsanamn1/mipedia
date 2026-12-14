@@ -403,7 +403,7 @@ async function importFiles(files){
   if(!file.type.startsWith("video/")&&!file.type.startsWith("audio/")&&!file.type.startsWith("image/")){failed++;continue}
   try{
    const type=file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"image";
-   const asset={id:uid(),name:file.name,type,mime:file.type,size:file.size,duration:type==="image"?4:0,blob:file,addedAt:Date.now()};
+   const asset={id:uid(),name:file.name,type,mime:file.type,size:file.size,duration:type==="image"?4:0,blob:file,addedAt:Date.now(),libraryKind:type==="audio"?"audio":undefined};
    if(type!=="image"){asset.duration=await probeDuration(file).catch(()=>0)}
    await dbPut("assets",asset);state.assets.set(asset.id,asset);count++;if(type==="audio")scheduleWaveform(asset);
   }catch(error){failed++;console.error("PLAN media import failed",file.name,error)}
@@ -1206,7 +1206,7 @@ async function previewAudioPreset(spec,type){
  stopLibraryAudioPreview();
  try{
   toast("در حال ساخت نمونه صوتی "+spec.name+"…");
-  const blob=type==="music"?await renderMusicPreset(spec,10):await renderSfxPreset(spec);
+  const blob=type==="music"?await renderMusicPreset(spec,10):type==="sfx"?await renderSfxPreset(spec):spec.blob;
   state.libraryPreviewUrl=URL.createObjectURL(blob);
   const audio=new Audio(state.libraryPreviewUrl);audio.volume=.9;state.libraryPreviewAudio=audio;
   audio.onended=()=>stopLibraryAudioPreview();await audio.play();
@@ -1311,9 +1311,9 @@ function audioBufferToWav(buffer){
  for(let i=0;i<length;i++)for(let ch=0;ch<channels;ch++){const sample=Math.max(-1,Math.min(1,data[ch][i]||0));view.setInt16(pos,sample<0?sample*32768:sample*32767,true);pos+=2}
  return new Blob([array],{type:"audio/wav"});
 }
-async function renderMusicPreset(spec){
+async function renderMusicPreset(spec,seconds){
  const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)throw Error("OfflineAudioContext unavailable");
- const sr=22050,duration=45,ctx=new C(2,sr*duration,sr),beat=60/spec.bpm,bar=beat*4,prog=spec.prog;
+ const sr=22050,duration=Math.max(2,Math.min(45,Number(seconds)||45)),ctx=new C(2,sr*duration,sr),beat=60/spec.bpm,bar=beat*4,prog=spec.prog;
  for(let b=0;b<Math.ceil(duration/bar);b++){
   const chord=prog[b%prog.length],at=b*bar;
   chord.forEach((v,i)=>addSynthNote(ctx,midiHz(spec.root+v+12),at,bar*.96,.014,spec.id==="lofi"?"triangle":"sine",(i-1.5)*.16,.65,.6));
@@ -1352,7 +1352,7 @@ async function renderSfxPreset(spec){
  return audioBufferToWav(await ctx.startRendering());
 }
 async function addGeneratedAudio(blob,name,duration,trackId,volume,fadeIn,fadeOut){
- const asset={id:uid(),name:name,type:"audio",mime:"audio/wav",size:blob.size,duration:duration,blob:blob,addedAt:Date.now()};
+ const asset={id:uid(),name:name,type:"audio",mime:"audio/wav",size:blob.size,duration:duration,blob:blob,addedAt:Date.now(),libraryKind:trackId==="SFX"?"sfx":trackId==="A2"?"music":"audio"};
  await dbPut("assets",asset);state.assets.set(asset.id,asset);pushHistory();
  if(!state.project.tracks.some(t=>t.id===trackId))state.project.tracks.push({id:trackId,name:trackId==="A2"?"موسیقی":"افکت صوتی",kind:"audio"});
  const clip=createClip(asset,trackId,state.playhead);clip.duration=duration;clip.sourceOut=duration;clip.volume=volume;clip.fadeIn=fadeIn||0;clip.fadeOut=fadeOut||0;
@@ -1373,11 +1373,11 @@ async function addSfxPresetById(id){
  return addGeneratedAudio(blob,spec.name+" · PLAN SFX",spec.duration,"SFX",.82,.015,.15);
 }
 window.PLAN_MUSIC_LIBRARY=function(host){
- MUSIC_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addMusicToTimeline(p),p.bpm+" BPM · 45s","＋ افزودن"));
+ MUSIC_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addMusicToTimeline(p),p.bpm+" BPM · 45s","＋ افزودن",()=>previewAudioPreset(p,"music")));
  const fxTitle=document.createElement("div");fxTitle.className="library-group-title";fxTitle.textContent="افکت‌های صوتی";host.append(fxTitle);
- SFX_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addSfxToTimeline(p),p.duration+"s","＋ افزودن"));
+ SFX_PRESETS.forEach(p=>addLibraryCard(host,p.icon,p.name,p.desc,()=>addSfxToTimeline(p),p.duration+"s","＋ افزودن",()=>previewAudioPreset(p,"sfx")));
  const assets=Array.from(state.assets.values()).filter(a=>a.type==="audio");
- if(assets.length){const own=document.createElement("div");own.className="library-group-title";own.textContent="فایل‌های صوتی واردشده";host.append(own);assets.forEach(a=>addLibraryCard(host,"♫",a.name,shortTime(a.duration||0)+" · "+niceSize(a.size),()=>addClip(a,"A2"),"فایل من","افزودن"))}
+ if(assets.length){const own=document.createElement("div");own.className="library-group-title";own.textContent="فایل‌های صوتی واردشده";host.append(own);assets.forEach(a=>addLibraryCard(host,"♫",a.name,shortTime(a.duration||0)+" · "+niceSize(a.size),()=>addClip(a,a.libraryKind==="sfx"?"SFX":"A2"),"فایل من","افزودن",()=>previewAudioPreset(a,"asset")))}
 };
 
 
