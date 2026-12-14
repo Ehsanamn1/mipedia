@@ -104,13 +104,14 @@
   function planTransitionOverlap(input){
     const previousEnd=finite(input&&input.previousStart,0)+Math.max(0,finite(input&&input.previousDuration,0));
     const incomingStart=finite(input&&input.incomingStart,0),requested=Math.max(0,finite(input&&input.requested,0));
-    const gap=incomingStart-previousEnd;
-    if(gap>.04)return {existing:0,added:0,overlap:0,gap};
-    const existing=Math.max(0,-gap),type=input&&input.mediaType;
-    const capacity=type==="image"||type==="text"?requested:type==="video"?
+    const gap=incomingStart-previousEnd,type=input&&input.mediaType;
+    const existing=Math.max(0,-gap);
+    const mediaCapacity=type==="image"||type==="text"?Number.POSITIVE_INFINITY:type==="video"?
       Math.max(0,(finite(input.mediaDuration,0)-finite(input.sourceOut,0))/Math.max(.01,finite(input.speed,1))):0;
-    const added=Math.min(Math.max(0,requested-existing),capacity);
-    return {existing,added,overlap:existing+added,gap};
+    const needed=gap>0?gap+requested:Math.max(0,requested-existing);
+    const added=Math.min(needed,mediaCapacity);
+    const overlap=gap>0?Math.max(0,added-gap):existing+added;
+    return {existing,added,overlap,gap,capacity:mediaCapacity};
   }
   function rippleShiftClips(clips,removedStart,removedDuration){
     const start=Math.max(0,finite(removedStart,0)),duration=Math.max(0,finite(removedDuration,0)),end=start+duration;
