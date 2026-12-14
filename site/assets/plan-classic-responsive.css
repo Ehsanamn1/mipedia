@@ -10,7 +10,7 @@ html[data-plan-theme="dark"]{
   color-scheme:dark;
   --page:#101925;--surface:#182536;--surface-soft:#202e40;--surface-blue:#202f42;
   --ink:#e9e5dc;--muted:#a1aab5;--muted-2:#8793a1;--line:#354457;
-  --blue:#c1a273;--blue-dark:#a8895c;--blue-soft:rgba(193,162,115,.14);
+  --blue:#7892ad;--blue-dark:#637d98;--blue-soft:rgba(120,146,173,.14);
   --green:#77ad91;--amber:#c6a16b;--red:#cf7d7e;
   --shadow:0 12px 34px rgba(0,0,0,.18);--shadow-hover:0 18px 38px rgba(0,0,0,.25);
   --theme-bg:#101925;--theme-surface:#182536;--theme-surface-soft:#202e40;
@@ -18,14 +18,14 @@ html[data-plan-theme="dark"]{
   --theme-hover:#29384a;--theme-accent:#c1a273;
   --bg:#101925;--panel:#182536;--panel2:#202e40;--panel3:#29394b;
   --line:rgba(193,162,115,.19);--ink:#e9e5dc;--muted:#a1aab5;
-  --blue:#b99a68;--blue2:#d0b98f;--accent:#c1a273;
+  --blue:#7892ad;--blue2:#b99a68;--accent:#c1a273;
   --panel-card:#1a293a;--border:rgba(193,162,115,.2);
 }
 html[data-plan-theme="light"]{
   color-scheme:light;
   --page:#f3f0e8;--surface:#fffdf8;--surface-soft:#f8f5ed;--surface-blue:#f0ece2;
   --ink:#26364a;--muted:#738092;--muted-2:#94a0ad;--line:#e4ddcf;
-  --blue:#9a7a4d;--blue-dark:#80633e;--blue-soft:rgba(154,122,77,.12);
+  --blue:#6c86a2;--blue-dark:#536e8a;--blue-soft:rgba(108,134,162,.12);
   --green:#3c8b70;--amber:#a87d3d;--red:#b85f68;
   --shadow:0 12px 34px rgba(39,53,70,.06);--shadow-hover:0 18px 38px rgba(39,53,70,.11);
   --theme-bg:#f3f0e8;--theme-surface:#fffdf8;--theme-surface-soft:#f8f5ed;
@@ -33,7 +33,7 @@ html[data-plan-theme="light"]{
   --theme-hover:#eee8dc;--theme-accent:#9a7a4d;
   --bg:#f3f0e8;--panel:#fffdf8;--panel2:#f8f5ed;--panel3:#eee8dc;
   --line:#e4ddcf;--ink:#26364a;--muted:#738092;
-  --blue:#9a7a4d;--blue2:#b18e5d;--accent:#9a7a4d;
+  --blue:#6c86a2;--blue2:#b18e5d;--accent:#9a7a4d;
   --panel-card:#fffdf8;--border:#e4ddcf;
 }
 html,body{max-width:100%;overflow-x:clip}
@@ -393,4 +393,73 @@ html[data-plan-theme="light"] body .card .btn:not(.secondary),html[data-plan-the
   }
   html[data-plan-theme="dark"] body .media-preview{transform:translateZ(7px)}
   html[data-plan-theme="light"] body .media-preview{transform:translateZ(7px)}
+}
+
+
+/* Brand balance: media-blue carries actions; brushed brass stays a quiet accent. */
+html[data-plan-theme="dark"] body .btn-primary,
+html[data-plan-theme="dark"] body .plan-guide-next{
+  background:linear-gradient(120deg,#607d99,#819ab3)!important;
+  border-color:#9bafc3!important;color:#fff!important
+}
+html[data-plan-theme="light"] body .btn-primary,
+html[data-plan-theme="light"] body .plan-guide-next{
+  background:linear-gradient(120deg,#637f9c,#829bb4)!important;
+  border-color:#637f9c!important;color:#fff!important
+}
+html[data-plan-theme="dark"] body .app .btn.primary,
+html[data-plan-theme="dark"] body .app .top-btn.export,
+html[data-plan-theme="dark"] body .app .round.play{
+  background:linear-gradient(120deg,#607d99,#819ab3)!important;
+  border-color:#9bafc3!important;color:#fff!important
+}
+html[data-plan-theme="light"] body .app .btn.primary,
+html[data-plan-theme="light"] body .app .top-btn.export,
+html[data-plan-theme="light"] body .app .round.play{
+  background:linear-gradient(120deg,#637f9c,#829bb4)!important;
+  border-color:#637f9c!important;color:#fff!important
+}
+html[data-plan-theme="dark"] body .card .btn:not(.secondary),
+html[data-plan-theme="dark"] body .wrap .btn:not(.secondary){
+  background:linear-gradient(120deg,#607d99,#819ab3)!important;color:#fff!important;border-color:#9bafc3!important
+}
+html[data-plan-theme="light"] body .card .btn:not(.secondary),
+html[data-plan-theme="light"] body .wrap .btn:not(.secondary){
+  background:linear-gradient(120deg,#637f9c,#829bb4)!important;color:#fff!important;border-color:#637f9c!important
+}
+html[data-plan-theme="dark"] body .plan-guide-trigger{
+  background:linear-gradient(130deg,rgba(120,146,173,.19),rgba(185,154,104,.09))!important;
+  border-color:rgba(185,154,104,.25)!important;color:#e9e5dc!important
+}
+html[data-plan-theme="light"] body .plan-guide-trigger{
+  background:linear-gradient(130deg,#edf2f6,#f3eee4)!important;
+  border-color:#dfd3bf!important;color:#43566d!important
+}
+html[data-plan-theme="dark"] body .plan-guide-trigger .plan-icon,
+html[data-plan-theme="light"] body .plan-guide-trigger .plan-icon{color:var(--plan-classic-accent)!important}
+html[data-plan-theme="dark"] body .plan-guide-next .plan-icon,
+html[data-plan-theme="light"] body .plan-guide-next .plan-icon{color:#fff!important}
+html[data-plan-theme="dark"] body .plan-guide-progress i.active,
+html[data-plan-theme="light"] body .plan-guide-progress i.active{
+  background:linear-gradient(90deg,#7892ad,#b99a68)!important
+}
+html[data-plan-theme="dark"] body .plan-guide-progress i.done,
+html[data-plan-theme="light"] body .plan-guide-progress i.done{background:#7ca28e!important}
+html[data-plan-theme="dark"] body .plan-guide-orbit,
+html[data-plan-theme="light"] body .plan-guide-orbit{border-color:rgba(185,154,104,.23)!important}
+html[data-plan-theme="dark"] body .plan-guide-art>.plan-icon,
+html[data-plan-theme="light"] body .plan-guide-art>.plan-icon{color:#b99a68!important;filter:none!important}
+html[data-plan-theme="dark"] body .plan-chart-track i,
+html[data-plan-theme="light"] body .plan-chart-track i{background:linear-gradient(90deg,#7892ad,#a7bbce)!important}
+html[data-plan-theme="dark"] body .plan-chart-track .plan-status-review,
+html[data-plan-theme="light"] body .plan-chart-track .plan-status-review{background:linear-gradient(90deg,#ad8a5c,#d0b98f)!important}
+html[data-plan-theme="dark"] body .plan-chart-track .plan-status-ready,
+html[data-plan-theme="light"] body .plan-chart-track .plan-status-ready{background:linear-gradient(90deg,#638f7d,#9bbda7)!important}
+html[data-plan-theme="dark"] body .plan-chart-track .plan-status-archived,
+html[data-plan-theme="light"] body .plan-chart-track .plan-status-archived{background:linear-gradient(90deg,#78869a,#aab4bf)!important}
+@media(hover:hover) and (pointer:fine) and (min-width:900px){
+  html[data-plan-theme="dark"] body .media-card:hover,
+  html[data-plan-theme="light"] body .media-card:hover{
+    border-color:rgba(120,146,173,.54)!important
+  }
 }
