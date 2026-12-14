@@ -181,7 +181,7 @@ const themeJs=readFileSync("site/assets/plan-theme.js","utf8");
 assert.ok(themeCss.includes('html[data-plan-theme="light"]'));
 assert.ok(themeCss.includes('html[data-plan-theme="dark"]'));
 new Script(themeJs,{filename:"site/assets/plan-theme.js"});
-for(const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html"]){
+for(const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html","site/agent.html"]){
   const source=readFileSync(page,"utf8");
   assert.ok(source.includes("./assets/plan-theme.css"),page+" must load shared theme CSS");
   assert.ok(source.includes("./assets/plan-theme.js"),page+" must load shared theme JS");
