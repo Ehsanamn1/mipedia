@@ -790,7 +790,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
           id:id(),name:file.name,type,mimeType:file.type,mime:file.type,size:file.size,duration,addedAt:Date.now(),spaceId:targetSpace,
           status:"new",favorite:false,tags:[],note:"",blob:file,libraryKind:type==="audio"?"audio":undefined
         };
-        try{await putRecord("assets",asset);added++;}
+        try{await putRecord("assets",asset);state.assets.push(asset);added++;}
         catch(error){
           console.error(error);
           showToast("ذخیره فایل انجام نشد؛ ممکن است فضای مرورگر کافی نباشد.");
