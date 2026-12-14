@@ -106,5 +106,10 @@ test("plans real transitions only when adjacent media has safe overlap handles",
  assert.equal(video.overlap,.5);
  assert.equal(core.planTransitionOverlap({previousStart:0,previousDuration:4,incomingStart:4,requested:.65,mediaType:"video",mediaDuration:4,sourceOut:4,speed:1}).overlap,0);
  assert.equal(core.planTransitionOverlap({previousStart:0,previousDuration:5,incomingStart:4,requested:.5,mediaType:"video",mediaDuration:10,sourceOut:10,speed:1}).overlap,1);
- assert.equal(core.planTransitionOverlap({previousStart:0,previousDuration:3,incomingStart:4,requested:.5,mediaType:"image"}).overlap,0);
+ const stillGap=core.planTransitionOverlap({previousStart:0,previousDuration:3,incomingStart:4,requested:.5,mediaType:"image"});
+ assert.equal(stillGap.added,1.5,"a still image can extend across the gap and provide the requested transition handle");
+ assert.equal(stillGap.overlap,.5);
+ const videoGap=core.planTransitionOverlap({previousStart:0,previousDuration:3,incomingStart:4,requested:.5,mediaType:"video",mediaDuration:5,sourceOut:3.8,speed:1});
+ assert.ok(Math.abs(videoGap.overlap-.2)<1e-8,"video overlap must account for the one-second gap and remaining source handle");
+ assert.equal(core.planTransitionOverlap({previousStart:0,previousDuration:3,incomingStart:4,requested:.5,mediaType:"video",mediaDuration:3.8,sourceOut:3.8,speed:1}).overlap,0,"a video with no tail handles cannot invent frames");
 });
