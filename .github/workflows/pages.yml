@@ -42,6 +42,7 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/test-studio-browser.mjs
           node scripts/test-studio-stock.mjs
+          node scripts/test-dashboard-library.mjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
