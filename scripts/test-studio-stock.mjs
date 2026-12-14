@@ -21,16 +21,16 @@ try{
  browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- await page.route("https://api.openverse.org/v1/images/**",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({result_count:2,results:[
+ await page.route("https://api.openverse.org/v1/images/**",route=>route.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify({result_count:2,results:[
   {id:"plan-qa-cc0",title:"University campus stock test",creator:"PLAN QA",url:"https://cdn.openverse.test/qa.svg",thumbnail:"https://cdn.openverse.test/qa.svg",foreign_landing_url:"https://openverse.org/image/plan-qa-cc0",license:"cc0",license_version:"1.0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",attribution:""},
   {id:"plan-qa-nc",title:"Non-commercial item must be excluded",creator:"PLAN QA",url:"https://cdn.openverse.test/nc.svg",thumbnail:"https://cdn.openverse.test/nc.svg",foreign_landing_url:"https://openverse.org/image/plan-qa-nc",license:"by-nc",license_version:"4.0",license_url:"https://creativecommons.org/licenses/by-nc/4.0/",attribution:""}
  ]})}));
- await page.route("https://commons.wikimedia.org/w/api.php**",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({query:{pages:[
+ await page.route("https://commons.wikimedia.org/w/api.php**",route=>route.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify({query:{pages:[
   {pageid:11,title:"File:allowed.webm",imageinfo:[{url:"https://cdn.openverse.test/allowed.webm",thumburl:"https://cdn.openverse.test/qa.svg",extmetadata:{LicenseShortName:{value:"CC BY-SA 4.0"},Artist:{value:"PLAN QA"},LicenseUrl:{value:"https://creativecommons.org/licenses/by-sa/4.0/"}}}]},
   {pageid:12,title:"File:noncommercial.webm",imageinfo:[{url:"https://cdn.openverse.test/nc.webm",thumburl:"https://cdn.openverse.test/qa.svg",extmetadata:{LicenseShortName:{value:"CC BY-NC-SA 4.0"}}}]},
   {pageid:13,title:"File:no-derivatives.webm",imageinfo:[{url:"https://cdn.openverse.test/nd.webm",thumburl:"https://cdn.openverse.test/qa.svg",extmetadata:{LicenseShortName:{value:"CC BY-ND 4.0"}}}]}
  ]}})}));
- await page.route("https://cdn.openverse.test/**",route=>route.fulfill({status:200,contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#287bd5"/></svg>'}));
+ await page.route("https://cdn.openverse.test/**",route=>route.fulfill({status:200,contentType:"image/svg+xml",headers:{"access-control-allow-origin":"*"},body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#287bd5"/></svg>'}));
  await page.goto("http://127.0.0.1:4174/site/studio.html",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>document.querySelector("#toast")?.textContent.includes("PLAN Studio آماده"),{timeout:20000});
  await page.locator('[data-tab="stock"]').click();
