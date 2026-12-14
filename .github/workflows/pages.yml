@@ -3,6 +3,8 @@ name: Deploy PLAN project page
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -45,17 +47,21 @@ jobs:
           node scripts/test-dashboard-library.mjs
 
       - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
       - name: Upload static site
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
           name: plan-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Wait for artifact indexing
+        if: github.event_name != 'pull_request'
         run: sleep 8
 
       - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4
         with:
