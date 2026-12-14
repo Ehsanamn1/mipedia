@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const require=createRequire(import.meta.url);
+const core=require("../site/assets/plan-agent-core.js");
+test("Persian and Arabic digits normalize",()=>assert.equal(core.digits("۱۲۳ ٤٥٦"),"123 456"));
+test("prompt parser builds a vertical short edit",()=>{const p=core.parsePrompt("این ویدیو را برای ریلز عمودی به ۳۰ ثانیه کوتاه کن",90);assert.equal(p.settings.ratio,"9:16");assert.equal(p.settings.targetDuration,30);assert.ok(p.operations.length>=2);});
+test("prompt parser handles time range, mute and speed",()=>{const p=core.parsePrompt("از ثانیه ۵ تا ۲۰ را نگه دار، بی صدا و سرعت 1.2",60);assert.equal(p.settings.start,5);assert.equal(p.settings.end,20);assert.equal(p.settings.mute,true);assert.equal(p.settings.speed,1.2);});
+test("captions distribute timing by text weight",()=>{const c=core.buildCaptions("سلام\nبه PLAN خوش آمدید",10);assert.equal(c.length,2);assert.equal(c[0].start,0);assert.equal(c[1].end,10);assert.ok(c[1].end>c[1].start);});
+test("scene detector identifies a large visual change",()=>{const a=new Uint8ClampedArray([0,0,0,255,0,0,0,255]),b=new Uint8ClampedArray([255,255,255,255,255,255,255,255]);const cuts=core.detectCuts([{time:0,data:a},{time:2,data:b}],.2);assert.equal(cuts.length,1);assert.equal(cuts[0].time,2);});
+test("scene boundaries produce ordered segments",()=>assert.deepEqual(core.makeSegments(10,[{time:3},{time:7}]).map(s=>[s.start,s.end]),[[0,3],[3,7],[7,10]]));
