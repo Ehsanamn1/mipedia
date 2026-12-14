@@ -538,7 +538,7 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
   (function(){
     "use strict";
     const DB_NAME = "mipedia-local-workspace";
-    const DB_VERSION = 1;
+    const DB_VERSION = 3;
     const state = {filter:"all",kind:"all",spaceId:"all",search:"",sort:"newest",assets:[],spaces:[]};
     let db = null;
     let selectedAssetId = null;
@@ -586,8 +586,9 @@ html[data-plan-theme="dark"] .toast{background:#394b5e;color:#eef3f7}
         const req=indexedDB.open(DB_NAME,DB_VERSION);
         req.onupgradeneeded=()=>{
           const d=req.result;
-          if(!d.objectStoreNames.contains("assets")) d.createObjectStore("assets",{keyPath:"id"});
-          if(!d.objectStoreNames.contains("spaces")) d.createObjectStore("spaces",{keyPath:"id"});
+          for(const name of ["assets","spaces","projects","snapshots","meta"]){
+            if(!d.objectStoreNames.contains(name)) d.createObjectStore(name,{keyPath:"id"});
+          }
         };
         req.onsuccess=()=>resolve(req.result);
         req.onerror=()=>reject(req.error || new Error("بازکردن فضای ذخیره‌سازی ممکن نشد."));
