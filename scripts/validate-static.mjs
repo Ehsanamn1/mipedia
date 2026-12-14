@@ -101,7 +101,9 @@ assert.ok(studio.includes("window.PLANStudioPro.integrateSpeed"),"Timeline sourc
 assert.ok(studio.includes("node.compressor"),"Audio path must support dynamics compression");
 assert.ok(studio.includes("function normalizeLoadedProject()"),"Saved projects must be normalized before rendering");
 assert.ok(studio.includes('raw>1?raw/100:raw'),"Opacity values must be normalized to Canvas alpha");
-assert.ok(studio.includes('setPlayhead(Math.max(0,(e.clientX-r.left+$("timelineScroll").scrollLeft)/px))'),"Timeline ruler scrubbing must sync media");
+assert.ok(studio.includes("ruler.onpointerdown"),"Timeline ruler must support pointer scrubbing");
+assert.ok(studio.includes("ruler.addEventListener(\"pointermove\",move)"),"Timeline ruler must support continuous drag seeking");
+assert.ok(studio.includes("setPlayhead(Math.max(0,Math.min(dur,time)))"),"Timeline ruler drag must update the media playhead");
 assert.ok(studio.includes("PLAN_MUSIC_LIBRARY"));
 assert.ok(studio.includes("TRANSITION_PRESETS"));
 assert.ok(studio.includes("EFFECT_PRESETS"));
