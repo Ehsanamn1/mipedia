@@ -16,7 +16,7 @@ assert.equal(manifest.lang,"fa");
 assert.equal(manifest.dir,"rtl");
 assert.equal(manifest.display,"standalone");
 
-for (const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html"]) {
+for (const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html","site/agent.html"]) {
   const source=readFileSync(page,"utf8");
   assert.ok(source.includes('<html lang="fa" dir="rtl">'),page+" must be Persian RTL");
   assert.ok(source.includes("Vazirmatn"),page+" must load Vazirmatn");
@@ -25,6 +25,13 @@ for (const page of ["site/index.html","site/upload.html","site/view.html","site/
     new Script(script,{filename:page+"#script-"+(index+1)});
   }
 }
+const agentCore=readFileSync("site/assets/plan-agent-core.js","utf8");
+new Script(agentCore,{filename:"site/assets/plan-agent-core.js"});
+const agentRuntime=readFileSync("site/assets/plan-agent.js","utf8");
+new Script(agentRuntime,{filename:"site/assets/plan-agent.js"});
+assert.ok(readFileSync("site/agent.html","utf8").includes("PLAN Agent"));
+assert.ok(agentRuntime.includes("captureStream(30)")&&agentRuntime.includes("MediaRecorder"));
+assert.ok(agentCore.includes("detectCuts")&&agentCore.includes("buildCaptions"));
 const worker=readFileSync("cloudflare/src/index.js","utf8");
 new Script(worker.replace("export default","const workerDefault ="),{filename:"cloudflare/src/index.js"});
 const schema=readFileSync("cloudflare/migrations/0001_init.sql","utf8");
