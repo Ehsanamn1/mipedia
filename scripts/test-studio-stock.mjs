@@ -25,6 +25,11 @@ try{
   {id:"plan-qa-cc0",title:"University campus stock test",creator:"PLAN QA",url:"https://cdn.openverse.test/qa.svg",thumbnail:"https://cdn.openverse.test/qa.svg",foreign_landing_url:"https://openverse.org/image/plan-qa-cc0",license:"cc0",license_version:"1.0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",attribution:""},
   {id:"plan-qa-nc",title:"Non-commercial item must be excluded",creator:"PLAN QA",url:"https://cdn.openverse.test/nc.svg",thumbnail:"https://cdn.openverse.test/nc.svg",foreign_landing_url:"https://openverse.org/image/plan-qa-nc",license:"by-nc",license_version:"4.0",license_url:"https://creativecommons.org/licenses/by-nc/4.0/",attribution:""}
  ]})}));
+ await page.route("https://commons.wikimedia.org/w/api.php**",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({query:{pages:[
+  {pageid:11,title:"File:allowed.webm",imageinfo:[{url:"https://cdn.openverse.test/allowed.webm",thumburl:"https://cdn.openverse.test/qa.svg",extmetadata:{LicenseShortName:{value:"CC BY-SA 4.0"},Artist:{value:"PLAN QA"},LicenseUrl:{value:"https://creativecommons.org/licenses/by-sa/4.0/"}}}]},
+  {pageid:12,title:"File:noncommercial.webm",imageinfo:[{url:"https://cdn.openverse.test/nc.webm",thumburl:"https://cdn.openverse.test/qa.svg",extmetadata:{LicenseShortName:{value:"CC BY-NC-SA 4.0"}}}]},
+  {pageid:13,title:"File:no-derivatives.webm",imageinfo:[{url:"https://cdn.openverse.test/nd.webm",thumburl:"https://cdn.openverse.test/qa.svg",extmetadata:{LicenseShortName:{value:"CC BY-ND 4.0"}}}]}
+ ]}})}));
  await page.route("https://cdn.openverse.test/**",route=>route.fulfill({status:200,contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#287bd5"/></svg>'}));
  await page.goto("http://127.0.0.1:4174/site/studio.html",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>document.querySelector("#toast")?.textContent.includes("PLAN Studio آماده"),{timeout:20000});
@@ -42,6 +47,12 @@ try{
  assert.equal(imported.licenseCode,"cc0");
  assert.equal(imported.sourceUrl,"https://openverse.org/image/plan-qa-cc0");
  assert.equal(imported.source,"Openverse");
+ await page.locator("#planStockKind").selectOption("video");
+ await page.locator("#planStockQuery").fill("university");
+ await page.locator("#planStockSearch").click();
+ await page.locator(".stock-result").waitFor({timeout:15000});
+ assert.equal(await page.locator(".stock-result").count(),1,"Wikimedia NC and ND files must be excluded");
+ assert.ok(await page.locator(".stock-result").first().innerText().then(x=>x.includes("CC BY-SA")),"Wikimedia CC BY-SA license must be shown");
  assert.ok(!errors.length,"browser page errors: "+errors.join("; "));
  console.log("PLAN stock library browser test passed: online search, license filtering, direct import, timeline insertion and source metadata.");
 }finally{
