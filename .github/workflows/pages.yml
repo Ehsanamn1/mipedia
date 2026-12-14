@@ -19,8 +19,8 @@ concurrency:
 jobs:
   deploy:
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: ${{ github.event_name == 'pull_request' && 'plan-pr-checks' || 'github-pages' }}
+      url: ${{ github.event_name != 'pull_request' && steps.deployment.outputs.page_url || '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
