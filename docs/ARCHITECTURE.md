@@ -1,49 +1,60 @@
 # معماری PLAN
 
-## محصول
-PLAN یک فضای کاری رسانه‌ای برای انجمن علمی مدیریت صنعتی است: Capture → Upload → Review → Edit → Publish → Archive.
+## محصول و رابط
+PLAN یک فضای کاری رسانه‌ای فارسی برای Capture → Upload → Review → Edit → Publish → Archive است.
+- HTML/CSS/JavaScript و رابط فارسی RTL با Vazirmatn
+- GitHub Pages برای frontend استاتیک
+- طراحی کلاسیک یکپارچه؛ تم روشن گرم پیش‌فرض و تم تیره گرافیتی
+- IndexedDB برای کتابخانه، پروژه، رسانه و پردازش محلی
 
-## رابط کاربری
-- HTML/CSS/JavaScript سبک و فارسی RTL
-- Vazirmatn
-- GitHub Pages برای انتشار استاتیک
-- IndexedDB برای کتابخانه محلی و حالت آفلاین
-- صفحه مدیریت فضای ابری، صفحه ارسال فایل و صفحه مشاهده اشتراکی
+## کتابخانه محلی
+فضاها، فایل‌ها، preview، جست‌وجو، فیلتر، برچسب، یادداشت، علاقه‌مندی، وضعیت تحریریه و آرشیو در مرورگر ذخیره می‌شوند. این داده‌ها به دستگاه/پروفایل مرورگر محدودند و همگام‌سازی ابری ندارند.
 
-## معماری Cloud MVP
-- Cloudflare Worker: API و کنترل توکن‌ها
+## Cloud API — طراحی و کد منبع
+- Cloudflare Worker: API و کنترل توکن
 - Cloudflare R2: فایل‌های خصوصی و multipart object storage
-- Cloudflare D1: فضاها، لینک‌های بارگذاری، نشست‌های انتقال و metadata فایل
-- Multipart upload: قطعات ۸ MiB، retry قطعه در صفحه ارسال
-- Share: توکن تصادفی و hash ذخیره‌شده در D1؛ لینک فقط برای دارنده آن قابل استفاده است.
-- Video: پشتیبانی از HTTP Range برای seek و پخش فایل‌های ویدئویی.
+- Cloudflare D1: فضاها، لینک‌ها، نشست‌ها و metadata
+- قطعات multipart برابر ۸ MiB است؛ retry در همان نشست صفحه انجام می‌شود.
+- توکن‌های آپلود و مشاهده به شکل hash در D1 ذخیره می‌شوند.
+- مشاهده ویدئو از HTTP Range پشتیبانی می‌کند.
+- دسترسی فایل ۷۲ ساعت پس از تکمیل آپلود منقضی می‌شود؛ Cron ساعتی پاک‌سازی فیزیکی R2 را انجام می‌دهد.
+- تمدید فایل فقط از مسیر مدیر انجام می‌شود.
 
-## چرخه بارگذاری
-1. مدیر از پنل Cloud یک Space ایجاد می‌کند.
-2. مدیر لینک ارسال با انقضا (۱ تا ۳۰ روز) و محدودیت تعداد فایل ایجاد می‌کند.
+**مرز عملیاتی:** site/config.js اکنون apiBase خالی دارد و منابع واقعی Cloudflare هنوز باید در حساب مالک ساخته و deploy شوند. بنابراین وجود Worker source به‌معنای فعال بودن Cloud نیست. پیش از اعلام live بودن باید آپلود واقعی، مشاهده، Range، انقضا و Cron روی دو دستگاه آزموده شوند.
+
+## چرخه Cloud
+1. مدیر Space می‌سازد.
+2. مدیر لینک upload با محدودیت تعداد و زمان می‌سازد.
 3. مشارکت‌کننده لینک را باز کرده و فایل را انتخاب می‌کند.
-4. Worker اعتبار توکن، MIME، حجم و سهمیه را بررسی می‌کند.
-5. مرورگر فایل را به قطعات ۸ MiB تقسیم و از Worker به R2 multipart منتقل می‌کند.
+4. Worker توکن، MIME، حجم و سهمیه را بررسی می‌کند.
+5. مرورگر فایل را به قطعات ۸ MiB به R2 می‌فرستد.
 6. پس از تکمیل، metadata و hash لینک مشاهده در D1 ثبت می‌شود.
-7. مشارکت‌کننده لینک مشاهده را دریافت می‌کند؛ مدیر نیز می‌تواند لینک مشاهده را دوباره صادر کند که توکن قبلی را باطل می‌کند.
-
-## امنیت و مرزهای نسخه
-- R2 bucket عمومی نیست؛ فایل فقط از مسیر Worker ارائه می‌شود.
-- ADMIN_TOKEN فقط سمت اپراتور است و نباید در کد عمومی قرار بگیرد.
-- توکن‌های لینک بارگذاری و مشاهده به شکل hash ذخیره می‌شوند.
-- لینک‌ها bearer credential هستند؛ هرکس لینک را داشته باشد امکان ارسال/مشاهده متناسب با آن لینک را دارد.
-- پنل مدیر در نسخه فعلی از یک کلید اپراتور استفاده می‌کند؛ این جایگزین حساب اعضا و RBAC نیست.
-- محدودیت‌های تکمیل‌نشده: rate limiting، اسکن بدافزار، audit log، backup/restore خودکار، پاک‌سازی multipartهای رهاشده، مدیریت چند اپراتور و آزمون E2E روی حساب واقعی.
-- بارگذاری در صفحه جاری retry دارد؛ resume پس از reload کامل مرورگر هنوز پیاده‌سازی نشده است.
+7. فایل از طریق Worker و لینک bearer مشاهده می‌شود؛ مدیر می‌تواند لینک مشاهده را دوباره صادر کند.
 
 ## PLAN Studio
-- Editor entry: `site/studio.html`.
-- Project schema: local IndexedDB stores project graph and imported source blobs.
-- Timeline: multiple video/overlay/text/audio/SFX tracks; clips use source in/out, start, duration and playback speed.
-- Preview: Canvas compositor draws active video/image/text layers. Web Audio graph mixes original clip audio and music/SFX.
-- Export: Canvas capture stream + MediaRecorder in real time; MP4 only when browser advertises support, otherwise WebM. This is a practical browser MVP, not native CapCut parity.
-- The 45-second association reel helper adds opening and ending titles, timeline markers and a generated camera shutter sound; editor can capture a selected frame into a framed still-image clip.
-- Current gaps: keyframes, detailed transitions, audio waveform, transcript-based editing, proxy generation, background render, portable project bundle performance for very large media, and cross-browser MP4 guarantees.
+- صفحه اصلی تدوین: site/studio.html.
+- مدل پروژه و رسانه‌های واردشده در IndexedDB ذخیره می‌شوند؛ فایل planproj برای انتقال پروژه و رسانه‌های اصلی استفاده می‌شود.
+- تایم‌لاین چندترکه شامل ویدئو، overlay/image، متن و audio/SFX است.
+- ابزارها شامل Trim/Split، Ripple، snapping، undo/redo، waveform، marker/beat grid، graph editor، keyframe پارامترهای پشتیبانی‌شده، speed ramp، عنوان و زیرنویس، SRT/VTT، grade، mask، chroma key، patch tracking، silence removal، noise gate، compressor، ducking، proxy و ابزارهای QC است.
+- Preview با Canvas compositor و مسیر صوتی Web Audio انجام می‌شود.
+- خروجی معمول با Canvas capture و MediaRecorder است؛ Offline MP4 با Mediabunny/WebCodecs در صورت پشتیبانی واقعی AVC فعال می‌شود. PNG Sequence/ZIP مسیر fallback است. پشتیبانی AAC و H.264 در همه دستگاه‌ها تضمین نمی‌شود.
+- پردازش عمدتاً محلی است؛ Web Speech Recognition در صورت استفاده ممکن است از سرویس مرورگر بهره بگیرد.
+- محدودیت‌های مهم: رندر پس‌زمینه، تضمین codec، تست گسترده روی فایل‌های حجیم و دستگاه‌های کم‌حافظه.
 
-## مقیاس
-این طرح یک Cloud MVP تک‌اپراتور است. پیش از بار عمومی باید کنترل سوءاستفاده، سهمیه‌بندی دقیق، backup/restore، پایش و سیاست نگهداری داده اضافه شود.
+## PLAN AI Studio
+- صفحه اصلی: site/agent.html.
+- تحلیل صحنه بر اساس تغییر بصری فریم‌های نمونه‌برداری‌شده است؛ semantic understanding ندارد.
+- parser فرمان فعلی قطعی و محدود است؛ LLM واقعی متصل نیست.
+- زیرنویس از متن کاربر یا فایل SRT می‌آید؛ ASR فایل‌محور فعال نیست.
+- رندر در مرورگر و خروجی WebM است؛ پروژه و رسانه‌ها در IndexedDB قرار می‌گیرند.
+- همگام‌سازی ابری و همکاری چندنفره وجود ندارد.
+
+## امنیت و مرزهای نسخه
+- R2 نباید عمومی باشد؛ فایل فقط از Worker ارائه شود.
+- ADMIN_TOKEN فقط در secret سمت Worker نگهداری شود.
+- لینک‌ها bearer credential هستند و هر دارنده لینک از سطح دسترسی همان لینک برخوردار است.
+- اپراتور فعلی تک‌مدیره است؛ این سیستم RBAC یا حساب اعضا نیست.
+- پیش از استفاده عمومی: rate limiting، سهمیه‌بندی دقیق، اسکن بدافزار، audit log، backup/restore، پاک‌سازی multipartهای رهاشده و آزمون امنیتی لازم است.
+
+## مقیاس و قابلیت اطمینان
+نسخه فعلی یک Alpha محلی + Cloud source تک‌اپراتور است، نه سرویس تیمی Production. اولویت ارتقا: پایداری فایل و داده، تست میدانی، کنترل سوءاستفاده، سپس افزودن قابلیت‌های هوشمند.
