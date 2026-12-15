@@ -1,41 +1,60 @@
-# PLAN roadmap
+# نقشه راه PLAN
 
-## Phase 0 — Product foundation
-- [x] Direct Persian RTL workspace and PLAN identity
-- [x] Local-first media library
-- [x] Cloudflare Worker / R2 / D1 MVP source
-- [x] Upload-link and share-view pages
-- [x] Operator panel and deployment documentation
+این سند وضعیت پیاده‌سازی را از برنامه‌های آینده جدا می‌کند. وجود کد یا کنترل UI به‌تنهایی به‌معنای آماده بودن سرویس عملیاتی نیست.
 
-## Phase 1 — Cloud alpha validation
-- [ ] Provision Cloudflare resources and deploy Worker
-- [ ] Configure production API origin
-- [ ] Test real multipart uploads on unstable networks
-- [ ] Test public share links and video Range playback
-- [ ] Add persistent resume after page reload
-- [ ] Add cleanup for abandoned multipart uploads
-- [ ] Add per-IP and per-link rate limits and quota enforcement
+## مرحله ۰ — پایه محصول
+- [x] کتابخانه رسانه فارسی RTL و local-first
+- [x] فضاهای کاری، برچسب، یادداشت، وضعیت تحریریه، جست‌وجو و آرشیو محلی
+- [x] تم روشن/تیره و طراحی کلاسیک یکپارچه
+- [x] GitHub Pages و تست‌های ایستا/مرورگر
 
-## Phase 2 — Team operations
-- [ ] Real user accounts and role-based permissions
-- [ ] Invitations, member management and audit log
-- [ ] Shared editorial metadata and review comments
-- [ ] Link expiry/revocation controls in operator UI
-- [ ] Backup and restore drills
-- [ ] Malware scanning and content moderation
+## مرحله ۱ — Cloud Alpha
+- [x] منبع Worker، R2/D1 schema، لینک آپلود و مشاهده، multipart و retention
+- [x] workflow دستی استقرار Cloudflare
+- [ ] Provision منابع واقعی Cloudflare و تنظیم secrets
+- [ ] Deploy Worker و تنظیم site/config.js با origin واقعی
+- [ ] تست E2E واقعی روی دو دستگاه و شبکه ناپایدار
+- [ ] Resume آپلود بعد از reload
+- [ ] پاک‌سازی multipartهای رهاشده، rate limit و سهمیه دقیق
 
-## Phase 3 — Media processing
-- [ ] Thumbnail generation and video metadata
-- [ ] Proxy generation and duplicate detection
-- [ ] Searchable archive and bulk download
+## مرحله ۲ — عملیات تیمی
+- [ ] حساب کاربری و نقش‌های دسترسی RBAC
+- [ ] دعوت اعضا، مدیریت تیم و audit log
+- [ ] metadata و نظرات تحریریه مشترک
+- [ ] ابطال/مدیریت لینک‌ها و کنترل سهمیه از پنل
+- [ ] backup/restore و تمرین بازیابی
+- [ ] اسکن بدافزار و سیاست تعدیل محتوا
 
-## Phase 4 — PLAN Studio
-- [x] Browser-based PLAN Studio alpha
-- [x] Multi-track timeline, trim, split, move clips, title and audio layers
-- [x] Crop/fit, scale, speed, volume, fade and basic color controls
-- [x] 45-second association reel starter template and freeze-frame + shutter outro helper
-- [x] Canvas/MediaRecorder export fallback
-- [ ] Keyframes, advanced transitions, waveform, captions/transcription, proxy rendering
-- [ ] Reliable MP4/H.264 export across browsers and offline/background render
+## مرحله ۳ — پردازش و آرشیو رسانه
+- [ ] تولید thumbnail و استخراج metadata در backend
+- [ ] Proxy مرکزی و تشخیص فایل تکراری
+- [ ] آرشیو جست‌وجوپذیر و دانلود گروهی
 
-A roadmap item is not complete until implementation and acceptance tests exist.
+## مرحله ۴ — PLAN Studio
+- [x] تایم‌لاین چندترکه، Trim/Split، Snapping، Ripple، Undo/Redo
+- [x] Waveform، Marker، Beat Grid و Graph Editor
+- [x] Keyframe پارامترهای پشتیبانی‌شده و Speed Ramp
+- [x] عنوان، Lower Third، Caption Style و SRT/VTT
+- [x] Color Grading، ماسک هندسی، Chroma Key و Patch Tracking
+- [x] حذف سکوت، Noise Gate، Compressor، Ducking و Peak Normalization
+- [x] Proxy محلی، Preflight، Brief/Checklist، Output Profiles و Snapshot
+- [x] Offline MP4/H.264 در دستگاه سازگار و PNG Sequence fallback
+- [ ] تضمین codec در مرورگرهای مختلف و AAC پایدار
+- [ ] رندر پس‌زمینه و مدیریت حافظه برای رسانه‌های حجیم
+- [ ] آزمون میدانی با پروژه‌های واقعی انجمن
+
+## مرحله ۵ — PLAN AI Studio
+- [x] تحلیل تغییرات بصری صحنه و rough-cut
+- [x] parser قطعی فرمان‌های فارسی/انگلیسی و Edit Plan محدود
+- [x] زیرنویس دستی، SRT، پروژه نسخه‌بندی‌شده و ذخیره محلی
+- [ ] LLM برای تبدیل زبان طبیعی به Edit Plan اعتبارسنجی‌شده
+- [ ] ASR فایل‌محور فارسی با رضایت کاربر و سیاست نگهداری روشن
+- [ ] sync ابری و همکاری چندنفره
+
+## اولویت اجرایی بعدی
+1. تست میدانی Studio روی فایل‌های واقعی و دستگاه‌های هدف؛ ثبت خطا و زمان رندر.
+2. تکمیل Cloud Alpha فقط پس از provisioning و دسترسی به حساب Cloudflare.
+3. بهبود پایداری رندر و مدیریت حافظه قبل از افزودن جلوه‌های بیشتر.
+4. طراحی قرارداد LLM/ASR به‌صورت adapter؛ کلید سرویس هرگز در frontend عمومی قرار نگیرد.
+
+هر مورد فقط پس از کد، تست پذیرش و مستندات به وضعیت انجام‌شده منتقل می‌شود.
