@@ -193,4 +193,21 @@ for(const page of ["site/index.html","site/upload.html","site/view.html","site/c
   assert.ok(!source.includes("plan-visual-system.css")&&!source.includes("plan-classic-responsive.css"),page+" must not load obsolete overlapping design layers");
 }
 assert.ok(!readFileSync("site/studio.html","utf8").includes("plan-studio-premium.css"),"Studio must not load the old 3D neon controls skin");
-console.log("PLAN validation passed: RTL pages, editor and media logic, waveform/keyframe/timeline helpers, cloud Worker and shared themes.");
+
+const serviceWorker=readFileSync("site/sw.js","utf8");
+new Script(serviceWorker,{filename:"site/sw.js"});
+assert.ok(serviceWorker.includes('const CACHE_NAME = "plan-shell-v1"'));
+assert.ok(serviceWorker.includes('request.mode === "navigate"'));
+assert.ok(serviceWorker.includes('request.headers.has("range")'));
+assert.ok(serviceWorker.includes('url.pathname.includes("/api/")'));
+assert.ok(themeJs.includes('navigator.serviceWorker.register("./sw.js"'));
+assert.ok(existsSync("scripts/test-pwa-browser.mjs"));
+assert.ok(pagesWorkflow.includes("node scripts/test-pwa-browser.mjs"));
+assert.equal(manifest.theme_color,"#f5f4ef");
+assert.equal(manifest.background_color,"#f5f4ef");
+for(const page of ["site/index.html","site/upload.html","site/view.html","site/cloud.html","site/studio.html","site/agent.html"]){
+  const source=readFileSync(page,"utf8");
+  assert.ok(source.includes("./assets/plan-theme.js"),page+" must register the shared offline app shell");
+}
+console.log("PLAN validation passed: RTL pages, editing engines, shared themes and offline PWA shell.");
+
