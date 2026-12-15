@@ -51,7 +51,7 @@ try{
     return {
       cachedStudio:!!await cache.match(new URL("./studio.html",location.href).href),
       cachedAgent:!!await cache.match(new URL("./agent.html",location.href).href),
-      apiBypass:cache.keys().then(keys=>keys.every(key=>!new URL(key.url).pathname.includes("/api/")))
+      apiBypass:(await cache.keys()).every(key=>!new URL(key.url).pathname.includes("/api/"))
     };
   });
   assert.equal(policy.cachedStudio,true);
